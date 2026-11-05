@@ -16,6 +16,7 @@ Bu depodaki docs/GELISTIRME_YOL_HARITASI.md takip kopyasıdır; üst klasördeki
 
 Sonraki teknik iş F01.02–11: çalıştırılabilir API/UI/DB/worker altyapısı.
 Yerel python komutu WindowsApps alias üzerinden çalışmadı; F01'de gerçek Python ortamı kurulmalı.
-GitHub bağlantısı kullanıcıdan bekleniyor. Remote geçmiş görülmeden push veya geçmiş değiştirme yapılmayacak.
+GitHub origin: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
+Mevcut uzak main geçmişi yerel hazırlık commit'leriyle birleştirildi; kökteki yol haritası korundu.
 
 Kanıt: [F00 kontrolleri](evidence/F00.md).

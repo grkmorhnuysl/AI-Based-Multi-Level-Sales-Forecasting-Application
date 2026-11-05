@@ -41,7 +41,8 @@ Ham veri, modeller ve DB yedekleri Git'e eklenmez. Gerçek müşteri kimlikleri 
 ## GitHub
 
 Depo sınırı bu klasördür; üst klasördeki analiz belgeleri taşınmaz.
-Uzak depo bağlantısı kullanıcıdan bekleniyor. Bağlantı geldiğinde önce mevcut uzak geçmiş incelenip korunacak, sonra origin/branch ilişkisi kurulacaktır.
+Uzak depo: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
+`origin` bu adrese bağlıdır. Uzak depodaki ilk yol haritası commit'i ve kök `GELISTIRME_YOL_HARITASI.md` dosyası birleştirilerek korundu.
 
 ## Sonraki iş
 

@@ -37,6 +37,10 @@ Bu kontroller üretim CSV parser'ı veya PostgreSQL transaction testi değildir.
 - Resmi teslim tarihi, onaylı RAD sürümü ve ekip sözleşme incelemesi açık; F00 bütünüyle tamamlandı sayılmıyor.
 - API, React arayüzü, PostgreSQL ve worker henüz çalışır durumda değil.
 - Sonraki geliştirme adımı F01: Python ortamı, uygulama bağımlılıkları, health/readiness, Compose, test/lint/build ve CI altyapısı.
-- GitHub uzak depo bağlantısı henüz tanımlı değil; repo URL'si alındıktan sonra uzak geçmiş kontrol edilerek push yapılacak.
+
+## GitHub bağlantısı
+
+`origin`, https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application adresine bağlandı.
+Uzak main dalındaki mevcut yol haritası commit'i yerel geçmişle birleştirildi; kökteki yol haritası korundu. Force push kullanılmaz.
 
 İlgili belgeler: [README](README.md), [durum kaydı](docs/STATUS.md), [kontrol kanıtı](docs/evidence/F00.md).
