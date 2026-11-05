@@ -243,7 +243,7 @@ F00 + F01 → F10 (sözleşme ile başlar, gerçek API ile tamamlanır) ┘
 **Sorumlu:** Koray; frontend için Elif. **Ön koşul:** F00.03–F00.07. **Çıktı:** Kurulabilir uygulama iskeleti.
 
 - [ ] **F01.01** `sales-forecasting/` klasörünü oluştur; Git durumunu kontrol ederek uygun depo sınırını belirle; mevcut belgeleri silme/taşıma.
-- [ ] **F01.02** Python ortamı, backend paket tanımı, lint/format ve test komutlarını kur.
+- [x] **F01.02** Python ortamı, backend paket tanımı, lint/format ve test komutlarını kur.
 - [ ] **F01.03** React + TypeScript iskeletini, route yapısını ve tek paket yöneticisini kur; lock dosyasını ekle.
 - [ ] **F01.04** Ortam değişkenleri için `.env.example` hazırla; gerçek şifreleri ignore et.
 - [ ] **F01.05** Compose üzerinde PostgreSQL, API ve worker iskeletini çalıştır; frontend geliştirme/derleme yolunu ekle.

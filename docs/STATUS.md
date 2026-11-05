@@ -14,8 +14,10 @@ F00 aşamasının tamamı kapatılmadı: resmi tarih/RAD sürümü ve ekip kabul
 Kaynak yol haritasındaki tamamlanma kutuları ekip incelemesi yapılmadan işaretlenmedi.
 Bu depodaki docs/GELISTIRME_YOL_HARITASI.md takip kopyasıdır; üst klasördeki kaynak korundu.
 
-Sonraki teknik iş F01.02–11: çalıştırılabilir API/UI/DB/worker altyapısı.
-Yerel python komutu WindowsApps alias üzerinden çalışmadı; F01'de gerçek Python ortamı kurulmalı.
+F01.02: Python 3.12.13 ortamı, kurulabilir backend paketi, uv.lock ve lint/format/test komutları eklendi.
+Kontroller başarılı: Ruff lint/format ve 1 Pytest testi. [F01.02 kanıtı](evidence/F01.02.md).
+WindowsApps Python alias'ı yerine uv tarafından yönetilen Python kullanılıyor.
+Sonraki teknik iş F01.03: React + TypeScript iskeleti ve route yapısı.
 GitHub origin: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
 Mevcut uzak main geçmişi yerel hazırlık commit'leriyle birleştirildi; kökteki yol haritası korundu.
 

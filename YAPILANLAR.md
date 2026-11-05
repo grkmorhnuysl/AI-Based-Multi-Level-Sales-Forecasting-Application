@@ -36,7 +36,17 @@ Bu kontroller üretim CSV parser'ı veya PostgreSQL transaction testi değildir.
 
 - Resmi teslim tarihi, onaylı RAD sürümü ve ekip sözleşme incelemesi açık; F00 bütünüyle tamamlandı sayılmıyor.
 - API, React arayüzü, PostgreSQL ve worker henüz çalışır durumda değil.
-- Sonraki geliştirme adımı F01: Python ortamı, uygulama bağımlılıkları, health/readiness, Compose, test/lint/build ve CI altyapısı.
+- Sonraki geliştirme adımı F01.03: React + TypeScript iskeleti ve route yapısı. API/worker, DB, Compose ve CI sonraki F01 işleridir.
+
+## İkinci geliştirme — F01.02
+
+- Python 3.12.13 ile backend için ayrı `.venv` oluşturuldu.
+- `backend/pyproject.toml` ile kurulabilir ortak Python paketi tanımlandı.
+- Geliştirme bağımlılıkları `backend/uv.lock` ile kilitlendi.
+- Ruff lint/format ve Pytest kuruldu; paket kurulum kontrolü eklendi.
+- `scripts/check-backend.ps1` ile kurulum ve kontroller tek komutta toplandı; hatada sonraki adıma geçmez.
+- Windows kurulum/kontrol komutları README'ye eklendi; yerel ortam ve cache dosyaları Git dışında bırakıldı.
+- Doğrulama: kilitli kurulum, Ruff lint ve format başarılı; 1 backend testi geçti. [Kanıt](docs/evidence/F01.02.md).
 
 ## GitHub bağlantısı
 
