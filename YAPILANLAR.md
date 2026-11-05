@@ -30,7 +30,7 @@ Kontroller; geçerli örnek veriyi, boş opsiyonel alanları, kimliklerin korunm
 
 Bu kontroller üretim CSV parser'ı veya PostgreSQL transaction testi değildir. T01–T12 uygulama kabul testleri henüz tamamlanmadı.
 
-İlk hazırlık commit'i: `027d83f` — `chore: establish F00 contracts and project repository`.
+İlk hazırlık commit'i: `5ec9ecd` — `chore: establish F00 contracts and project repository`.
 
 ## Bekleyen işler
 
@@ -42,5 +42,6 @@ Bu kontroller üretim CSV parser'ı veya PostgreSQL transaction testi değildir.
 
 `origin`, https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application adresine bağlandı.
 Uzak main dalındaki mevcut yol haritası commit'i yerel geçmişle birleştirildi; kökteki yol haritası korundu. Force push kullanılmaz.
+GitHub e-posta gizliliği için proje yerel Git ayarında noreply adresi kullanılır; ilk push öncesinde yayımlanmamış commit'lerin e-posta bilgisi düzeltildi.
 
 İlgili belgeler: [README](README.md), [durum kaydı](docs/STATUS.md), [kontrol kanıtı](docs/evidence/F00.md).
