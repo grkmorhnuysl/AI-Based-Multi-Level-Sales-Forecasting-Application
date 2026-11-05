@@ -1,0 +1,54 @@
+# API taslağı v1
+
+Base path /api/v1. Bu belge F00 sözleşmesidir; endpoint implementasyonu değildir.
+UUID kaynak kimlikleri, ISO tarihleri, UTC created_at; decimal değerler JSON string.
+
+| Metot | Yol | Sonuç |
+|---|---|---|
+| POST | /datasets/import | file + metadata multipart; 201; hatada 422; replay 409 |
+| GET | /imports/{id} | counts, errors, dataset_id (başarısızsa null) |
+| GET | /datasets | dataset listesi |
+| GET | /datasets/{id} | policy, coverage, dimensions, currency |
+| GET | /datasets/{id}/sales | aylık actual + coverage |
+| GET | /datasets/{id}/entities | scope, query ile entity seçimi |
+| GET | /datasets/{id}/eligibility | scope, entity_id, target, cutoff; eligible + reasons |
+| POST | /training-runs | 202 + id/status |
+| GET | /training-runs/{id} | durum, stage, reason, model_ids |
+| GET | /models | dataset_id, scope, target filtreleri |
+| GET | /models/{id}/evaluation | validation/test partition, metrics, cohort, fit sınırları |
+| POST | /forecast-runs | 202 + id/status; uyumsuzluk 422/409 |
+| GET | /forecast-runs/{id} | durum ve Completed ise değişmez noktalar |
+| GET | /forecast-runs | Completed kayıtlar, dataset/scope/target filtreleri |
+
+Health: /health/live ve /health/ready; DB yoksa ready 503.
+Listeler {items, offset, limit, total}; limit varsayılan 50, en fazla 100, offset >= 0.
+Run/model/dataset sırası created_at DESC, id ASC; entity sırası entity_id ASC.
+History start dahil, end hariç YYYY-MM-DD ay başları; points ay artan sıralı.
+Yanlış filtre 400, olmayan kaynak 404, DB erişim hatası 503; eşleşmesiz liste 200 ve items=[].
+Entity yanıtı {entity_id, label}; scope=company için entity seçimi uygulanmaz.
+Model listesi yalnız uyumlu yayınlanmış sürümleri döndürür: id, dataset_id, scope, target, algorithm, fit_end, currency, created_at.
+Eligibility endpoint'i ayrı tutulur; bir boyut yoksa UnsupportedDimension, bilinen boyutta kimlik yoksa UnknownEntity.
+
+Training isteği: dataset_id, scope, target, experiment_version.
+Forecast isteği: dataset_id, model_id, scope, entity_id, target, fiscal_start.
+company entity_id=null; diğer scope'larda zorunlu string. İlk hedef revenue.
+fiscal_start Aralık ayının ilk günü ve fit_end'den sonraki ay veya daha ilerisi olmalı.
+Ara aylar recursive tahmin edilir; returned_horizon=12, total_horizon köprü ayları dahil.
+Model dataset/scope/target/currency uyumu sunucuda kontrol edilir.
+
+Run durumları: Pending → Processing → Completed veya Failed.
+Çökme kurtarması Processing → Pending olabilir; attempt/ownership F06'da tanımlanacak.
+Completed ve Failed terminaldir; yeniden deneme yeni run kimliğiyle yapılır.
+Pending/Processing yanıtta points=null; Failed reason içerir; Completed tam 12 benzersiz aylık nokta içerir.
+Sonuç metadata: dataset_id, model_id, scope, entity_id, target, fit_end, fiscal_start, returned_horizon, total_horizon, currency, created_at, provenance.
+GET eğitim/tahmin tetiklemez.
+
+Hata gövdesi:
+
+```json
+{"error":{"code":"InsufficientHistory","message":"Seçilen seri tahmin için yeterli geçmişe sahip değil.","details":{"required_months":12,"available_months":11}},"request_id":"<request-id>"}
+```
+
+Kodlar enums.json içinde. Her yanıtta X-Request-ID; istemci değeri güvenli biçimde doğrulanır veya yeni ID üretilir.
+ValidationFailure detayında row, field, reason bulunur; ham müşteri verisi loglanmaz.
+OpenAPI ve frontend tip üretimi F01/F03 implementasyonunda bu taslakla eşleştirilecek.

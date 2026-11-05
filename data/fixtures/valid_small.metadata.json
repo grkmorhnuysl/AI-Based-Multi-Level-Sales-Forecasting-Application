@@ -1,0 +1,23 @@
+{
+  "schema_version": "1",
+  "policy_version": "positive-sales-gbp-v1",
+  "canonical_sha256": "a7aa29212d054dc44bf463bfdbdc12fc8bb912925320a51fb50f2a5c8c8a778f",
+  "currency": "GBP",
+  "date_convention": "source-local-calendar-date",
+  "source": {
+    "kind": "synthetic",
+    "raw_sha256": null,
+    "url": null,
+    "citation": null,
+    "license": null,
+    "adapter_version": null,
+    "exclusion_manifest": null
+  },
+  "coverage": {
+    "complete_months": [],
+    "partial_months": [],
+    "unknown_months": [
+      "2010-01"
+    ]
+  }
+}

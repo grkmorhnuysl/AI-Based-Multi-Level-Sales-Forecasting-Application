@@ -1,0 +1,38 @@
+{
+  "schema_version": "1",
+  "scope": [
+    "company",
+    "country",
+    "product",
+    "customer"
+  ],
+  "target": [
+    "revenue",
+    "quantity"
+  ],
+  "primary_target": "revenue",
+  "currency": "GBP",
+  "run_status": [
+    "Pending",
+    "Processing",
+    "Completed",
+    "Failed"
+  ],
+  "error_code": [
+    "ValidationFailure",
+    "DuplicateImport",
+    "UnsupportedDimension",
+    "UnknownEntity",
+    "InsufficientHistory",
+    "MissingModel",
+    "IncompatibleModel",
+    "InvalidFiscalStart",
+    "ArtifactIntegrityFailure",
+    "StorageFailure"
+  ],
+  "coverage": [
+    "complete",
+    "partial",
+    "unknown"
+  ]
+}
