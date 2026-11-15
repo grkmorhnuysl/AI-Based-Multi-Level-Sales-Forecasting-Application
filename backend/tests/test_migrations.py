@@ -21,7 +21,11 @@ def insert_dataset(connection):
 
 
 def test_empty_install_and_snapshot_constraints(database):
-    assert migrate(database) == ["001_dataset.sql", "002_model_runs.sql"]
+    assert migrate(database) == [
+        "001_dataset.sql",
+        "002_model_runs.sql",
+        "003_import_idempotency.sql",
+    ]
     assert migrate(database) == []
 
     dataset_id = insert_dataset(database)
@@ -55,7 +59,7 @@ def test_upgrade_preserves_existing_dataset(database):
     database.execute("INSERT INTO schema_migration VALUES ('001_dataset.sql')")
     dataset_id = insert_dataset(database)
 
-    assert migrate(database) == ["002_model_runs.sql"]
+    assert migrate(database) == ["002_model_runs.sql", "003_import_idempotency.sql"]
     assert database.execute("SELECT id FROM dataset").fetchone() == (dataset_id,)
     assert (
         database.execute("SELECT to_regclass('forecast_point')").fetchone()[0] == "forecast_point"

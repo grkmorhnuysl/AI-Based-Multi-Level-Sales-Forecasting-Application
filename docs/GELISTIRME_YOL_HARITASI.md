@@ -292,7 +292,7 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 - [x] **F03.07** Başarısız denemenin ImportAttempt kaydını koru; satış transaction rollback'i hata raporunu da yok etmesin.
 - [x] **F03.08** Hata başına canonical satır, alan ve kod üret; varsa kaynak sheet/satırını ekle. Büyük hata listelerini sınırlı yanıt/sayfalama ile sun, toplam hata sayısını kaybetme.
 - [x] **F03.09** Başarılı import'ta Dataset ve bütün Sale kayıtlarını atomik kaydet; DB hatasında ikisini birlikte geri al.
-- [ ] **F03.10** Hash/idempotency constraint ile ardışık ve eşzamanlı tekrar yüklemeyi engelle. Aynı anahtar farklı içerikle kullanılırsa conflict ver.
+- [x] **F03.10** Hash/idempotency constraint ile ardışık ve eşzamanlı tekrar yüklemeyi engelle. Aynı anahtar farklı içerikle kullanılırsa conflict ver.
 - [x] **F03.11** Import özetinde toplam, geçerli, hatalı ve gerçekten yazılan satırları ayır. Ret halinde geçerli satır olsa bile `committed_count=0` göster.
 - [x] **F03.12** Eski dataset'i yeni yükleme ile değiştirme; farklı snapshot'lar ayrı dataset olsun. İlk sürümde append/merge yapma.
 - [x] **F03.13** SDD'deki tarih/ürün/müşteri/ülke ve run sorgu indekslerini ekle; gereksiz indeksleri ölçmeden çoğaltma.

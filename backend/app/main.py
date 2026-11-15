@@ -5,7 +5,7 @@ from typing import Annotated
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import FastAPI, File, Form, Request, UploadFile
+from fastapi import FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -114,6 +114,7 @@ def readiness():
 IMPORT_ERRORS = {
     "ValidationFailure": (422, "CSV import validation failed"),
     "DuplicateImport": (409, "This CSV has already been imported"),
+    "IdempotencyConflict": (409, "Idempotency key was already used for a different upload"),
     "StorageFailure": (503, "CSV import could not be committed"),
 }
 
@@ -127,10 +128,11 @@ def upload_dataset(
     request: Request,
     file: Annotated[UploadFile | None, File()] = None,
     metadata: Annotated[str | None, Form()] = None,
+    idempotency_key: Annotated[str | None, Header(pattern=r"^[A-Za-z0-9._:-]{1,128}$")] = None,
 ):
     raw = file.file.read(MAX_CSV_BYTES + 1) if file is not None else None
     try:
-        summary = import_csv(open_database, raw, metadata)
+        summary = import_csv(open_database, raw, metadata, idempotency_key)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     payload = jsonable_encoder(summary)

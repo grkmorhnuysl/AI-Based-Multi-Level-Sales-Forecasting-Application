@@ -59,5 +59,4 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
   kaydı, sorgulanabilir hata özeti ve T01/T02 senaryoları tamamlandı.
   Tam UCI canonical dosyası ile 1.041.670 satışın yazıldığı doğrulandı.
   [Aktarım doğrulaması](evidence/F03.md)
-- F03.10: Hash ile ardışık ve eşzamanlı tekrar önleniyor. İstemci
-  idempotency anahtarı ve farklı içerik çatışması açık.
+- F03.10: Aynı CSV hash tekrarı ve istemci idempotency anahtarının farklı içerikle kullanımı 409 ile sonuçlanır. Eşzamanlı istekler ve rollback sonrası tekrar doğrulandı.

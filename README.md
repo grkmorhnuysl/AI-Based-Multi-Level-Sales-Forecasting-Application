@@ -178,8 +178,12 @@ sorgula. 422, 409 veya kayda alınabilen 503 yanıtında özet `error.details`
 içindedir. `valid_count` doğrulanan satırları, `committed_count` veritabanına
 yazılan satırları sayar. Hata listesinde ilk 250 bulgu gösterilir.
 Dosya sınırı 128 MiB'dir. CSV başlığının altında en az bir satış bulunmalıdır.
+İsteğe bağlı `Idempotency-Key` başlığı 1–128 karakter kabul eder
+(`A–Z`, `a–z`, `0–9`, `.`, `_`, `:`, `-`). Aynı anahtar farklı bir
+geçerli CSV veya metadata ile kullanılırsa `409 IdempotencyConflict`
+döner. Aynı içerik tekrarında `409 DuplicateImport` mevcut dataset'i gösterir.
 
 ## Sonraki iş
 
-F03.10 için istemcinin gönderdiği idempotency anahtarını ve aynı anahtarın farklı içerikle kullanımında 409 yanıtını ekle.
+F04 için aylık satış serisi, ay kapsamı ve tahmine uygunluk kurallarını uygula.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

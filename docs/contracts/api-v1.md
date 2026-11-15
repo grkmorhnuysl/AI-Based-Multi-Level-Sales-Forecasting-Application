@@ -60,3 +60,9 @@ Dosya sınırı 128 MiB'dir. 201 yanıtı ve `GET /imports/{id}` aynı aktarım
 `committed_count`, `issues` ve `error_code` alanları bulunur.
 `issues` ilk 250 bulguyla sınırlıdır. Hata yanıtında kaydedilen özet
 `error.details` altındadır. Başarısız aktarımda `committed_count=0`.
+
+`POST /datasets/import` isteğe bağlı `Idempotency-Key` başlığını kabul eder.
+Geçerli CSV hash'i ve doğrulanmış metadata birlikte anahtara bağlanır.
+Aynı anahtarla farklı geçerli içerik `409 IdempotencyConflict`, aynı içerik
+`409 DuplicateImport` döndürür. Bir yazma işlemi geri alındığında yeni
+anahtar kaydı da geri alınır. Doğrulanamayan yüklemeler anahtarı tüketmez.

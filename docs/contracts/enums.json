@@ -21,6 +21,7 @@
   "error_code": [
     "ValidationFailure",
     "DuplicateImport",
+    "IdempotencyConflict",
     "UnsupportedDimension",
     "UnknownEntity",
     "InsufficientHistory",

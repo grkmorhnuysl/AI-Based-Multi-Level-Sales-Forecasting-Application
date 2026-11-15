@@ -23,7 +23,7 @@ def client(database, connect_to_test_schema, monkeypatch):
         yield client
 
 
-def submit(client, raw, mutate=None):
+def submit(client, raw, mutate=None, *, key=None):
     metadata = json.loads((FIXTURES / "valid_small.metadata.json").read_text(encoding="utf-8"))
     metadata["canonical_sha256"] = hashlib.sha256(raw).hexdigest()
     if mutate:
@@ -32,6 +32,7 @@ def submit(client, raw, mutate=None):
         "/api/v1/datasets/import",
         files={"file": ("sales.csv", raw, "text/csv")},
         data={"metadata": json.dumps(metadata)},
+        headers={"Idempotency-Key": key} if key is not None else {},
     )
 
 
@@ -119,7 +120,7 @@ def test_storage_error_rolls_back_snapshot_and_keeps_attempt(client, database):
             FOR EACH ROW EXECUTE FUNCTION reject_one_sale();
         """
     )
-    response = submit(client, VALID)
+    response = submit(client, VALID, key="retry-after-rollback")
     assert response.status_code == 503
     error = response.json()["error"]
     assert error["code"] == "StorageFailure"
@@ -129,6 +130,9 @@ def test_storage_error_rolls_back_snapshot_and_keeps_attempt(client, database):
     assert body["dataset_id"] is None
     assert client.get(f"/api/v1/imports/{body['id']}").json() == body
     assert counts(database) == (0, 0)
+    assert database.execute("SELECT count(*) FROM import_idempotency_key").fetchone() == (0,)
+    database.execute("DROP TRIGGER reject_one_sale ON sale")
+    assert submit(client, VALID, key="retry-after-rollback").status_code == 201
 
 
 def test_oversized_csv_has_a_persisted_validation_failure(client, database, monkeypatch):
@@ -140,3 +144,41 @@ def test_oversized_csv_has_a_persisted_validation_failure(client, database, monk
     assert body["issues"][0]["code"] == "FileTooLarge"
     assert client.get(f"/api/v1/imports/{body['id']}").json() == body
     assert counts(database) == (0, 0)
+
+
+def test_idempotency_key_replays_and_rejects_changed_payload(client, database):
+    first = submit(client, VALID, key="one-upload")
+    assert first.status_code == 201
+    replay = submit(client, VALID, key="one-upload")
+    assert replay.status_code == 409
+    assert replay.json()["error"]["code"] == "DuplicateImport"
+
+    different_file = submit(client, VALID.replace(b"0001", b"0002"), key="one-upload")
+    different_metadata = submit(
+        client,
+        VALID,
+        lambda metadata: metadata["source"].update(citation="Updated"),
+        key="one-upload",
+    )
+    for response in (different_file, different_metadata):
+        assert response.status_code == 409
+        error = response.json()["error"]
+        assert error["code"] == "IdempotencyConflict"
+        assert error["details"]["committed_count"] == 0
+    assert counts(database) == (1, first.json()["committed_count"])
+
+
+def test_concurrent_different_payloads_cannot_share_key(client, database):
+    with ThreadPoolExecutor(max_workers=2) as executor:
+        responses = list(
+            executor.map(
+                lambda raw: submit(client, raw, key="concurrent"),
+                (VALID, VALID.replace(b"0001", b"0002")),
+            )
+        )
+    assert sorted(response.status_code for response in responses) == [201, 409]
+    conflict = next(
+        response.json()["error"] for response in responses if response.status_code == 409
+    )
+    assert conflict["code"] == "IdempotencyConflict"
+    assert counts(database) == (1, 3)

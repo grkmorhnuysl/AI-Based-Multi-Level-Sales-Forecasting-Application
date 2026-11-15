@@ -3,6 +3,7 @@
 import csv
 import hashlib
 import io
+import json
 import re
 from collections.abc import Callable
 from dataclasses import asdict
@@ -108,8 +109,28 @@ def _reject(connect, digest, *issues):
         return _save_attempt(connection, digest, validation, code="ValidationFailure")
 
 
-def _insert_snapshot(connection, raw, metadata, validation):
+def _claim_key(connection, key, metadata):
+    normalized = json.dumps(metadata.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    fingerprint = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
+    inserted = connection.execute(
+        """
+        INSERT INTO import_idempotency_key (key, request_sha256) VALUES (%s, %s)
+        ON CONFLICT (key) DO NOTHING RETURNING request_sha256
+        """,
+        (key, fingerprint),
+    ).fetchone()
+    if inserted is not None:
+        return True
+    stored = connection.execute(
+        "SELECT request_sha256 FROM import_idempotency_key WHERE key = %s", (key,)
+    ).fetchone()
+    return stored[0] == fingerprint
+
+
+def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
     digest = metadata.canonical_sha256
+    if idempotency_key is not None and not _claim_key(connection, idempotency_key, metadata):
+        return _save_attempt(connection, digest, validation, code="IdempotencyConflict")
     inserted = connection.execute(
         """
         INSERT INTO dataset (
@@ -184,7 +205,12 @@ def _insert_snapshot(connection, raw, metadata, validation):
     return _save_attempt(connection, digest, validation, dataset_id=dataset_id)
 
 
-def import_csv(connect: Connect, raw: bytes | None, metadata_json: str | None):
+def import_csv(
+    connect: Connect,
+    raw: bytes | None,
+    metadata_json: str | None,
+    idempotency_key: str | None = None,
+):
     if raw is None:
         return _reject(connect, None, CsvIssue(1, "file", "CSV file is required", None, None))
     if len(raw) > MAX_CSV_BYTES:
@@ -229,7 +255,7 @@ def import_csv(connect: Connect, raw: bytes | None, metadata_json: str | None):
             return _save_attempt(connection, digest, validation, code="ValidationFailure")
     try:
         with connect() as connection:
-            return _insert_snapshot(connection, raw, metadata, validation)
+            return _insert_snapshot(connection, raw, metadata, validation, idempotency_key)
     except psycopg.Error:
         # The snapshot transaction has rolled back. Write the failure on a fresh connection.
         with connect() as connection:
