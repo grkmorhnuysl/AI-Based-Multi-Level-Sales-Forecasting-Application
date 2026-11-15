@@ -230,6 +230,40 @@ Model dosyaları `model_artifacts` volume'unda saklanır. Worker iş lease'ini
 15 saniyede bir uzatır ve 60 saniye boyunca yenilenmeyen işi Failed olarak
 işaretler.
 
+### Compose yedeği ve geri yükleme
+
+Eğitim ve tahmin işlerinin bitmesini bekle. API ve worker'ı durdur,
+PostgreSQL'i çalışır bırak. Yedek dizinini depo dışında veya yok sayılan
+bir dizinde oluştur. Komut, mevcut bir yedek dizininin üzerine yazmaz.
+
+```powershell
+docker compose stop api worker
+python scripts/compose-snapshot.py --project sales-forecasting backup ../sales-demo-snapshot
+docker compose up -d --wait
+```
+
+Yedek, PostgreSQL dump dosyası, model arşivi ve ikisinin SHA-256
+değerlerini içeren manifestten oluşur. Geri yüklemeyi yeni bir Compose
+projesinde yap. Yükleme tamamlanana kadar API ve worker'ı başlatma.
+Kaynak API aynı anda açıksa hedef proje için farklı bir localhost portu
+kullan.
+
+```powershell
+$env:API_PORT = '18084'
+docker compose -p sales-forecasting-restore up -d --wait db
+python scripts/compose-snapshot.py --project sales-forecasting-restore restore ../sales-demo-snapshot
+docker compose -p sales-forecasting-restore up -d --wait
+Remove-Item Env:API_PORT
+```
+
+Geri yükleme boş bir veritabanı ve boş bir model volume'u gerektirir.
+Başarısız geri yüklemede kaynak proje ve yedek dosyaları korunur. Yüklemeyi
+yeniden denemek için yeni bir boş hedef proje kullan. Normal yeniden
+başlatma için `docker compose down` ve `docker compose up -d --wait`
+komutları kullanılabilir. `down --volumes` kalıcı veriyi siler.
+
+### Eğitim ve tahmin API akışı
+
 `POST /api/v1/training-runs` için `dataset_id`, `scope=company`,
 `target=revenue` ve `experiment_version=1` gönder. `GET` ile işin
 Completed olmasını ve model kimliğini bekle. Tahmin için

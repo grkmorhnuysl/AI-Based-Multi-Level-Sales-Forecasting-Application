@@ -191,8 +191,7 @@ yokluğu doğrulandı. [Ölçümler ve test durumu](evidence/F11.md)
 
 F11.05 ve F11.10 kapsamında kayıt okuma sorgu planları incelendi
 ve sürüm kararı kaydedildi. Yerel testte 22 tamamlanmış tahminde
-eksik nokta bulunmadı. F11.01'in test başına kanıt kaydı ve T12
-temiz kurulum/geri yükleme doğrulaması açık.
+eksik nokta bulunmadı. F11.01'in test başına kanıt kaydı açık.
 
 ## F12 paketleme ve demo
 
@@ -200,3 +199,8 @@ F12.02–03 doğrulandı. API loopback üstünden erişiliyor. API ve worker
 tek seferlik migration işi başarılı olduktan sonra başlıyor. Temiz
 Compose projesinde ve tekrar başlatmada readiness geçti.
 [Compose başlangıç kanıtı](evidence/F12.md)
+
+F12.04–06 ve T12 doğrulandı. Volume'lar normal kapatma ve açmada
+korundu. Eşleşen DB/model yedeği boş Compose projesine geri
+yüklendi. Eski çalışma yanıtı ve aynı modelden yeniden üretilen
+12 nokta ile model checksum'u eşleşti.
