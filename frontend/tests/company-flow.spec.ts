@@ -65,11 +65,13 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await expect(page.getByLabel("Model kimliği")).toHaveValue("");
   await datasetField.fill(actualDataset);
   await page.getByLabel("Model kimliği").fill(randomUUID());
-  await page.getByLabel(/Mali yıl başlangıcı/).fill("2011-12-01");
+  await page.getByLabel(/Mali yıl başlangıcı/).fill("2011");
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
   await expect(page.getByRole("alert")).toContainText("Model not found");
 
   await page.getByLabel("Model kimliği").fill(actualModel);
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
+  await expect(page.getByRole("option", { name: /Miktar.*kullanılamıyor/ })).toBeDisabled();
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
   const rows = page.getByRole("table", { name: "12 aylık şirket ciro tahmini" }).locator("tbody tr");
   await expect(rows).toHaveCount(12, { timeout: 15_000 });
@@ -92,7 +94,7 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
   await expect(page.getByLabel("Ürün kimliği")).toHaveValue("001");
-  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011-12-01");
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
   const product = page.getByRole("table", { name: "12 aylık ürün ciro tahmini" });
   await expect(product.locator("tbody tr")).toHaveCount(12, { timeout: 15_000 });

@@ -8,7 +8,7 @@ const pages = [
   { path: "/history", title: "Satış Geçmişi" },
   { path: "/training", title: "Model Eğitimi" },
   { path: "/evaluation", title: "Değerlendirme" },
-  { path: "/forecast", title: "Tahmin" },
+  { path: "/forecast", title: "Tahmin Gezgini" },
 ];
 
 function Layout() {

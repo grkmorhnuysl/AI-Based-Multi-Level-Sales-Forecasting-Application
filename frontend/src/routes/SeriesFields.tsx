@@ -22,6 +22,17 @@ function ScopeOptions() {
     <option key={value} value={value}>{label}</option>);
 }
 
+export function TargetField({ revenueOnly = false }: { revenueOnly?: boolean }) {
+  return <label>Hedef
+    <select name="target">
+      <option value="revenue">Ciro (GBP)</option>
+      <option value="quantity" disabled={revenueOnly}>
+        {revenueOnly ? "Miktar · tahmin modeli kullanılamıyor" : "Miktar"}
+      </option>
+    </select>
+  </label>;
+}
+
 export function SeriesFields({ initialDataset, initialScope, initialEntity, history, onSeriesChange }: {
   initialDataset?: string | null;
   initialScope?: string | null;

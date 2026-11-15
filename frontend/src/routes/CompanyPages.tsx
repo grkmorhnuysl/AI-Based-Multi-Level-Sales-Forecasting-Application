@@ -2,7 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
 
-import { ForecastHistory, SeriesFields, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
+import { ForecastHistory, SeriesFields, TargetField, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
 
 interface ImportResult {
   dataset_id: string;
@@ -212,7 +212,7 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
       });
     }}>
       <SeriesFields initialDataset={dataset.id} history />
-      <label>Hedef <select name="target"><option value="revenue">Ciro</option><option value="quantity">Miktar</option></select></label>
+      <TargetField />
       <label>Başlangıç ayı <input name="start" type="month" defaultValue={filters.start} required /></label>
       <label>Bitiş ayı <input name="end" type="month" defaultValue={filters.end} required /></label>
       <button>Satış geçmişini filtrele</button>
@@ -313,21 +313,38 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
   const action = useAction<Run>();
   const query = useQuery<ForecastRun>(id ? "/forecast-runs/" + encodeURIComponent(id) : null, waiting);
   const [model, setModel] = useState(params.get("model") ?? "");
+  const [year, setYear] = useState<string | null>(null);
+  const validModelId = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(model.trim());
+  const modelQuery = useQuery<{ fit_end: string }>(!id && validModelId
+    ? `/models/${encodeURIComponent(model.trim())}/evaluation` : null);
+  const fitEnd = modelQuery?.data?.fit_end;
+  const firstYear = fitEnd ?
+    Number(fitEnd.slice(0, 4)) + (fitEnd.slice(5, 7) === "12" ? 1 : 0) : null;
+  function changeModel(value: string) {
+    setModel(value);
+    setYear(null);
+  }
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const created = await action.execute(() => post<Run>("/forecast-runs", {
       ...seriesPayload(fields),
-      model_id: String(fields.get("model")).trim(), fiscal_start: String(fields.get("fiscal")),
+      model_id: String(fields.get("model")).trim(),
+      fiscal_start: `${String(fields.get("fiscal")).padStart(4, "0")}-12-01`,
     }));
     if (created) navigate("/forecast/" + created.id);
   }
-  return <Page title="Mali yıl tahmini">
+  return <Page title={id ? "Mali yıl tahmini" : "Tahmin Gezgini"}>
     {!id && <>
       <form className="panel form" onSubmit={start}>
-        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => setModel("")} />
-        <label>Model kimliği <input name="model" value={model} onChange={(event) => setModel(event.target.value)} required /></label>
-        <label>Mali yıl başlangıcı (1 Aralık) <input name="fiscal" type="date" defaultValue="2011-12-01" required /></label>
+        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => changeModel("")} />
+        <TargetField revenueOnly />
+        <label>Model kimliği <input name="model" value={model} onChange={(event) => changeModel(event.target.value)} required /></label>
+        <label>Mali yıl başlangıcı (1 Aralık)
+          <input name="fiscal" type="number" min={firstYear ?? 1} max={9998}
+            value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} required />
+        </label>
+        {validModelId && !modelQuery && <p role="status">Modelin eğitim dönemi alınıyor…</p>}
         <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
         <ErrorNotice message={action.error?.message} />
       </form>

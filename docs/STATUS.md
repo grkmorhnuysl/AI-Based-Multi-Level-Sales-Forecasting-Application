@@ -142,3 +142,8 @@ F10.08 kapsamında tamamlanan eğitimin model bağlantısı değerlendirme
 sayfasını açıyor. API, model serisinin kayıtlı metriklerini ve eşleşen
 F09 modelinde kapsam kohortunun doğrulama ve bağımsız test özetlerini
 döndürüyor. Ekranda MAE, RMSE, MAPE gerekçesi ve yöntem seçimi gösteriliyor.
+
+F10.09 kapsamında Tahmin Gezgini dört kapsamı ve entity aramasını
+ortak seri alanlarıyla sunuyor. Ciro (GBP) kullanılabilir hedef; miktar
+seçeneği model desteği olmadığı için devre dışı. Mali yıl alanı seçili
+modelin eğitim bitişinden sonraki ilk 1 Aralık yılını öneriyor.

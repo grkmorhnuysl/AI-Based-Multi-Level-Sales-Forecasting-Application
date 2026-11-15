@@ -431,7 +431,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F10.06** Eğitim formunda uygun yöntemleri ve deney dönemlerini göster; uygun olmayan SARIMA/XGBoost seçeneğini gerekçesiyle kapat.
 - [x] **F10.07** Run polling uygula; Completed/Failed durumunda durdur; sayfadan çıkınca interval temizle; uydurma yüzde ilerleme gösterme.
 - [x] **F10.08** Evaluation tablosunda validation ile test'i ayır; MAE/RMSE, MAPE gerekçesi, cohort ve seçim nedenini göster.
-- [ ] **F10.09** Forecast Explorer'da dört scope, entity araması, hedef ve mali yıl seçimini ortak bileşenlerle sun.
+- [x] **F10.09** Forecast Explorer'da dört scope, entity araması, hedef ve mali yıl seçimini ortak bileşenlerle sun.
 - [ ] **F10.10** Grafik actual ve forecast'u renk, çizgi tipi ve açıklamayla ayırsın; tahmin başlangıcı, birim ve kısmi ay işareti görünsün.
 - [ ] **F10.11** Grafikle aynı veriyi erişilebilir tabloda göster; yıllık tahmin toplamını dönen 12 noktadan hesapla.
 - [ ] **F10.12** Karşılaştırılabilir aynı uzunlukta dönem yoksa büyüme KPI'ını hesaplama; sıfır geçmiş toplamında yüzdeyi null/gerekçeli göster.
