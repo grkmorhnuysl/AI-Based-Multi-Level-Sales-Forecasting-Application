@@ -32,6 +32,19 @@ interface TrainingRun extends Run {
   entity_id: string | null;
 }
 
+type ExperimentWindow = { start: string; end: string };
+
+interface TrainingExperiment {
+  version: string;
+  development_fit: ExperimentWindow;
+  validation: ExperimentWindow;
+  test_fit: ExperimentWindow;
+  test: ExperimentWindow;
+  demo_fit: ExperimentWindow;
+  company_models: string[];
+  sarima: { required_complete_training_months: number };
+}
+
 interface ForecastRun extends Run {
   dataset_id: string;
   model_id: string;
@@ -154,12 +167,9 @@ export function History() {
   const id = params.get("dataset");
   const dataset = useQuery<Dataset>(id ? "/datasets/" + encodeURIComponent(id) : null);
   const details = dataset?.data;
-  const history = useQuery<{ points: HistoryPoint[] }>(details?.first_sale
-    ? `/datasets/${details.id}/sales?start=${details.first_sale.slice(0, 7)}-01&end=${nextMonth(details.last_sale)}`
-    : null);
   return <Page title="Satış geçmişi">
     <Lookup label="Dataset kimliği" action={(key) => setParams({ dataset: key })} />
-    <ErrorNotice message={dataset?.error || history?.error} />
+    <ErrorNotice message={dataset?.error} />
     {id && !dataset && <p role="status">Veri yükleniyor…</p>}
     {details && <div className="panel">
       <dl className="summary">
@@ -169,17 +179,83 @@ export function History() {
       </dl>
       <Link className="button" to={"/training?dataset=" + details.id}>Model eğitimine geç</Link>
     </div>}
-    {history?.data && <div className="panel">
+    {details?.first_sale && <HistorySeries key={details.id} dataset={details} />}
+  </Page>;
+}
+
+function HistorySeries({ dataset }: { dataset: Dataset }) {
+  const [filters, setFilters] = useState({
+    start: dataset.first_sale.slice(0, 7),
+    end: dataset.last_sale.slice(0, 7),
+    scope: "company" as Scope,
+    target: "revenue",
+    entity: "",
+  });
+  const params = new URLSearchParams({
+    start: filters.start + "-01",
+    end: nextMonth(filters.end),
+    scope: filters.scope,
+    target: filters.target,
+  });
+  if (filters.entity) params.set("entity_id", filters.entity);
+  const history = useQuery<{ points: HistoryPoint[] }>(`/datasets/${dataset.id}/sales?${params}`);
+  const quantity = filters.target === "quantity";
+  const targetLabel = quantity ? "Miktar" : "Ciro";
+  return <>
+    <form className="panel form" onSubmit={(event) => {
+      event.preventDefault();
+      const fields = new FormData(event.currentTarget);
+      const { scope, target, entity_id } = seriesPayload(fields);
+      setFilters({
+        start: String(fields.get("start")), end: String(fields.get("end")),
+        scope: scope as Scope, target: String(target), entity: entity_id ?? "",
+      });
+    }}>
+      <SeriesFields initialDataset={dataset.id} history />
+      <label>Hedef <select name="target"><option value="revenue">Ciro</option><option value="quantity">Miktar</option></select></label>
+      <label>Başlangıç ayı <input name="start" type="month" defaultValue={filters.start} required /></label>
+      <label>Bitiş ayı <input name="end" type="month" defaultValue={filters.end} required /></label>
+      <button>Satış geçmişini filtrele</button>
+    </form>
+    {!history && <p role="status">Satış geçmişi yükleniyor…</p>}
+    <ErrorNotice message={history?.error} />
+    {history?.data?.points.length === 0 && <p role="status">Bu filtreye uyan satış geçmişi bulunamadı.</p>}
+    {!!history?.data?.points.length && <div className="panel">
       <table>
-        <caption>Aylık şirket cirosu</caption>
-        <thead><tr><th>Ay</th><th>Kapsam</th><th>Ciro</th></tr></thead>
+        <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
+        <thead><tr><th>Ay</th><th>Ay durumu</th><th>{targetLabel}</th></tr></thead>
         <tbody>{history.data.points.map((point) => <tr key={point.month}>
           <td>{point.month.slice(0, 7)}</td><td>{coverageLabels[point.coverage]}</td>
-          <td>{point.actual === null ? "—" : money.format(Number(point.actual))}</td>
+          <td>{point.actual === null ? "—" : (quantity ? counts : money).format(Number(point.actual))}</td>
         </tr>)}</tbody>
       </table>
     </div>}
-  </Page>;
+  </>;
+}
+
+function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
+  const periods = [
+    ["Geliştirme eğitimi", experiment.development_fit],
+    ["Doğrulama", experiment.validation],
+    ["Test öncesi eğitim", experiment.test_fit],
+    ["Bağımsız test", experiment.test],
+    ["Demo için yeniden eğitim", experiment.demo_fit],
+  ] as const;
+  return <fieldset>
+    <legend>Deney planı</legend>
+    <label>Eğitim yöntemi
+      <select>
+        <option>Otomatik baseline seçimi ({experiment.company_models.join(", ")})</option>
+        <option disabled>SARIMA · {experiment.sarima.required_complete_training_months} tam eğitim ayı gerekir</option>
+        <option disabled>XGBoost · F09 doğrulamasında baseline korundu</option>
+      </select>
+    </label>
+    <dl className="summary">
+      {periods.map(([label, period]) => <div key={label}>
+        <dt>{label}</dt><dd>{period.start} – {period.end}</dd>
+      </div>)}
+    </dl>
+  </fieldset>;
 }
 
 export function Training() {
@@ -188,20 +264,26 @@ export function Training() {
   const { id } = useParams();
   const navigate = useNavigate();
   const action = useAction<Run>();
+  const experimentQuery = useQuery<TrainingExperiment>(id ? null : "/experiments/1");
+  const experiment = experimentQuery?.data;
   const query = useQuery<TrainingRun>(id ? "/training-runs/" + encodeURIComponent(id) : null, waiting);
   const run = query?.data;
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!experiment) return;
     const fields = new FormData(event.currentTarget);
     const created = await action.execute(() => post<Run>("/training-runs", {
-      ...seriesPayload(fields), experiment_version: "1",
+      ...seriesPayload(fields), experiment_version: experiment.version,
     }));
     if (created) navigate("/training/" + created.id);
   }
   return <Page title="Model eğitimi">
     {!id && <form className="panel form" onSubmit={start}>
-      <SeriesFields initialDataset={dataset} />
-      <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
+      <SeriesFields key={dataset} initialDataset={dataset} />
+      {!experimentQuery && <p role="status">Deney planı yükleniyor…</p>}
+      <ErrorNotice message={experimentQuery?.error} />
+      {experiment && <TrainingPlan experiment={experiment} />}
+      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
       <ErrorNotice message={action.error?.message} />
     </form>}
     {id && !query && <p role="status">Eğitim durumu alınıyor…</p>}
@@ -209,6 +291,9 @@ export function Training() {
     {run && <div className="panel">
       <p className="identifier">Eğitim {run.id}</p>
       <Status run={run} />
+      {run.status === "Completed" && run.model_ids[0] && <p>
+        <Link to={"/evaluation?model=" + encodeURIComponent(run.model_ids[0])}>Model değerlendirmesini aç</Link>
+      </p>}
       {run.status === "Completed" && run.model_ids[0] && <Link className="button"
         to={"/forecast?" + new URLSearchParams({
           dataset: run.dataset_id, model: run.model_ids[0], scope: run.scope, entity: run.entity_id ?? "",
@@ -220,9 +305,14 @@ export function Training() {
 export function Forecast() {
   const [params] = useSearchParams();
   const { id } = useParams();
+  return <ForecastPage key={id ?? params.toString()} id={id} params={params} />;
+}
+
+function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) {
   const navigate = useNavigate();
   const action = useAction<Run>();
   const query = useQuery<ForecastRun>(id ? "/forecast-runs/" + encodeURIComponent(id) : null, waiting);
+  const [model, setModel] = useState(params.get("model") ?? "");
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -235,8 +325,8 @@ export function Forecast() {
   return <Page title="Mali yıl tahmini">
     {!id && <>
       <form className="panel form" onSubmit={start}>
-        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} />
-        <label>Model kimliği <input name="model" defaultValue={params.get("model") ?? ""} required /></label>
+        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => setModel("")} />
+        <label>Model kimliği <input name="model" value={model} onChange={(event) => setModel(event.target.value)} required /></label>
         <label>Mali yıl başlangıcı (1 Aralık) <input name="fiscal" type="date" defaultValue="2011-12-01" required /></label>
         <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
         <ErrorNotice message={action.error?.message} />

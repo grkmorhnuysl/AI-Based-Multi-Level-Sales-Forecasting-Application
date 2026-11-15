@@ -412,7 +412,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F09.11** Seçim metadata'sını değişmez kaydet; bağımsız testten önce yöntem, encoding, özellikler ve parametreleri kilitle.
 - [x] **F09.12** Kilitli yöntemi 18 aylık geçmişle refit et; Haziran–Kasım 2011 testini bir kez değerlendir. Baseline karşılaştırmasını da aynı protokolle raporla.
 - [x] **F09.13** Test başarısız veya baseline'dan kötü çıkarsa dürüstçe raporla; test sonucuna göre eski deneyi tekrar tune etme.
-- [ ] **F09.14** Seçili yöntemi 24 tam ayla demo için yeniden fit et; evaluation modelinden ayrı ModelVersion oluştur.
+- [x] **F09.14** Seçili yöntemi 24 tam ayla demo için yeniden fit et; evaluation modelinden ayrı ModelVersion oluştur.
 - [x] **F09.15** Tahmin satırları, agregasyon metrikleri, coverage, seed, kod revision'ı, kilit dosyası, fit pencereleri ve runtime'ı arşivle.
 - [x] **F09.16** Aynı ortamda yeniden üretimi dene; sayısal toleransı koşudan önce tanımla ve raporla.
 - [ ] **F09.17** Hiçbir scope ileri model için uygun değilse FR-07 engelini aç; veri/protokol değişikliğini danışman kararı olmadan sonuç varmış gibi kapatma.
@@ -427,10 +427,10 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [ ] **F10.02** API client, tipler, ortak error mapping ve request iptali mekanizmasını yaz.
 - [ ] **F10.03** Loading, empty, failed, unavailable ve completed durumları için ortak bileşenler oluştur.
 - [ ] **F10.04** CSV seçimi, yükleme, sonuç özeti ve satır hataları ekranını bağla; whole-file rejection metni görünür olsun.
-- [ ] **F10.05** History tarih/scope/entity/target filtrelerini API'ye bağla; hızlı filtre değişiminde eski response yeni seçimi ezmesin.
-- [ ] **F10.06** Eğitim formunda uygun yöntemleri ve deney dönemlerini göster; uygun olmayan SARIMA/XGBoost seçeneğini gerekçesiyle kapat.
-- [ ] **F10.07** Run polling uygula; Completed/Failed durumunda durdur; sayfadan çıkınca interval temizle; uydurma yüzde ilerleme gösterme.
-- [ ] **F10.08** Evaluation tablosunda validation ile test'i ayır; MAE/RMSE, MAPE gerekçesi, cohort ve seçim nedenini göster.
+- [x] **F10.05** History tarih/scope/entity/target filtrelerini API'ye bağla; hızlı filtre değişiminde eski response yeni seçimi ezmesin.
+- [x] **F10.06** Eğitim formunda uygun yöntemleri ve deney dönemlerini göster; uygun olmayan SARIMA/XGBoost seçeneğini gerekçesiyle kapat.
+- [x] **F10.07** Run polling uygula; Completed/Failed durumunda durdur; sayfadan çıkınca interval temizle; uydurma yüzde ilerleme gösterme.
+- [x] **F10.08** Evaluation tablosunda validation ile test'i ayır; MAE/RMSE, MAPE gerekçesi, cohort ve seçim nedenini göster.
 - [ ] **F10.09** Forecast Explorer'da dört scope, entity araması, hedef ve mali yıl seçimini ortak bileşenlerle sun.
 - [ ] **F10.10** Grafik actual ve forecast'u renk, çizgi tipi ve açıklamayla ayırsın; tahmin başlangıcı, birim ve kısmi ay işareti görünsün.
 - [ ] **F10.11** Grafikle aynı veriyi erişilebilir tabloda göster; yıllık tahmin toplamını dönen 12 noktadan hesapla.

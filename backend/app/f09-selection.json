@@ -1,0 +1,67 @@
+{
+  "identity": {
+    "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
+    "profile_sha256": "5ee5b00df42fab3290622c3e2e9de5b7534f8a0b4265b828808fb760a5e3327b",
+    "experiment_sha256": "a4b31eb0e15a0edaf6caa767466698caaeecae1f885a4ff63d845994bd32fc66",
+    "implementation_sha256": {
+      "pooled_experiment.py": "406690436b83a90a2f226c99f8bfc4decbdd789aa6cb08bb4449a41138cbf2ee",
+      "pooled_features.py": "43c0669b7e8109241ac8bca2c4bb4145f4b8a5d5f98575c3d5961ae78318dc3d",
+      "model_series.py": "498e709e1618763a54bdc1057b43acf99a3289b5f5694d238c2f948906c51df1",
+      "baselines.py": "f4779e47c724296bef96381a706a2a62336ea2f6c506b4f3afb8fd14ace84cb8"
+    },
+    "xgboost_version": "3.4.1",
+    "numpy_version": "2.5.4",
+    "python_version": "3.12.13",
+    "dependency_lock_sha256": "bcc38c8da3f83c345c640eef1813a6707cc980f69c322803d3ffe5be9532f057",
+    "seed": 42,
+    "threads": 1,
+    "reproduction_absolute_tolerance_gbp": 0,
+    "feature_types": [
+      "c",
+      "q",
+      "q",
+      "q",
+      "q",
+      "q",
+      "q"
+    ],
+    "unknown_entity_policy": "reject_unseen_entity",
+    "negative_prediction_policy": "clip_to_zero"
+  },
+  "validation_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279",
+  "scopes": {
+    "country": {
+      "method": "seasonal_naive",
+      "baseline": "seasonal_naive",
+      "hyperparameters": null,
+      "best_candidate": {
+        "max_depth": 2,
+        "n_estimators": 50
+      },
+      "relative_mae_improvement": -0.8060883074871471,
+      "reason": "BaselineRetained"
+    },
+    "product": {
+      "method": "seasonal_naive",
+      "baseline": "seasonal_naive",
+      "hyperparameters": null,
+      "best_candidate": {
+        "max_depth": 2,
+        "n_estimators": 50
+      },
+      "relative_mae_improvement": -0.11391910194672521,
+      "reason": "BaselineRetained"
+    },
+    "customer": {
+      "method": "seasonal_naive",
+      "baseline": "seasonal_naive",
+      "hyperparameters": null,
+      "best_candidate": {
+        "max_depth": 3,
+        "n_estimators": 50
+      },
+      "relative_mae_improvement": -0.04362936849300725,
+      "reason": "BaselineRetained"
+    }
+  }
+}

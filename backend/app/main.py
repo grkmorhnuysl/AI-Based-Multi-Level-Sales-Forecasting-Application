@@ -15,7 +15,14 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
-from app.forecast_jobs import enqueue_forecast, enqueue_training, list_forecasts, read_run
+from app.forecast_jobs import (
+    EXPERIMENT,
+    enqueue_forecast,
+    enqueue_training,
+    list_forecasts,
+    read_model_evaluation,
+    read_run,
+)
 from app.monthly_sales import (
     SeriesError,
     list_entities,
@@ -231,6 +238,11 @@ class ForecastRequest(BaseModel):
     fiscal_start: str
 
 
+@app.get("/api/v1/experiments/1")
+def experiment_contract():
+    return EXPERIMENT
+
+
 @app.post("/api/v1/training-runs", status_code=202)
 def create_training_run(request: Request, body: TrainingRequest):
     try:
@@ -280,6 +292,18 @@ def run_details(queue: Queue, run_id: UUID):
 @app.get("/api/v1/training-runs/{run_id}")
 def training_details(run_id: UUID):
     return run_details(Queue.TRAINING, run_id)
+
+
+@app.get("/api/v1/models/{model_id}/evaluation")
+def model_evaluation(model_id: UUID):
+    try:
+        with open_database() as connection:
+            result = read_model_evaluation(connection, model_id)
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+    if result is None:
+        raise HTTPException(status_code=404, detail="Model not found")
+    return result
 
 
 @app.get("/api/v1/forecast-runs/{run_id}")

@@ -26,7 +26,10 @@ from app.monthly_sales import (
 )
 from app.run_queue import OWNED, Claim, Queue, complete_forecast
 
-EXPERIMENT = json.loads(files("app").joinpath("experiment-v1.json").read_text(encoding="utf-8"))
+EXPERIMENT_BYTES = files("app").joinpath("experiment-v1.json").read_bytes()
+EXPERIMENT = json.loads(EXPERIMENT_BYTES)
+F09_SELECTION = json.loads(files("app").joinpath("f09-selection.json").read_bytes())
+F09_EVALUATION = json.loads(files("app").joinpath("f09-evaluation.json").read_bytes())
 RETURNED_HORIZON = EXPERIMENT["fiscal_year"]["returned_horizon"]
 
 
@@ -196,10 +199,70 @@ def reconcile_artifacts(connection, root: Path):
             path.unlink(missing_ok=True)
 
 
+def locked_selection(dataset_hash, experiment, scope, target):
+    identity = F09_SELECTION["identity"]
+    if (
+        target == "revenue"
+        and dataset_hash == identity["canonical_sha256"]
+        and experiment == EXPERIMENT
+        and hashlib.sha256(EXPERIMENT_BYTES).hexdigest() == identity["experiment_sha256"]
+    ):
+        return F09_SELECTION["scopes"].get(scope)
+    return None
+
+
+def read_model_evaluation(connection, model_id):
+    with connection.cursor(row_factory=dict_row) as cursor:
+        model = cursor.execute(
+            """
+            SELECT m.id, m.dataset_id, m.scope, m.target, m.entity_id, m.algorithm,
+                   m.selection_reason, m.fit_start, m.fit_end, t.split, d.canonical_sha256
+            FROM model_version m
+            JOIN training_run t ON t.id = m.training_run_id
+            JOIN dataset d ON d.id = m.dataset_id
+            WHERE m.id = %s AND t.status = 'Completed'
+            """,
+            (model_id,),
+        ).fetchone()
+        if model is None:
+            return None
+        rows = cursor.execute(
+            """
+            SELECT partition, origin, horizon, metrics FROM evaluation
+            WHERE model_id = %s ORDER BY origin, partition, horizon
+            """,
+            (model_id,),
+        ).fetchall()
+    experiment = model.pop("split")
+    dataset_hash = model.pop("canonical_sha256")
+    lock = locked_selection(dataset_hash, experiment, model["scope"], model["target"])
+    pooled = None
+    if (
+        lock
+        and model["algorithm"] == lock["method"]
+        and model["selection_reason"] == lock["reason"]
+    ):
+        pooled = {
+            "cutoff": experiment["eligibility"]["cohort_cutoff"],
+            "selection": lock,
+            "partitions": F09_EVALUATION[model["scope"]],
+        }
+    return {
+        **model,
+        "windows": {partition: experiment.get(partition) for partition in ("validation", "test")},
+        "evaluations": rows,
+        "pooled": pooled,
+    }
+
+
 def train(connect, claim: Claim, root: Path):
     with connect() as connection:
-        dataset_id, scope, target, entity_id, experiment = connection.execute(
-            "SELECT dataset_id, scope, target, entity_id, split FROM training_run WHERE id = %s",
+        dataset_id, scope, target, entity_id, experiment, dataset_hash = connection.execute(
+            """
+            SELECT t.dataset_id, t.scope, t.target, t.entity_id, t.split, d.canonical_sha256
+            FROM training_run t JOIN dataset d ON d.id = t.dataset_id
+            WHERE t.id = %s
+            """,
             (claim.run_id,),
         ).fetchone()
         start = month_date(experiment["development_fit"]["start"] + "-01")
@@ -218,7 +281,15 @@ def train(connect, claim: Claim, root: Path):
     )
     snapshot = Snapshot(complete, frozenset(), {scope: {entity_id or "company": observations}})
     validation = evaluate(snapshot, experiment, "validation", scope=scope, entity_id=entity_id)
-    selected = choose_baseline(validation)
+    locked = locked_selection(dataset_hash, experiment, scope, target)
+    selected = locked["method"] if locked else choose_baseline(validation)
+    selection_reason = "validation_mae"
+    if locked:
+        selection_reason = locked["reason"]
+        validation["pooled_selection"] = {
+            **locked,
+            "validation_sha256": F09_SELECTION["validation_sha256"],
+        }
     fit = experiment["demo_fit"]
     training = covered_series(observations, complete, fit["start"], fit["end"])
     if len(training) != month_index(fit["end"]) - month_index(fit["start"]) + 1:
@@ -242,7 +313,7 @@ def train(connect, claim: Claim, root: Path):
                 training_run_id, dataset_id, scope, target, entity_id, algorithm,
                 fit_start, fit_end,
                 artifact_path, artifact_sha256, selection_reason
-            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'validation_mae')
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             RETURNING id
             """,
             (
@@ -256,6 +327,7 @@ def train(connect, claim: Claim, root: Path):
                 model.fit_end + "-01",
                 filename,
                 digest,
+                selection_reason,
             ),
         ).fetchone()[0]
         connection.execute(

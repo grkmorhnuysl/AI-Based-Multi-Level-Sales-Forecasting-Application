@@ -1,4 +1,5 @@
 import { Forecast, History, Overview, Training, Upload } from "./CompanyPages";
+import { Evaluation } from "./Evaluation";
 import { Link, NavLink, Outlet, Route, Routes } from "react-router";
 
 const pages = [
@@ -39,7 +40,7 @@ export function AppRoutes() {
         <Route path="/training/:id" element={<Training />} />
         <Route path="/forecast" element={<Forecast />} />
         <Route path="/forecast/:id" element={<Forecast />} />
-        <Route path="/evaluation" element={<h1>Değerlendirme</h1>} />
+        <Route path="/evaluation" element={<Evaluation />} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />
       </Route>
     </Routes>

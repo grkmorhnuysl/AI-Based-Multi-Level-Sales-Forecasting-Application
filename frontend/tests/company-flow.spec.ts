@@ -33,11 +33,37 @@ test("upload, history, training and persisted company forecast", async ({ page }
     .toHaveCount(25);
   await expect(page.getByRole("cell", { name: "Kısmi", exact: true })).toBeVisible();
 
+  await page.getByLabel("Satış kapsamı").selectOption("product");
+  await page.getByLabel("Ürün kimliği").fill("001");
+  await page.getByRole("combobox", { name: /Hedef/ }).selectOption("quantity");
+  await page.getByLabel("Başlangıç ayı").fill("2011-10");
+  await page.getByLabel("Bitiş ayı").fill("2011-11");
+  await page.getByRole("button", { name: "Satış geçmişini filtrele" }).click();
+  const quantity = page.getByRole("table", { name: "Aylık ürün satış miktarı · 001" });
+  await expect(quantity.locator("tbody tr")).toHaveCount(2);
+  await expect(quantity.getByRole("cell", { name: "2011-11" })).toBeVisible();
+
   const history = page.url();
   await page.getByRole("link", { name: "Model eğitimine geç" }).click();
+  const plan = page.getByRole("group", { name: "Deney planı" });
+  await expect(plan).toContainText("2010-12 – 2011-05");
+  await expect(plan).toContainText("2011-06 – 2011-11");
+  await expect(plan.getByRole("option", { name: /SARIMA.*36/ })).toBeDisabled();
+  await expect(plan.getByRole("option", { name: /XGBoost.*baseline korundu/ })).toBeDisabled();
   await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await page.getByRole("link", { name: "Model değerlendirmesini aç" }).click({ timeout: 15_000 });
+  await expect(page.getByRole("heading", { name: "Doğrulama", exact: true })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "MAE (GBP)" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bağımsız test" })).toBeVisible();
+  await expect(page.getByText("Bu model serisi için sonuç kaydedilmemiş.")).toBeVisible();
+  await page.goBack();
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
   const actualModel = await page.getByLabel("Model kimliği").inputValue();
+  const datasetField = page.getByLabel("Dataset kimliği");
+  const actualDataset = await datasetField.inputValue();
+  await datasetField.fill(randomUUID());
+  await expect(page.getByLabel("Model kimliği")).toHaveValue("");
+  await datasetField.fill(actualDataset);
   await page.getByLabel("Model kimliği").fill(randomUUID());
   await page.getByLabel(/Mali yıl başlangıcı/).fill("2011-12-01");
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();

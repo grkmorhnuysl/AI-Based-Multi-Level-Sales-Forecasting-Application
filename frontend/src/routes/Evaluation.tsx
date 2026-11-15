@@ -1,0 +1,102 @@
+import { useSearchParams } from "react-router";
+import { useQuery } from "../api";
+import { scopeLabels, type Scope } from "./SeriesFields";
+
+type Partition = "validation" | "test";
+interface Metrics {
+  observations: number;
+  mae_gbp: number;
+  rmse_gbp: number;
+  mape_percent: number | null;
+  mape_reason: string | null;
+}
+type MetricsByMethod = Record<string, Metrics>;
+
+interface ModelEvaluation {
+  dataset_id: string;
+  scope: Scope;
+  entity_id: string | null;
+  algorithm: string;
+  selection_reason: string;
+  fit_start: string;
+  fit_end: string;
+  windows: Record<Partition, { start: string; end: string } | null>;
+  evaluations: { partition: Partition; origin: string; horizon: number; metrics: MetricsByMethod }[];
+  pooled: {
+    cutoff: string;
+    selection: { reason: string; relative_mae_improvement: number | null };
+    partitions: Record<Partition, { cohort_size: number; metrics: MetricsByMethod }>;
+  } | null;
+}
+
+const partitionLabels = { validation: "Doğrulama", test: "Bağımsız test" } as const;
+const partitions = ["validation", "test"] as const;
+const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
+const reasons: Record<string, string> = {
+  validation_mae: "Doğrulama MAE değerine göre seçildi.",
+  BaselineRetained: "Kapsam doğrulamasında baseline korundu.",
+};
+
+function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {
+  return <div className="table-scroll">
+    <table>
+      <caption>{title}</caption>
+      <thead><tr><th>Yöntem</th><th>Gözlem</th><th>MAE (GBP)</th><th>RMSE (GBP)</th><th>MAPE</th></tr></thead>
+      <tbody>{Object.entries(metrics).map(([method, value]) => <tr key={method}>
+        <th scope="row">{method}</th>
+        <td>{number.format(value.observations)}</td>
+        <td>{number.format(value.mae_gbp)}</td>
+        <td>{number.format(value.rmse_gbp)}</td>
+        <td>{value.mape_percent !== null ? number.format(value.mape_percent) + "%" :
+          value.mape_reason === "ZeroActual" ? "Hesaplanamadı · sıfır gerçekleşen değer" :
+            value.mape_reason ?? "Hesaplanamadı"}</td>
+      </tr>)}</tbody>
+    </table>
+  </div>;
+}
+
+export function Evaluation() {
+  const [params, setParams] = useSearchParams();
+  const id = params.get("model");
+  const query = useQuery<ModelEvaluation>(id ? `/models/${encodeURIComponent(id)}/evaluation` : null);
+  const model = query?.data;
+  return <section className="workspace">
+    <h1>Değerlendirme</h1>
+    <form key={id} className="panel form" onSubmit={(event) => {
+      event.preventDefault();
+      const value = String(new FormData(event.currentTarget).get("model")).trim();
+      if (value) setParams({ model: value });
+    }}>
+      <label>Model kimliği <input name="model" defaultValue={id ?? ""} required /></label>
+      <button>Değerlendirmeyi aç</button>
+    </form>
+    {id && !query && <p role="status">Değerlendirme yükleniyor…</p>}
+    {query?.error && <p role="alert" className="notice">{query.error}</p>}
+    {model && <>
+      <div className="panel">
+        <dl className="summary">
+          <div><dt>Veri kümesi</dt><dd>{model.dataset_id}</dd></div>
+          <div><dt>Model kapsamı</dt><dd>{scopeLabels[model.scope]}{model.entity_id && " · " + model.entity_id}</dd></div>
+          <div><dt>Seçilen yöntem</dt><dd>{model.algorithm}</dd></div>
+          <div><dt>Demo eğitim dönemi</dt><dd>{model.fit_start.slice(0, 7)} – {model.fit_end.slice(0, 7)}</dd></div>
+        </dl>
+        <p>{reasons[model.selection_reason] ?? model.selection_reason}</p>
+      </div>
+      {partitions.map((partition) => {
+        const window = model.windows[partition];
+        const rows = model.evaluations.filter((entry) => entry.partition === partition);
+        const pooled = model.pooled?.partitions[partition];
+        return <section key={partition} className="panel">
+          <h2>{partitionLabels[partition]}</h2>
+          {window && <p>{window.start} – {window.end}</p>}
+          {rows.map(({ origin, horizon, metrics }) => <MetricTable key={`${origin}/${horizon}`}
+            title={`Model serisi · eğitim bitişi ${origin.slice(0, 7)} · ${horizon} ay`} metrics={metrics} />)}
+          {rows.length === 0 && <p>Bu model serisi için sonuç kaydedilmemiş.</p>}
+          {pooled && <MetricTable
+            title={`F09 kapsam kohortu · ${pooled.cohort_size} seri · cutoff ${model.pooled?.cutoff}`}
+            metrics={pooled.metrics} />}
+        </section>;
+      })}
+    </>}
+  </section>;
+}

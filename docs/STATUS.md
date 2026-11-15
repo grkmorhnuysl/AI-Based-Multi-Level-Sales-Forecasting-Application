@@ -115,6 +115,30 @@ SHA-256 değerleri sabit manifestlere kaydedildi. F09.06–11 tamamlandı. Dört
 
 F09.12–13 ve F09.15–16 tamamlandı. Haziran–Kasım 2011 bağımsız testinde
 kilitli seasonal naive yöntemleri değerlendirildi. Validation tekrarında
-çıktılar birebir eşleşti. Demo refit ve iş akışında model yayınlama
-F09.14 kapsamında açık. İleri model fizibilitesi için üç kapsam da
+çıktılar birebir eşleşti. F09.14 kapsamında worker, eşleşen kanonik veri
+ve deney ayarları için kilitli yöntemi 24 tam ayla yeniden eğitip demo
+ModelVersion kaydını yayınlıyor. Üç kapsam PostgreSQL üzerinde sentetik
+fixture ile doğrulandı. İleri model fizibilitesi için üç kapsam da
 asgari veri eşiklerini geçtiği için F09.17 koşulu oluşmadı.
+
+## F10 React arayüzü
+
+F10.05 tamamlandı. Satış geçmişi tarih aralığı, kapsam, entity ve hedef
+filtrelerini API'ye gönderiyor. Filtre değişiminde önceki istek iptal
+ediliyor. Kullanıcının seçtiği bitiş ayı aralığa dahil. Tahmin formu
+veri kümesi, kapsam veya entity değiştiğinde seçili model kimliğini
+temizliyor. Chrome testi gerçek API, worker ve PostgreSQL ile ürün
+miktarı filtresini ve model kimliğinin sıfırlanmasını doğruladı.
+
+F10.06 kapsamında eğitim formu deney dönemlerini `GET /api/v1/experiments/1`
+üzerinden okuyor. Otomatik baseline seçimi kullanılabilir. SARIMA ve
+XGBoost seçenekleri gerekçeleriyle birlikte devre dışı.
+
+F10.07 için mevcut durum sorgulama davranışına Chrome regresyon testleri
+eklendi. Eğitim tamamlandığında, tahmin başarısız olduğunda ve çalışan
+eğitimin detay sayfasından ayrılınca yeni sorgu gönderilmediği doğrulandı.
+
+F10.08 kapsamında tamamlanan eğitimin model bağlantısı değerlendirme
+sayfasını açıyor. API, model serisinin kayıtlı metriklerini ve eşleşen
+F09 modelinde kapsam kohortunun doğrulama ve bağımsız test özetlerini
+döndürüyor. Ekranda MAE, RMSE, MAPE gerekçesi ve yöntem seçimi gösteriliyor.

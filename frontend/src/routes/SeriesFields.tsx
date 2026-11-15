@@ -12,7 +12,7 @@ interface EntityPage {
 export function seriesPayload(fields: FormData) {
   const scope = String(fields.get("scope"));
   return {
-    dataset_id: String(fields.get("dataset")).trim(), scope, target: "revenue",
+    dataset_id: String(fields.get("dataset")).trim(), scope, target: fields.get("target") ?? "revenue",
     entity_id: scope === "company" ? null : String(fields.get("entity")).trim(),
   };
 }
@@ -22,10 +22,12 @@ function ScopeOptions() {
     <option key={value} value={value}>{label}</option>);
 }
 
-export function SeriesFields({ initialDataset, initialScope, initialEntity }: {
+export function SeriesFields({ initialDataset, initialScope, initialEntity, history, onSeriesChange }: {
   initialDataset?: string | null;
   initialScope?: string | null;
   initialEntity?: string | null;
+  history?: boolean;
+  onSeriesChange?: () => void;
 }) {
   const [dataset, setDataset] = useState(initialDataset ?? "");
   const [scope, setScope] = useState<Scope>(
@@ -39,21 +41,26 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity }: {
     : null);
 
   return <>
-    <label>Dataset kimliği
+    {history ? <input name="dataset" type="hidden" value={dataset} /> : <label>Dataset kimliği
       <input name="dataset" value={dataset} onChange={(event) => {
         setDataset(event.target.value);
         setEntity("");
+        onSeriesChange?.();
       }} required />
-    </label>
-    <label>Tahmin kapsamı
+    </label>}
+    <label>{history ? "Satış kapsamı" : "Tahmin kapsamı"}
       <select name="scope" value={scope} onChange={(event) => {
         setScope(event.target.value as Scope);
         setEntity("");
+        onSeriesChange?.();
       }}><ScopeOptions /></select>
     </label>
     {scope !== "company" && <>
       <label>{scopeLabels[scope]} kimliği
-        <input name="entity" value={entity} onChange={(event) => setEntity(event.target.value)}
+        <input name="entity" value={entity} onChange={(event) => {
+          setEntity(event.target.value);
+          onSeriesChange?.();
+        }}
           list={entityList} required />
       </label>
       <datalist id={entityList}>

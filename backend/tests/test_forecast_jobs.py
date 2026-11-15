@@ -4,10 +4,11 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
+import pytest
 from psycopg.types.json import Jsonb
 
 from app.baselines import future_months
-from app.forecast_jobs import EXPERIMENT, reconcile_artifacts
+from app.forecast_jobs import EXPERIMENT, F09_SELECTION, locked_selection, reconcile_artifacts
 from app.run_queue import Queue, claim_next
 from app.worker import process_once
 
@@ -15,6 +16,18 @@ from app.worker import process_once
 def test_worker_contract_matches_documented_experiment():
     path = Path(__file__).resolve().parents[2] / "docs/contracts/experiment-v1.json"
     assert EXPERIMENT == json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_f09_selection_requires_matching_dataset_scope_target_and_experiment():
+    digest = F09_SELECTION["identity"]["canonical_sha256"]
+    for scope in ("country", "product", "customer"):
+        result = locked_selection(digest, EXPERIMENT, scope, "revenue")
+        assert result["method"] == "seasonal_naive"
+        assert result["reason"] == "BaselineRetained"
+    assert locked_selection("0" * 64, EXPERIMENT, "country", "revenue") is None
+    assert locked_selection(digest, EXPERIMENT, "company", "revenue") is None
+    assert locked_selection(digest, EXPERIMENT, "country", "quantity") is None
+    assert locked_selection(digest, {**EXPERIMENT, "version": "2"}, "country", "revenue") is None
 
 
 def test_company_training_forecast_and_model_integrity(
@@ -55,6 +68,13 @@ def test_company_training_forecast_and_model_integrity(
     completed = client.get(train_path).json()
     assert completed["status"] == "Completed", completed
     model = completed["model_ids"][0]
+    evaluation = client.get(f"/api/v1/models/{model}/evaluation")
+    assert evaluation.status_code == 200
+    result = evaluation.json()
+    assert set(result["evaluations"][0]["metrics"]) == {"naive", "seasonal_naive"}
+    assert [row["partition"] for row in result["evaluations"]] == ["validation"]
+    assert result["pooled"] is None
+    assert client.get(f"/api/v1/models/{uuid4()}/evaluation").status_code == 404
     date, filename, predictions = database.execute(
         "SELECT fit_end, artifact_path, predictions_path FROM model_version JOIN evaluation "
         "ON evaluation.model_id = model_version.id"
@@ -117,7 +137,7 @@ def test_company_training_forecast_and_model_integrity(
     assert recovered["model_ids"] == []
 
 
-def seed_series(database, rows, complete, partial=()):
+def seed_series(database, rows, complete, partial=(), canonical_sha256=None):
     dataset_id = database.execute(
         """
         INSERT INTO dataset (
@@ -127,7 +147,7 @@ def seed_series(database, rows, complete, partial=()):
         RETURNING id
         """,
         (
-            uuid4().hex * 2,
+            canonical_sha256 or uuid4().hex * 2,
             Jsonb(
                 {
                     "complete_months": complete,
@@ -150,15 +170,17 @@ def seed_series(database, rows, complete, partial=()):
     return dataset_id
 
 
+@pytest.mark.parametrize("use_f09_lock", [False, True])
 def test_named_scope_training_and_model_compatibility(
-    client, database, connect_to_test_schema, tmp_path
+    client, database, connect_to_test_schema, tmp_path, use_f09_lock
 ):
     months = future_months("2009-11", 24)
     rows = [
         (month + "-01", "001", "C1", "UK", 1, str(100 + index % 12), str(100 + index % 12))
         for index, month in enumerate(months)
     ] + [("2009-12-01", "sparse", "sparse", "Sparse", 1, "7", "7")]
-    dataset = seed_series(database, rows, months)
+    digest = F09_SELECTION["identity"]["canonical_sha256"] if use_f09_lock else None
+    dataset = seed_series(database, rows, months, canonical_sha256=digest)
     worker_id = uuid4()
     for scope, entity in (("country", "UK"), ("product", "001"), ("customer", "C1")):
         base = {"dataset_id": str(dataset), "scope": scope, "target": "revenue"}
@@ -197,6 +219,36 @@ def test_named_scope_training_and_model_compatibility(
         run = client.get(f"/api/v1/training-runs/{created.json()['id']}").json()
         assert run["status"] == "Completed", run
         assert run["entity_id"] == entity
+        start, end, reason, predictions = database.execute(
+            """
+            SELECT fit_start, fit_end, selection_reason, predictions_path
+            FROM model_version JOIN evaluation ON model_version.id = evaluation.model_id
+            WHERE model_version.id = %s
+            """,
+            (run["model_ids"][0],),
+        ).fetchone()
+        assert (start.isoformat(), end.isoformat()) == ("2009-12-01", "2011-11-01")
+        assert reason == ("BaselineRetained" if use_f09_lock else "validation_mae")
+        report = json.loads((tmp_path / predictions).read_text(encoding="utf-8"))
+        response = client.get(f"/api/v1/models/{run['model_ids'][0]}/evaluation")
+        assert response.status_code == 200
+        evaluation = response.json()
+        assert evaluation["entity_id"] == entity
+        if use_f09_lock:
+            pooled = evaluation["pooled"]
+            assert pooled["cutoff"] == "2010-11"
+            assert pooled["partitions"]["test"]["cohort_size"] > 0
+            assert set(pooled["partitions"]["test"]["metrics"]) == {"seasonal_naive"}
+            assert pooled["partitions"]["test"]["metrics"]["seasonal_naive"]["mape_reason"] == (
+                "ZeroActual"
+            )
+            assert (
+                report["pooled_selection"]["validation_sha256"]
+                == (F09_SELECTION["validation_sha256"])
+            )
+        else:
+            assert "pooled_selection" not in report
+            assert evaluation["pooled"] is None
         forecast = {
             **base,
             "entity_id": entity,

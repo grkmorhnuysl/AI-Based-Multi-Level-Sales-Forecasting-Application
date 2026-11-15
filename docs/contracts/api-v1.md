@@ -12,10 +12,11 @@ UUID kaynak kimlikleri, ISO tarihleri, UTC created_at; decimal değerler JSON st
 | GET | /datasets/{id}/sales | aylık actual + coverage |
 | GET | /datasets/{id}/entities | scope, query ile entity seçimi |
 | GET | /datasets/{id}/eligibility | scope, entity_id, target, cutoff; eligible + reasons |
+| GET | /experiments/1 | Eğitim ve değerlendirme dönemleri, yöntemler ve deney politikası |
 | POST | /training-runs | 202 + id/status |
 | GET | /training-runs/{id} | durum, stage, reason, model_ids |
 | GET | /models | dataset_id, scope, target filtreleri |
-| GET | /models/{id}/evaluation | validation/test partition, metrics, cohort, fit sınırları |
+| GET | /models/{id}/evaluation | Tamamlanan modelin demo fit dönemi, seçim gerekçesi, kayıtlı partition metrikleri ve varsa eşleşen F09 kapsam kohortu |
 | POST | /forecast-runs | 202 + id/status; uyumsuzluk 422/409 |
 | GET | /forecast-runs/{id} | durum ve Completed ise değişmez noktalar |
 | GET | /forecast-runs | Completed kayıtlar, dataset/scope/target filtreleri |
