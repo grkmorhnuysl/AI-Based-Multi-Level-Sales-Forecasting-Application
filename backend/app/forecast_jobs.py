@@ -14,7 +14,8 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 from app.baseline_experiment import choose_baseline, evaluate
-from app.baselines import Baseline, future_months
+from app.baselines import ALGORITHMS, Baseline, future_months
+from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
 from app.model_series import Snapshot, covered_series, month_index
 from app.monthly_sales import (
     SeriesError,
@@ -37,8 +38,24 @@ class ArtifactError(ValueError):
     pass
 
 
-def enqueue_training(connection, dataset_id, scope, target, entity_id):
+def enqueue_training(connection, dataset_id, scope, target, entity_id, method=None):
     validate_selection(scope, target, entity_id)
+    experiment = EXPERIMENT
+    if method == MEDIAN_12:
+        dataset = connection.execute(
+            "SELECT canonical_sha256 FROM dataset WHERE id = %s", (dataset_id,)
+        ).fetchone()
+        if dataset is None:
+            raise SeriesError(404, "NotFound", "Dataset not found")
+        if scope not in MEDIAN_SCOPES or not locked_selection(
+            dataset[0], EXPERIMENT, scope, target
+        ):
+            raise SeriesError(
+                422,
+                "ExperimentalMethodUnavailable",
+                "12-month median requires the evaluated Online Retail II product or customer data",
+            )
+        experiment = {**EXPERIMENT, "requested_method": method}
     if scope != "company":
         cutoff = month_date(EXPERIMENT["eligibility"]["cohort_cutoff"] + "-01")
         eligibility = monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff)
@@ -52,7 +69,7 @@ def enqueue_training(connection, dataset_id, scope, target, entity_id):
         SELECT id, %s, %s, %s, %s, %s FROM dataset WHERE id = %s
         RETURNING id, status
         """,
-        (scope, target, entity_id, EXPERIMENT["version"], Jsonb(EXPERIMENT), dataset_id),
+        (scope, target, entity_id, experiment["version"], Jsonb(experiment), dataset_id),
     ).fetchone()
     if row is None:
         raise SeriesError(404, "NotFound", "Dataset not found")
@@ -163,7 +180,7 @@ def load_artifact(root: Path, filename, digest, algorithm, fit_end):
         payload = (root / filename).read_bytes()
         if hashlib.sha256(payload).hexdigest() != digest:
             raise ValueError("Artifact checksum mismatch")
-        model = Baseline.decode(payload)
+        model = decode_median(payload) if algorithm == MEDIAN_12 else Baseline.decode(payload)
         if model.algorithm != algorithm or model.fit_end != fit_end.isoformat()[:7]:
             raise ValueError("Artifact metadata mismatch")
         return model
@@ -280,10 +297,14 @@ def train(connect, claim: Claim, root: Path):
         point["month"].isoformat()[:7] for point in points if point["coverage"] == "complete"
     )
     snapshot = Snapshot(complete, frozenset(), {scope: {entity_id or "company": observations}})
-    validation = evaluate(snapshot, experiment, "validation", scope=scope, entity_id=entity_id)
+    requested = experiment.get("requested_method")
+    algorithms = (*ALGORITHMS, MEDIAN_12) if requested == MEDIAN_12 else ALGORITHMS
+    validation = evaluate(
+        snapshot, experiment, "validation", algorithms, scope=scope, entity_id=entity_id
+    )
     locked = locked_selection(dataset_hash, experiment, scope, target)
-    selected = locked["method"] if locked else choose_baseline(validation)
-    selection_reason = "validation_mae"
+    selected = requested or (locked["method"] if locked else choose_baseline(validation))
+    selection_reason = "historical_median_preview" if requested == MEDIAN_12 else "validation_mae"
     if locked:
         selection_reason = locked["reason"]
         validation["pooled_selection"] = {
@@ -294,7 +315,7 @@ def train(connect, claim: Claim, root: Path):
     training = covered_series(observations, complete, fit["start"], fit["end"])
     if len(training) != month_index(fit["end"]) - month_index(fit["start"]) + 1:
         raise ValueError("Final refit requires the entire complete-month window")
-    model = Baseline.fit(selected, training)
+    model = fit_median(training) if selected == MEDIAN_12 else Baseline.fit(selected, training)
     filename, digest, predictions = _publish_artifact(root, claim, model, validation)
 
     with connect() as connection:

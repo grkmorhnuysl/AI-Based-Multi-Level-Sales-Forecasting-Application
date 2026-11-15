@@ -33,6 +33,11 @@ Entity yanıtı {entity_id, label}; scope=company için entity seçimi uygulanma
 Eligibility endpoint'i ayrı tutulur; bir boyut yoksa UnsupportedDimension, bilinen boyutta kimlik yoksa UnknownEntity.
 
 Training isteği: dataset_id, scope, target, experiment_version ve entity_id. Şirket için entity_id null, ülke/ürün/müşteri için zorunlu.
+İsteğe bağlı `method: "median_12"`, yalnız değerlendirilen Online Retail II
+canonical veri kümesindeki uygun ürün ve müşteri serilerine açılan
+deneysel seçenektir. Uygun olmayan veri veya kapsam
+`422 ExperimentalMethodUnavailable` döndürür. Alan boş bırakıldığında
+otomatik model seçimi kullanılır.
 Forecast isteği: dataset_id, model_id, scope, entity_id, target, fiscal_start.
 company entity_id=null; diğer scope'larda zorunlu string. İlk hedef revenue.
 fiscal_start Aralık ayının ilk günü ve fit_end'den sonraki ay veya daha ilerisi olmalı.

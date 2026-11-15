@@ -36,6 +36,7 @@ const number = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
 const reasons: Record<string, string> = {
   validation_mae: "Doğrulama MAE değerine göre seçildi.",
   BaselineRetained: "Kapsam doğrulamasında baseline korundu.",
+  historical_median_preview: "Altı aylık tarihsel test sonucuna dayanan deneysel yöntem seçimi.",
 };
 
 function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {

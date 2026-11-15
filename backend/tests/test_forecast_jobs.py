@@ -217,6 +217,57 @@ def seed_series(database, rows, complete, partial=(), canonical_sha256=None):
     return dataset_id
 
 
+def test_experimental_median_is_opt_in_and_hash_scoped(
+    client, database, connect_to_test_schema, tmp_path
+):
+    months = future_months("2009-11", 24)
+    rows = [
+        (month + "-01", "001", "C1", "UK", 1, str(100 + index), str(100 + index))
+        for index, month in enumerate(months)
+    ]
+    dataset = seed_series(database, rows, months)
+    payload = {
+        "dataset_id": str(dataset),
+        "scope": "product",
+        "target": "revenue",
+        "entity_id": "001",
+    }
+    training = {**payload, "experiment_version": "1", "method": "median_12"}
+    rejected = client.post("/api/v1/training-runs", json=training)
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["code"] == "ExperimentalMethodUnavailable"
+
+    digest = F09_SELECTION["identity"]["canonical_sha256"]
+    allowed = seed_series(database, rows, months, canonical_sha256=digest)
+    trial = client.post("/api/v1/training-runs", json={**training, "dataset_id": str(allowed)})
+    assert trial.status_code == 202, trial.json()
+    assert process_once(connect_to_test_schema, uuid4(), tmp_path)
+    run = client.get(f"/api/v1/training-runs/{trial.json()['id']}").json()
+    assert run["status"] == "Completed"
+    model_id = run["model_ids"][0]
+    report = client.get(f"/api/v1/models/{model_id}/evaluation").json()
+    assert report["algorithm"] == "median_12"
+    assert report["selection_reason"] == "historical_median_preview"
+    assert report["pooled"] is None
+    assert "median_12" in report["evaluations"][0]["metrics"]
+
+    created = client.post(
+        "/api/v1/forecast-runs",
+        json={
+            **payload,
+            "dataset_id": str(allowed),
+            "model_id": model_id,
+            "fiscal_start": "2011-12-01",
+        },
+    )
+    assert created.status_code == 202, created.json()
+    assert process_once(connect_to_test_schema, uuid4(), tmp_path)
+    saved = client.get(f"/api/v1/forecast-runs/{created.json()['id']}").json()
+    assert saved["status"] == "Completed"
+    assert saved["provenance"]["algorithm"] == "median_12"
+    assert [point["value"] for point in saved["points"]] == ["117.5000"] * 12
+
+
 @pytest.mark.parametrize("use_f09_lock", [False, True])
 def test_named_scope_training_and_model_compatibility(
     client, database, connect_to_test_schema, tmp_path, use_f09_lock

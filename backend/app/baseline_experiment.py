@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 from app.baselines import ALGORITHMS, Baseline, future_months, metrics
+from app.median_model import MEDIAN_12, fit_median
 from app.model_series import Snapshot, covered_series, load_snapshot
 
 PARTITIONS = {"validation": "development_fit", "test": "test_fit"}
@@ -33,7 +34,9 @@ def evaluate(
         raise ValueError("Complete-month training series does not reach the fit boundary")
     results = {}
     for algorithm in algorithms:
-        model = Baseline.fit(algorithm, training)
+        model = (
+            fit_median(training) if algorithm == MEDIAN_12 else Baseline.fit(algorithm, training)
+        )
         predicted = model.forecast(len(months))
         records = [
             {

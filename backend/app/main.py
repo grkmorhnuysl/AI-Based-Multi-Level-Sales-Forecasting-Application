@@ -226,6 +226,7 @@ class TrainingRequest(BaseModel):
     target: Literal["revenue"]
     experiment_version: Literal["1"]
     entity_id: str | None = None
+    method: Literal["median_12"] | None = None
 
 
 class ForecastRequest(BaseModel):
@@ -248,7 +249,7 @@ def create_training_run(request: Request, body: TrainingRequest):
     try:
         with open_database() as connection:
             result = enqueue_training(
-                connection, body.dataset_id, body.scope, body.target, body.entity_id
+                connection, body.dataset_id, body.scope, body.target, body.entity_id, body.method
             )
         return result
     except SeriesError as error:

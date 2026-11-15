@@ -258,12 +258,14 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
   return <fieldset>
     <legend>Deney planı</legend>
     <label>Eğitim yöntemi
-      <select>
-        <option>Otomatik baseline seçimi ({experiment.company_models.join(", ")})</option>
+      <select name="method">
+        <option value="">Otomatik baseline seçimi ({experiment.company_models.join(", ")})</option>
+        <option value="median_12">Deneysel 12 aylık medyan · Online Retail II ürün ve müşteri</option>
         <option disabled>SARIMA · {experiment.sarima.required_complete_training_months} tam eğitim ayı gerekir</option>
         <option disabled>XGBoost · F09 doğrulamasında baseline korundu</option>
       </select>
     </label>
+    <p>Medyan yöntemi altı aylık tarihsel testte değerlendirildi. 12 aylık hata oranı henüz ölçülmedi.</p>
     <dl className="summary">
       {periods.map(([label, period]) => <div key={label}>
         <dt>{label}</dt><dd>{period.start} – {period.end}</dd>
@@ -288,8 +290,10 @@ export function Training() {
     if (!experiment) return;
     const fields = new FormData(event.currentTarget);
     const series = seriesPayload(fields);
+    const method = fields.get("method");
     const created = await action.execute(() => post<Run>("/training-runs", {
       ...series, experiment_version: experiment.version,
+      ...(method === "median_12" ? { method } : {}),
     }));
     if (created) {
       active.selectDataset(series.dataset_id);
