@@ -16,7 +16,13 @@ from starlette.exceptions import HTTPException
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
 from app.forecast_jobs import enqueue_forecast, enqueue_training, read_run
-from app.monthly_sales import SeriesError, month_date, monthly_eligibility, monthly_history
+from app.monthly_sales import (
+    SeriesError,
+    list_entities,
+    month_date,
+    monthly_eligibility,
+    monthly_history,
+)
 from app.observability import configure_logging
 from app.run_queue import Queue
 
@@ -237,7 +243,13 @@ def create_training_run(request: Request, body: TrainingRequest):
 def create_forecast_run(request: Request, body: ForecastRequest):
     try:
         with open_database() as connection:
-            result = enqueue_forecast(connection, body.dataset_id, body.model_id, body.fiscal_start)
+            result = enqueue_forecast(
+                connection,
+                body.dataset_id,
+                body.model_id,
+                body.fiscal_start,
+                settings.max_forecast_horizon,
+            )
         return result
     except SeriesError as error:
         return error_response(request, error.status, error.code, str(error))
@@ -288,3 +300,21 @@ def dataset_details(dataset_id: UUID):
     if row is None:
         raise HTTPException(status_code=404, detail="Dataset not found")
     return row
+
+
+@app.get("/api/v1/datasets/{dataset_id}/entities")
+def dataset_entities(
+    request: Request,
+    dataset_id: UUID,
+    scope: str,
+    query: str = "",
+    offset: int = 0,
+    limit: int = 50,
+):
+    try:
+        with open_database() as connection:
+            return list_entities(connection, dataset_id, scope, query, offset, limit)
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error

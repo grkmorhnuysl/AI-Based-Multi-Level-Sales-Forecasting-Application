@@ -63,6 +63,12 @@ def test_company_training_forecast_and_model_integrity(
     assert (tmp_path / predictions).exists()
 
     request = {**payload, "model_id": model, "fiscal_start": "2012-12-01"}
+    for invalid_date in ("2010-12-01", "2011-11-01", "2021-12-01"):
+        invalid = client.post(
+            "/api/v1/forecast-runs", json={**request, "fiscal_start": invalid_date}
+        )
+        assert invalid.status_code == 400
+        assert invalid.json()["error"]["code"] == "InvalidFiscalStart"
     created = client.post("/api/v1/forecast-runs", json=request)
     assert created.status_code == 202
     path = f"/api/v1/forecast-runs/{created.json()['id']}"

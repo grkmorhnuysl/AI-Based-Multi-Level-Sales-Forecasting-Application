@@ -87,3 +87,13 @@ Sonuç `eligible`, ilk gözlem ayı, gözlenen ve gereken ay sayıları ile
 ve `InsufficientNonzeroMonths` olabilir. Uygunluk 12 tam ay ve bunların
 en az 6'sında pozitif değer gerektirir. Bilinmeyen kimlik grubu tarihsel
 sorguya özgüdür.
+
+`GET /datasets/{id}/entities` ülke, ürün veya müşteri `scope` değeri alır.
+`query` büyük/küçük harf farkı gözetmeyen düz metin aramasıdır.
+Eksik kimlikler listeye girmez. Sonuçlar `entity_id` sırasındadır ve
+`offset`, `limit`, `total`, `items` döner.
+
+Mali yıl tahmininde varsayılan toplam adım sınırı, köprü ayları dahil
+120'dir. `MAX_FORECAST_HORIZON` ile değiştirilebilir. Fit ayı veya
+öncesinde başlayan ve toplam adım sınırını aşan istekler
+`400 InvalidFiscalStart` döndürür.

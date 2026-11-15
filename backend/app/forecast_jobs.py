@@ -41,7 +41,7 @@ def enqueue_training(connection, dataset_id):
     return {"id": row[0], "status": row[1]}
 
 
-def enqueue_forecast(connection, dataset_id, model_id, fiscal_start):
+def enqueue_forecast(connection, dataset_id, model_id, fiscal_start, max_horizon):
     try:
         start = month_date(fiscal_start)
     except SeriesError as error:
@@ -62,6 +62,11 @@ def enqueue_forecast(connection, dataset_id, model_id, fiscal_start):
     gap = month_index(fiscal_start[:7]) - month_index(fit_end.isoformat()[:7]) - 1
     if start.month != EXPERIMENT["fiscal_year"]["start_month"] or gap < 0 or start.year == 9999:
         raise SeriesError(400, "InvalidFiscalStart", "Expected a December after the fit month")
+    horizon = gap + RETURNED_HORIZON
+    if horizon > max_horizon:
+        raise SeriesError(
+            400, "InvalidFiscalStart", f"Forecast exceeds the configured {max_horizon}-month limit"
+        )
     row = connection.execute(
         """
         INSERT INTO forecast_run (
@@ -69,7 +74,7 @@ def enqueue_forecast(connection, dataset_id, model_id, fiscal_start):
         ) VALUES (%s, %s, 'company', 'revenue', %s, %s, %s)
         RETURNING id, status
         """,
-        (dataset_id, model_id, fit_end, start, gap + RETURNED_HORIZON),
+        (dataset_id, model_id, fit_end, start, horizon),
     ).fetchone()
     return {"id": row[0], "status": row[1]}
 

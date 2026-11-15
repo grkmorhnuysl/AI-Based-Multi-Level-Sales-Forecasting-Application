@@ -96,3 +96,11 @@ ayı grafik ve tabloda görebiliyor. Chrome uçtan uca testi hata yollarını
 ve sayfa yenilemeyi doğruladı. API ve worker yeniden başlatıldığında
 tahmin sonucu aynı kaldı ve yeni eğitim işi yaratılmadı.
 [F07 doğrulaması](evidence/F07.md)
+
+## F08 çok seviyeli tahmin başlangıcı
+
+F08.02 ve F08.09 tamamlandı. Ülke, ürün ve müşteri listeleri dataset ile
+sınırlı, aranabilir ve sayfalanabilir. Tahmin için geçmiş mali başlangıçlar
+ve varsayılan 120 toplam adımı aşan istekler reddediliyor. Sınır
+`MAX_FORECAST_HORIZON` ile ayarlanabiliyor. Eğitim ve tahmin işlerinin
+isimli seviyelere açılması bekliyor.

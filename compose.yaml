@@ -21,6 +21,7 @@ services:
     environment: &backend-environment
       PGHOST: db
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      MAX_FORECAST_HORIZON: ${MAX_FORECAST_HORIZON:-120}
       POSTGRES_DB: ${POSTGRES_DB:-sales_forecasting}
       POSTGRES_USER: ${POSTGRES_USER:-sales_forecasting}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}

@@ -127,3 +127,31 @@ def test_eligibility_uses_first_observation_and_only_complete_months(client, dat
     unseen = client.get(url, params={**params, "entity_id": "C2"})
     assert unseen.status_code == 404
     assert unseen.json()["error"]["code"] == "UnknownEntity"
+
+
+def test_entity_search_pagination_and_dataset_isolation(client, database):
+    rows = [
+        ("2020-01-01", "002", "C2", "United Kingdom", 1, "1", "1"),
+        ("2020-01-01", "001", "C1", "France", 1, "1", "1"),
+        ("2020-01-02", "001", None, None, 1, "1", "1"),
+    ]
+    dataset = seed(database, rows, ["2020-01"])
+    seed(database, [("2020-01-01", "003", "C3", "Spain", 1, "1", "1")], ["2020-01"])
+    endpoint = f"/api/v1/datasets/{dataset}/entities"
+    product = client.get(endpoint, params={"scope": "product", "offset": 1, "limit": 1})
+    assert product.status_code == 200
+    assert product.json() == {
+        "items": [{"entity_id": "002", "label": "002"}],
+        "total": 2,
+        "offset": 1,
+        "limit": 1,
+    }
+    country = client.get(endpoint, params={"scope": "country", "query": "uNiTeD"})
+    assert country.json()["items"] == [{"entity_id": "United Kingdom", "label": "United Kingdom"}]
+    customers = client.get(endpoint, params={"scope": "customer"})
+    assert [item["entity_id"] for item in customers.json()["items"]] == ["C1", "C2"]
+    out_of_range = client.get(endpoint, params={"scope": "customer", "offset": 99})
+    assert out_of_range.json()["items"] == [] and out_of_range.json()["total"] == 2
+    assert client.get(endpoint, params={"scope": "country", "query": "%"}).json()["total"] == 0
+    assert client.get(endpoint, params={"scope": "company"}).status_code == 400
+    assert client.get(endpoint, params={"scope": "product", "limit": 101}).status_code == 400

@@ -175,3 +175,31 @@ def monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff
         "required_covered_months": REQUIRED_MONTHS,
         "required_nonzero_months": REQUIRED_NONZERO_MONTHS,
     }
+
+
+def list_entities(connection, dataset_id, scope, query, offset, limit):
+    if scope not in DIMENSIONS:
+        raise SeriesError(400, "InvalidFilter", "Expected country, product or customer scope")
+    if not 0 <= offset <= 2**63 - 1 or not 1 <= limit <= 100 or "\x00" in query or len(query) > 256:
+        raise SeriesError(400, "InvalidFilter", "Invalid entity search or pagination")
+    _dataset(connection, dataset_id)
+    column = sql.Identifier(DIMENSIONS[scope])
+    total, items = connection.execute(
+        sql.SQL(
+            """
+            WITH matches AS (
+                SELECT DISTINCT {column} AS entity_id FROM sale
+                WHERE dataset_id = %s AND {column} IS NOT NULL
+                  AND (%s = '' OR strpos(lower({column}), lower(%s)) > 0)
+            ), page AS (
+                SELECT entity_id, entity_id AS label FROM matches
+                ORDER BY entity_id LIMIT %s OFFSET %s
+            )
+            SELECT (SELECT count(*) FROM matches),
+                   COALESCE(jsonb_agg(to_jsonb(page) ORDER BY entity_id), '[]'::jsonb)
+            FROM page
+            """
+        ).format(column=column),
+        (dataset_id, query, query, limit, offset),
+    ).fetchone()
+    return {"items": items, "offset": offset, "limit": limit, "total": total}
