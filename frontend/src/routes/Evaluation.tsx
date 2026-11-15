@@ -38,7 +38,7 @@ const reasons: Record<string, string> = {
 };
 
 function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {
-  return <div className="table-scroll">
+  return <div className="table-scroll" role="region" aria-label={title} tabIndex={0}>
     <table>
       <caption>{title}</caption>
       <thead><tr><th>Yöntem</th><th>Gözlem</th><th>MAE (GBP)</th><th>RMSE (GBP)</th><th>MAPE</th></tr></thead>

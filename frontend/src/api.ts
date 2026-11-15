@@ -6,7 +6,7 @@ export interface ApiErrorDetails {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, public details?: ApiErrorDetails) {
+  constructor(message: string, public details?: ApiErrorDetails, public code?: string) {
     super(message);
   }
 }
@@ -18,7 +18,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   }
   const body = await response.json();
   if (!response.ok) {
-    throw new ApiError(body.error?.message ?? "İstek tamamlanamadı.", body.error?.details);
+    throw new ApiError(body.error?.message ?? "İstek tamamlanamadı.", body.error?.details, body.error?.code);
   }
   return body as T;
 }

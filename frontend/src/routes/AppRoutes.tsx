@@ -1,4 +1,4 @@
-import { Forecast, History, Overview, Training, Upload } from "./CompanyPages";
+import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
 import { Link, NavLink, Outlet, Route, Routes } from "react-router";
 
@@ -9,11 +9,13 @@ const pages = [
   { path: "/training", title: "Model Eğitimi" },
   { path: "/evaluation", title: "Değerlendirme" },
   { path: "/forecast", title: "Tahmin Gezgini" },
+  { path: "/saved-forecasts", title: "Kayıtlı Tahminler" },
 ];
 
 function Layout() {
   return (
     <>
+      <a className="skip-link" href="#main-content">Ana içeriğe geç</a>
       <header>
         <Link className="brand" to="/">Satış Tahmini</Link>
         <nav aria-label="Ana menü">
@@ -22,7 +24,7 @@ function Layout() {
           ))}
         </nav>
       </header>
-      <main>
+      <main id="main-content" tabIndex={-1}>
         <Outlet />
       </main>
     </>
@@ -40,6 +42,7 @@ export function AppRoutes() {
         <Route path="/training/:id" element={<Training />} />
         <Route path="/forecast" element={<Forecast />} />
         <Route path="/forecast/:id" element={<Forecast />} />
+        <Route path="/saved-forecasts" element={<SavedForecastsPage />} />
         <Route path="/evaluation" element={<Evaluation />} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />
       </Route>

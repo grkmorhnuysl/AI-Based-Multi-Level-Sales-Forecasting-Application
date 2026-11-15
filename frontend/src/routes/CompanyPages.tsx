@@ -102,7 +102,7 @@ export function Overview() {
     <p>Canonical satış dosyasını yükleyin, aylık cironuzu inceleyin ve mali yıl tahmini oluşturun.</p>
     <div className="panel actions">
       <Link className="button" to="/upload">Veri yükle</Link>
-      <Link to="/forecast">Kayıtlı tahmini aç</Link>
+      <Link to="/saved-forecasts">Kayıtlı tahmini aç</Link>
     </div>
   </Page>;
 }
@@ -123,12 +123,15 @@ export function Upload() {
     if (imported) setResult(imported);
   }
   const details = action.error instanceof ApiError ? action.error.details : undefined;
+  const uploadError = action.error instanceof ApiError && action.error.code === "ValidationFailure"
+    ? "CSV dosyasının tamamı reddedildi. Bu yüklemeden hiçbir satış satırı kaydedilmedi."
+    : action.error?.message;
   return <Page title="Veri yükleme">
     <form className="panel form" onSubmit={handleSubmit}>
       <label>Canonical satış CSV <input name="file" type="file" accept=".csv,text/csv" required /></label>
       <label>Metadata JSON <input name="metadata" type="file" accept=".json,application/json" required /></label>
       <button disabled={action.busy}>{action.busy ? "Yükleniyor…" : "Veriyi içe aktar"}</button>
-      <ErrorNotice message={action.error?.message} />
+      <ErrorNotice message={uploadError} />
       {!!details?.issues?.length && <ul>
         {details.issues.map((item, index) => <li key={index}>Satır {item.row}, {item.field} · {item.reason}</li>)}
       </ul>}
@@ -222,7 +225,7 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
     {!history && <p role="status">Satış geçmişi yükleniyor…</p>}
     <ErrorNotice message={history?.error} />
     {history?.data?.points.length === 0 && <p role="status">Bu filtreye uyan satış geçmişi bulunamadı.</p>}
-    {!!history?.data?.points.length && <div className="panel">
+    {!!history?.data?.points.length && <div className="panel table-scroll" role="region" aria-label="Satış geçmişi sonuçları" tabIndex={0}>
       <table>
         <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
         <thead><tr><th>Ay</th><th>Ay durumu</th><th>{targetLabel}</th></tr></thead>
@@ -310,6 +313,16 @@ export function Forecast() {
   return <ForecastPage key={id ?? params.toString()} id={id} params={params} />;
 }
 
+export function SavedForecastsPage() {
+  const [params] = useSearchParams();
+  const dataset = params.get("dataset");
+  const navigate = useNavigate();
+  return <Page title="Kayıtlı tahminler">
+    <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
+    <ForecastHistory key={dataset} initialDataset={dataset} />
+  </Page>;
+}
+
 function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) {
   const navigate = useNavigate();
   const action = useAction<Run>();
@@ -350,8 +363,7 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
         <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
         <ErrorNotice message={action.error?.message} />
       </form>
-      <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
-      <ForecastHistory />
+      <Link to="/saved-forecasts">Kayıtlı tahminleri aç</Link>
     </>}
     {id && !query && <p role="status">Tahmin durumu alınıyor…</p>}
     <ErrorNotice message={query?.error} />
@@ -368,6 +380,9 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       <div><dt>Kapsam</dt><dd>{scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</dd></div>
     </dl>
     <Status run={result} />
+    <Link to={"/saved-forecasts?" + new URLSearchParams({ dataset: result.dataset_id })}>
+      Bu veri kümesinin kayıtlı tahminleri
+    </Link>
     <p>Kapsamlar bağımsız tahminlerdir. Toplam ciro için şirket tahminini kullanın.</p>
     {result.points?.length ? <ForecastComparison result={result} points={result.points} /> : null}
   </div>;
@@ -443,7 +458,7 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
         : comparable ? "Hesaplanamadı · önceki mali yıl cirosu sıfır."
           : "Hesaplanamadı · önceki mali yıl için 12 tam ay gerekli."}
     </p>}
-    <div className="table-scroll">
+    <div className="table-scroll" role="region" aria-label="Aylık tahmin sonuçları" tabIndex={0}>
       <table>
         <caption>Aylık {scopeLabels[result.scope].toLocaleLowerCase("tr-TR")} gerçekleşen ve tahmini ciro (GBP)</caption>
         <thead><tr><th>Ay</th><th>Gerçekleşen</th><th>Tahmin</th></tr></thead>

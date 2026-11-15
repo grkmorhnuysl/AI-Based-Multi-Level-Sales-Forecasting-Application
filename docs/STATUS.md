@@ -156,3 +156,11 @@ aylık satırları kullanıyor. Başlangıç çizgisi ve kısmi ay işareti var.
 F10.12 kapsamında tahmini büyüme, önceki mali yılın 12 tam ayındaki
 ciro toplamına göre hesaplanıyor. Eksik veya kısmi ay ve sıfır geçmiş
 cirosu durumlarında ekranda yüzde yerine gerekçe gösteriliyor.
+
+F10.04 ve F10.13–16 kapsamında CSV doğrulama hatasında dosyanın tamamının
+reddedildiği gösteriliyor. Kayıtlı Tahminler sayfası veri kümesi, kapsam
+ve hedef filtrelerini kullanıyor ve her satır kalıcı çalışma URL'sine
+bağlanıyor. Veri kümesi değiştiğinde entity, model ve mali yıl
+seçimleri temizleniyor. Ana içeriğe klavye kısayolu ve dar ekranda
+kaydırılabilir tablolar eklendi. Canlı akışta model kimlikleri, mali
+yıl önerisi ve başarı durumu API kayıtlarından geliyor.

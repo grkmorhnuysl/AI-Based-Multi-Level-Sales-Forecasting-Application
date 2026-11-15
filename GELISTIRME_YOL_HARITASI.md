@@ -426,7 +426,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [ ] **F10.01** Ortak layout, navigasyon, aktif dataset alanı ve route'ları kur; 63 PDF sayfasını 63 ayrı React sayfasına dönüştürme.
 - [ ] **F10.02** API client, tipler, ortak error mapping ve request iptali mekanizmasını yaz.
 - [ ] **F10.03** Loading, empty, failed, unavailable ve completed durumları için ortak bileşenler oluştur.
-- [ ] **F10.04** CSV seçimi, yükleme, sonuç özeti ve satır hataları ekranını bağla; whole-file rejection metni görünür olsun.
+- [x] **F10.04** CSV seçimi, yükleme, sonuç özeti ve satır hataları ekranını bağla; whole-file rejection metni görünür olsun.
 - [x] **F10.05** History tarih/scope/entity/target filtrelerini API'ye bağla; hızlı filtre değişiminde eski response yeni seçimi ezmesin.
 - [x] **F10.06** Eğitim formunda uygun yöntemleri ve deney dönemlerini göster; uygun olmayan SARIMA/XGBoost seçeneğini gerekçesiyle kapat.
 - [x] **F10.07** Run polling uygula; Completed/Failed durumunda durdur; sayfadan çıkınca interval temizle; uydurma yüzde ilerleme gösterme.
@@ -435,10 +435,10 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F10.10** Grafik actual ve forecast'u renk, çizgi tipi ve açıklamayla ayırsın; tahmin başlangıcı, birim ve kısmi ay işareti görünsün.
 - [x] **F10.11** Grafikle aynı veriyi erişilebilir tabloda göster; yıllık tahmin toplamını dönen 12 noktadan hesapla.
 - [x] **F10.12** Karşılaştırılabilir aynı uzunlukta dönem yoksa büyüme KPI'ını hesaplama; sıfır geçmiş toplamında yüzdeyi null/gerekçeli göster.
-- [ ] **F10.13** Saved Forecasts ve kalıcı run detail URL'lerini bağla; eski run yerine en sonuncuyu sessizce getirme.
-- [ ] **F10.14** Dataset değiştiğinde önceki model/entity seçimlerini geçersiz kıl; dataset'ler arası sonuç karışmasını engelle.
-- [ ] **F10.15** Klavye navigasyonu, form label'ları, okunur hata metinleri ve dar ekran davranışını kontrol et.
-- [ ] **F10.16** Mock-up'taki P001/C001, örnek puanlar, sabit tarihler ve sahte başarı mesajlarını canlı akıştan çıkar.
+- [x] **F10.13** Saved Forecasts ve kalıcı run detail URL'lerini bağla; eski run yerine en sonuncuyu sessizce getirme.
+- [x] **F10.14** Dataset değiştiğinde önceki model/entity seçimlerini geçersiz kıl; dataset'ler arası sonuç karışmasını engelle.
+- [x] **F10.15** Klavye navigasyonu, form label'ları, okunur hata metinleri ve dar ekran davranışını kontrol et.
+- [x] **F10.16** Mock-up'taki P001/C001, örnek puanlar, sabit tarihler ve sahte başarı mesajlarını canlı akıştan çıkar.
 - [ ] **F10.17** Fixture tabanlı UI testlerinden gerçek API ile UC walkthrough'a geç; ekran görüntülerini kanıta bağla.
 
 **Kabul:** Kullanıcı upload, history, training, evaluation, forecast ve saved-run akışlarını arayüzden tamamlıyor; boş ve hata durumları ayrı; ekran kimlik/tarih/birimleri backend ile tutarlı.

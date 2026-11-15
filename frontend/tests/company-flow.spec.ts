@@ -23,7 +23,7 @@ test("upload, history, training and persisted company forecast", async ({ page }
   };
 
   await upload(Buffer.from(csv.toString().replace("2009-12-01", "2009-99-01")));
-  await expect(page.getByRole("alert")).toContainText("CSV import validation failed");
+  await expect(page.getByRole("alert")).toContainText("CSV dosyasının tamamı reddedildi");
   await expect(page.getByText(/sale_date/)).toBeVisible();
 
   // A unique invoice suffix keeps this test independent of earlier demo runs.
@@ -98,14 +98,41 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
   await expect(page.getByLabel("Ürün kimliği")).toHaveValue("001");
   await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
+  await page.getByLabel("Dataset kimliği").fill(randomUUID());
+  await expect(page.getByLabel("Ürün kimliği")).toHaveValue("");
+  await expect(page.getByLabel("Model kimliği")).toHaveValue("");
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("");
+  await page.reload();
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
   const product = page.getByRole("table", { name: "Aylık ürün gerçekleşen ve tahmini ciro (GBP)" });
   await expect(product.locator("tbody tr")).toHaveCount(24, { timeout: 15_000 });
   const productUrl = page.url();
-  await page.goto("/forecast");
+  await page.getByRole("link", { name: "Bu veri kümesinin kayıtlı tahminleri" }).click();
+  await expect(page.getByLabel("Dataset filtresi")).toHaveValue(actualDataset);
   await page.getByLabel("Kapsam filtresi").selectOption("product");
   await page.getByRole("button", { name: "Filtrele" }).click();
   const saved = page.getByRole("row").filter({ hasText: "Ürün · 001" }).first();
   await saved.getByRole("link", { name: "Aç" }).click();
   expect(page.url()).toBe(productUrl);
+  await page.goto("/saved-forecasts");
+  await page.getByLabel("Kayıtlı tahmin kimliği").fill(url.split("/").at(-1)!);
+  await page.getByRole("button", { name: "Aç", exact: true }).click();
+  await expect(page).toHaveURL(url);
+  await expect(rows).toHaveCount(24);
+  expect(await rows.allTextContents()).toEqual(values);
+});
+
+test("keyboard navigation and narrow upload layout", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.goto("/upload");
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Ana içeriğe geç" })).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("main")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Canonical satış CSV")).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByLabel("Metadata JSON")).toBeFocused();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

@@ -84,20 +84,19 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
 
 interface SavedForecasts {
   total: number;
-  items: { id: string; scope: Scope; target: string; fiscal_start: string; entity_id: string | null }[];
+  items: { id: string; dataset_id: string; scope: Scope; target: string; fiscal_start: string; entity_id: string | null }[];
 }
 
 const pageSize = 10;
 
-export function ForecastHistory() {
-  const [filters, setFilters] = useState({ dataset_id: "", scope: "", target: "" });
+export function ForecastHistory({ initialDataset }: { initialDataset: string | null }) {
+  const [filters, setFilters] = useState({ dataset_id: initialDataset ?? "", scope: "", target: "" });
   const [offset, setOffset] = useState(0);
   const params = new URLSearchParams({ offset: String(offset), limit: String(pageSize) });
   for (const [key, value] of Object.entries(filters)) if (value) params.set(key, value);
   const response = useQuery<SavedForecasts>("/forecast-runs?" + params);
 
   return <section className="panel">
-    <h2>Kayıtlı tahminler</h2>
     <form className="form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
@@ -108,7 +107,7 @@ export function ForecastHistory() {
         target: String(form.get("target")),
       });
     }}>
-      <label>Dataset filtresi <input name="dataset_id" /></label>
+      <label>Dataset filtresi <input name="dataset_id" defaultValue={initialDataset ?? ""} /></label>
       <label>Kapsam filtresi
         <select name="scope"><option value="">Tümü</option><ScopeOptions /></select>
       </label>
@@ -121,14 +120,17 @@ export function ForecastHistory() {
     {response?.error && <p role="alert" className="notice">{response.error}</p>}
     {response?.data && <>
       {response.data.items.length === 0 ? <p>Bu filtreye uyan tahmin bulunamadı.</p> :
-        <table>
-          <thead><tr><th>Kapsam</th><th>Mali başlangıç</th><th>Tahmin</th></tr></thead>
+        <div className="table-scroll" role="region" aria-label="Tahmin sonuçları" tabIndex={0}><table>
+          <caption>Kaydedilen tahmin çalışmaları</caption>
+          <thead><tr><th>Kapsam</th><th>Veri kümesi</th><th>Hedef</th><th>Mali başlangıç</th><th>Tahmin</th></tr></thead>
           <tbody>{response.data.items.map((item) => <tr key={item.id}>
             <td>{scopeLabels[item.scope]}{item.entity_id && " · " + item.entity_id}</td>
+            <td className="identifier">{item.dataset_id}</td>
+            <td>{item.target === "revenue" ? "Ciro" : "Miktar"}</td>
             <td>{item.fiscal_start}</td>
             <td><Link to={"/forecast/" + item.id}>Aç</Link></td>
           </tr>)}</tbody>
-        </table>}
+        </table></div>}
       <div className="actions">
         <button type="button" disabled={offset === 0} onClick={() => setOffset(offset - pageSize)}>Önceki</button>
         <button type="button" disabled={offset + pageSize >= response.data.total} onClick={() => setOffset(offset + pageSize)}>Sonraki</button>
