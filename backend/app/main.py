@@ -9,6 +9,7 @@ from fastapi import FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException
 
@@ -263,3 +264,27 @@ def training_details(run_id: UUID):
 @app.get("/api/v1/forecast-runs/{run_id}")
 def forecast_details(run_id: UUID):
     return run_details(Queue.FORECAST, run_id)
+
+
+@app.get("/api/v1/datasets/{dataset_id}")
+def dataset_details(dataset_id: UUID):
+    try:
+        with open_database() as connection, connection.cursor(row_factory=dict_row) as cursor:
+            row = cursor.execute(
+                """
+                SELECT d.id, d.policy_version, d.currency, d.coverage, d.source, d.created_at,
+                       stats.sale_count, stats.first_sale, stats.last_sale
+                FROM dataset d
+                CROSS JOIN LATERAL (
+                    SELECT count(*) AS sale_count, min(sale_date) AS first_sale,
+                           max(sale_date) AS last_sale
+                    FROM sale WHERE dataset_id = d.id
+                ) stats WHERE d.id = %s
+                """,
+                (dataset_id,),
+            ).fetchone()
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+    if row is None:
+        raise HTTPException(status_code=404, detail="Dataset not found")
+    return row

@@ -1,3 +1,4 @@
+import { Forecast, History, Overview, Training, Upload } from "./CompanyPages";
 import { Link, NavLink, Outlet, Route, Routes } from "react-router";
 
 const pages = [
@@ -31,9 +32,14 @@ export function AppRoutes() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {pages.map(({ path, title }) => (
-          <Route key={path} path={path} element={<h1>{title}</h1>} />
-        ))}
+        <Route index element={<Overview />} />
+        <Route path="/upload" element={<Upload />} />
+        <Route path="/history" element={<History />} />
+        <Route path="/training" element={<Training />} />
+        <Route path="/training/:id" element={<Training />} />
+        <Route path="/forecast" element={<Forecast />} />
+        <Route path="/forecast/:id" element={<Forecast />} />
+        <Route path="/evaluation" element={<h1>Değerlendirme</h1>} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />
       </Route>
     </Routes>

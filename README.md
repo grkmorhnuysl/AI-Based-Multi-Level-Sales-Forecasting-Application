@@ -236,7 +236,26 @@ Completed olmasını ve model kimliğini bekle. Tahmin için
 Yanıttaki kimlikle kaydedilen tahmin `GET /api/v1/forecast-runs/{id}`
 üzerinden açılır.
 
+## Arayüzden şirket tahmini
+
+API ve worker çalışırken `npm --prefix frontend run dev` ile arayüzü aç.
+Veri Yükleme ekranında `data/fixtures/company_demo.csv` ve
+`data/fixtures/company_demo.metadata.json` dosyalarını seç. Yüklemeden
+sonra geçmişi aç, baseline eğitimini başlat ve mali yıl başlangıcı olarak
+örneğin 1 Aralık 2011'i seç. Kaydedilen tahminde URL yeniden kullanılabilir.
+
+Vite `/api` çağrılarını varsayılan olarak `http://127.0.0.1:8000`
+adresine yönlendirir. Farklı API portu için `API_PROXY_TARGET`
+değeriyle Vite'ı yeniden başlat.
+
+Tarayıcı testini çalışır API, worker ve yalnız testte kullanılan bir
+veritabanıyla `npm --prefix frontend run test:e2e` komutuyla başlat.
+Varsayılan arayüz `http://127.0.0.1:5173`. Farklı adres
+`PLAYWRIGHT_BASE_URL` ile verilebilir. Chrome kuruluysa
+`PLAYWRIGHT_CHANNEL=chrome` kullanılabilir. Chromium kurulumu için
+`frontend` dizininde `npx playwright install chromium` çalıştır.
+
 ## Sonraki iş
 
-F07 için şirket tahmini iş akışını arayüze bağla.
+F08 için ülke, ürün ve müşteri seçimi ile çok seviyeli tahmin desteğini tamamla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

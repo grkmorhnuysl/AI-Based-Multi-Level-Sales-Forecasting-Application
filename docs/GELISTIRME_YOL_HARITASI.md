@@ -363,15 +363,15 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Tüm ekip. **Ön koşul:** F03, F05, F06; F10 temel sayfalar. **Çıktı:** M2 demosu.
 
-- [ ] **F07.01** Küçük, yeterli aylık geçmişi olan fixture'ı UI/API üzerinden yükle.
-- [ ] **F07.02** Veri özetini ve aylık şirket geçmişini DB'den göster.
-- [ ] **F07.03** Baseline eğitimini POST ile başlat; run durumunu ID ile sorgula.
-- [ ] **F07.04** Uygun model sürümü ile şirket forecast-run oluştur; 12 hedef ayı üret.
-- [ ] **F07.05** Kaydedilen tahmini chart ve tabloda göster; dataset/model/run kimlikleri görünür olsun.
-- [ ] **F07.06** Sayfayı yenile ve aynı run URL'sini aç; aynı değerler gelsin.
-- [ ] **F07.07** API/worker yeniden başlayınca eski forecast'u GET ile tekrar aç; yeni eğitim oluşmasın.
-- [ ] **F07.08** Geçersiz CSV, eksik model ve bulunmayan run yollarını aynı demoda göster.
-- [ ] **F07.09** Bu dikey akışı tek bir otomatik entegrasyon/E2E testiyle koru.
+- [x] **F07.01** Küçük, yeterli aylık geçmişi olan fixture'ı UI/API üzerinden yükle.
+- [x] **F07.02** Veri özetini ve aylık şirket geçmişini DB'den göster.
+- [x] **F07.03** Baseline eğitimini POST ile başlat; run durumunu ID ile sorgula.
+- [x] **F07.04** Uygun model sürümü ile şirket forecast-run oluştur; 12 hedef ayı üret.
+- [x] **F07.05** Kaydedilen tahmini chart ve tabloda göster; dataset/model/run kimlikleri görünür olsun.
+- [x] **F07.06** Sayfayı yenile ve aynı run URL'sini aç; aynı değerler gelsin.
+- [x] **F07.07** API/worker yeniden başlayınca eski forecast'u GET ile tekrar aç; yeni eğitim oluşmasın.
+- [x] **F07.08** Geçersiz CSV, eksik model ve bulunmayan run yollarını aynı demoda göster.
+- [x] **F07.09** Bu dikey akışı tek bir otomatik entegrasyon/E2E testiyle koru.
 
 **Kabul:** Hiçbir adım notebook'tan elle veri kopyalamayı, DB'ye elle insert yapmayı veya frontend'e statik sonuç yazmayı gerektirmiyor. Ara sürümün fixture/baseline niteliği açık.
 

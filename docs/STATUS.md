@@ -87,3 +87,12 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
 - Tahmin noktaları tam 12 aylık mali dönemle eşleştiğinde
   `Completed` ve tüm noktalar aynı transaction'da yazılıyor.
 - F06 tamamlandı. Şirket cirosu için eğitim ve tahmin API uçları worker'a bağlandı. Validation değerlendirmesi, final refit, artifact yayını, checksum ve çökme kurtarması doğrulandı. [F06 doğrulaması](evidence/F06.md)
+
+## F07 ilk şirket tahmini
+
+F07.01–09 tamamlandı. Kullanıcı CSV ve metadata yükleyip PostgreSQL
+geçmişini açabiliyor, baseline eğitimi başlatabiliyor ve kaydedilen 12 mali
+ayı grafik ve tabloda görebiliyor. Chrome uçtan uca testi hata yollarını
+ve sayfa yenilemeyi doğruladı. API ve worker yeniden başlatıldığında
+tahmin sonucu aynı kaldı ve yeni eğitim işi yaratılmadı.
+[F07 doğrulaması](evidence/F07.md)

@@ -1,0 +1,42 @@
+{
+  "schema_version": "1",
+  "policy_version": "positive-sales-gbp-v1",
+  "currency": "GBP",
+  "date_convention": "source-local-calendar-date",
+  "canonical_sha256": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051",
+  "source": {
+    "kind": "synthetic"
+  },
+  "coverage": {
+    "complete_months": [
+      "2009-12",
+      "2010-01",
+      "2010-02",
+      "2010-03",
+      "2010-04",
+      "2010-05",
+      "2010-06",
+      "2010-07",
+      "2010-08",
+      "2010-09",
+      "2010-10",
+      "2010-11",
+      "2010-12",
+      "2011-01",
+      "2011-02",
+      "2011-03",
+      "2011-04",
+      "2011-05",
+      "2011-06",
+      "2011-07",
+      "2011-08",
+      "2011-09",
+      "2011-10",
+      "2011-11"
+    ],
+    "partial_months": [
+      "2011-12"
+    ],
+    "unknown_months": []
+  }
+}

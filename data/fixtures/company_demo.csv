@@ -1,0 +1,26 @@
+sale_date,invoice_no,product_id,customer_id,country,quantity,unit_price,revenue,source_sheet,source_row,description
+2009-12-01,DEMO2,001,,,1,100.0000,100.0000,Company demo,2,Synthetic
+2010-01-01,DEMO3,001,,,1,107.0000,107.0000,Company demo,3,Synthetic
+2010-02-01,DEMO4,001,,,1,114.0000,114.0000,Company demo,4,Synthetic
+2010-03-01,DEMO5,001,,,1,121.0000,121.0000,Company demo,5,Synthetic
+2010-04-01,DEMO6,001,,,1,128.0000,128.0000,Company demo,6,Synthetic
+2010-05-01,DEMO7,001,,,1,135.0000,135.0000,Company demo,7,Synthetic
+2010-06-01,DEMO8,001,,,1,142.0000,142.0000,Company demo,8,Synthetic
+2010-07-01,DEMO9,001,,,1,149.0000,149.0000,Company demo,9,Synthetic
+2010-08-01,DEMO10,001,,,1,156.0000,156.0000,Company demo,10,Synthetic
+2010-09-01,DEMO11,001,,,1,163.0000,163.0000,Company demo,11,Synthetic
+2010-10-01,DEMO12,001,,,1,170.0000,170.0000,Company demo,12,Synthetic
+2010-11-01,DEMO13,001,,,1,177.0000,177.0000,Company demo,13,Synthetic
+2010-12-01,DEMO14,001,,,1,100.0000,100.0000,Company demo,14,Synthetic
+2011-01-01,DEMO15,001,,,1,107.0000,107.0000,Company demo,15,Synthetic
+2011-02-01,DEMO16,001,,,1,114.0000,114.0000,Company demo,16,Synthetic
+2011-03-01,DEMO17,001,,,1,121.0000,121.0000,Company demo,17,Synthetic
+2011-04-01,DEMO18,001,,,1,128.0000,128.0000,Company demo,18,Synthetic
+2011-05-01,DEMO19,001,,,1,135.0000,135.0000,Company demo,19,Synthetic
+2011-06-01,DEMO20,001,,,1,142.0000,142.0000,Company demo,20,Synthetic
+2011-07-01,DEMO21,001,,,1,149.0000,149.0000,Company demo,21,Synthetic
+2011-08-01,DEMO22,001,,,1,156.0000,156.0000,Company demo,22,Synthetic
+2011-09-01,DEMO23,001,,,1,163.0000,163.0000,Company demo,23,Synthetic
+2011-10-01,DEMO24,001,,,1,170.0000,170.0000,Company demo,24,Synthetic
+2011-11-01,DEMO25,001,,,1,177.0000,177.0000,Company demo,25,Synthetic
+2011-12-01,DEMO26,001,,,1,100.0000,100.0000,Company demo,26,Synthetic

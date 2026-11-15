@@ -1,0 +1,60 @@
+import { createHash, randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { expect, test } from "@playwright/test";
+
+const fixtures = new URL("../../data/fixtures/", import.meta.url);
+const csv = readFileSync(new URL("company_demo.csv", fixtures));
+const metadata = JSON.parse(readFileSync(new URL("company_demo.metadata.json", fixtures), "utf8"));
+
+test("upload, history, training and persisted company forecast", async ({ page }) => {
+  await page.goto("/upload");
+  const upload = async (bytes: Buffer) => {
+    await page.getByLabel("Canonical satış CSV").setInputFiles({
+      name: "company_demo.csv", mimeType: "text/csv", buffer: bytes,
+    });
+    await page.getByLabel("Metadata JSON").setInputFiles({
+      name: "metadata.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({
+        ...metadata, canonical_sha256: createHash("sha256").update(bytes).digest("hex"),
+      })),
+    });
+    await page.getByRole("button", { name: "Veriyi içe aktar" }).click();
+  };
+
+  await upload(Buffer.from(csv.toString().replace("2009-12-01", "2009-99-01")));
+  await expect(page.getByRole("alert")).toContainText("CSV import validation failed");
+  await expect(page.getByText(/sale_date/)).toBeVisible();
+
+  // A unique invoice suffix keeps this test independent of earlier demo runs.
+  await upload(Buffer.from(csv.toString().replace("DEMO2,", `DEMO2-${randomUUID()},`)));
+  await page.getByRole("link", { name: "Satış geçmişini aç" }).click();
+  await expect(page.getByRole("table", { name: "Aylık şirket cirosu" }).locator("tbody tr"))
+    .toHaveCount(25);
+  await expect(page.getByRole("cell", { name: "Kısmi", exact: true })).toBeVisible();
+
+  await page.getByRole("link", { name: "Model eğitimine geç" }).click();
+  await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
+  const actualModel = await page.getByLabel("Model kimliği").inputValue();
+  await page.getByLabel("Model kimliği").fill(randomUUID());
+  await page.getByLabel(/Mali yıl başlangıcı/).fill("2011-12-01");
+  await page.getByRole("button", { name: "Tahmin oluştur" }).click();
+  await expect(page.getByRole("alert")).toContainText("Model not found");
+
+  await page.getByLabel("Model kimliği").fill(actualModel);
+  await page.getByRole("button", { name: "Tahmin oluştur" }).click();
+  const rows = page.getByRole("table", { name: "12 aylık şirket ciro tahmini" }).locator("tbody tr");
+  await expect(rows).toHaveCount(12, { timeout: 15_000 });
+  const values = await rows.allTextContents();
+  const url = page.url();
+
+  await page.reload();
+  await expect(rows).toHaveCount(12);
+  expect(await rows.allTextContents()).toEqual(values);
+  await page.goto("/forecast/" + randomUUID());
+  await expect(page.getByRole("alert")).toContainText("Run not found");
+  await page.goto(url);
+  await expect(rows).toHaveCount(12);
+  expect(await rows.allTextContents()).toEqual(values);
+});
