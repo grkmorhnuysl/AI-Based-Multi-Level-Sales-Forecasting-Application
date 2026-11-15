@@ -66,7 +66,14 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
 - F04.01–08 ve F04.12 tamamlandı. Dört satış kapsamı, ciro ve miktar
   hedefleri, kaynak takvim ayı, sıfır ay, eksik kimlik alt toplamı ve
   cutoff bazlı uygunluk PostgreSQL ve API üzerinden doğrulandı.
-- F04.09 kapsamında kısmi ay tarihsel yanıtta etiketleniyor ve uygunluk
-  sayımına girmiyor. Eğitim ve skor akışına bağlanması açık.
+- F04.09 ve F04.13 tamamlandı. Kısmi ay geçmişte etiketleniyor. Model eğitim ve skor girdileri yalnızca tam aylardan hazırlanıyor. Betimsel rapor model seçimine girdi vermiyor.
 - F04.10–11 tamamlandı. Aylık grafik, hareketli ortalama, seri uzunluğu ve sıfır oranı raporlandı. Ülke, ürün ve müşteri geliştirme cutoff'unda pooled model asgari eşiklerini geçti.
   [F04 doğrulaması](evidence/F04.md)
+
+## F05 baseline deneyleri
+
+- Şirket cirosu için naive ve seasonal naive, yeniden yüklenebilir
+  model dosyaları, recursive ufuk ve koşullu MAPE eklendi.
+- Gerçek UCI validation penceresinde seasonal naive seçildi. Bağımsız
+  test aşaması sentetik veriyle doğrulandı. Gerçek test sonucu üretilmedi.
+  [Deney doğrulaması](evidence/F05.md)

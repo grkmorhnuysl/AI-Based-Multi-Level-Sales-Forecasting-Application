@@ -312,11 +312,11 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 - [x] **F04.06** Cutoff'ta en az 12 kapsanan ay ve en az 6 sıfırdan farklı ay kuralını uygula; ret nedenlerini kodla.
 - [x] **F04.07** Eksik müşteri/ülke için historical unknown bucket üret; named forecast seçiminde bu bucket'ı kapat.
 - [x] **F04.08** Şirket toplamıyla müşteri toplamı farkının eksik kimliklerden kaynaklanabileceğini coverage alanlarıyla göster.
-- [ ] **F04.09** Kısmi Aralık 2011'i tarihsel görünümde etiketle, eğitim/skor serilerinden çıkar.
+- [x] **F04.09** Kısmi Aralık 2011'i tarihsel görünümde etiketle, eğitim/skor serilerinden çıkar.
 - [x] **F04.10** Aylık grafik, hareketli ortalama, ay bazında dağılım, sıfır satış oranları ve seri uzunluklarını raporla; iki yıllık kayıttan güçlü mevsimsellik iddiası üretme.
 - [x] **F04.11** Geliştirme cutoff'unda scope başına uygun entity ve feature satırı sayılarını çıkar; XGBoost yapılabilirliğini erken karara bağla.
 - [x] **F04.12** Tarihsel sorgu filtreleri, geçersiz aralık, boş sonuç, eksik boyut ve bilinmeyen entity durumlarını API üzerinden ayır.
-- [ ] **F04.13** Tarihsel analiz ile model için öğrenilen dönüşümleri ayır; tüm dönem EDA'sını test sonucuna göre ayar değiştirme gerekçesi olarak kullanma.
+- [x] **F04.13** Tarihsel analiz ile model için öğrenilen dönüşümleri ayır; tüm dönem EDA'sını test sonucuna göre ayar değiştirme gerekçesi olarak kullanma.
 
 **Kabul:** SQL/API ve bağımsız fixture hesapları aynı aylık toplamı veriyor; uygunluk cutoff sonrası veriden etkilenmiyor; T03 ve ilgili T04 kontrolleri geçiyor.
 
@@ -324,16 +324,16 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 
 **Sorumlu:** Görkem. **Ön koşul:** F04. **Çıktı:** Tekrarlanabilir baseline değerlendirmesi.
 
-- [ ] **F05.01** Ortak model arayüzünü tanımla: eğitim, belirli ufukta tahmin, metadata ve serialize/load.
-- [ ] **F05.02** Naive için son aylık değeri ileri taşı; horizon ve tarih üretimini model değerlerinden ayır.
-- [ ] **F05.03** Seasonal naive için 12 ay önceki dönemi kullan; 12 aydan uzun gap durumunda recursive devamı uygula.
-- [ ] **F05.04** SDD'deki geliştirme, validation, test ve final refit pencerelerini konfigürasyondan uygula.
-- [ ] **F05.05** Validation'da altı adımı gerçek değerleri geri beslemeden üret; baseline'ları aynı entity-month gözlemlerinde karşılaştır.
-- [ ] **F05.06** MAE/RMSE'yi elle hesaplanan örnekle doğrula; tek bir sıfır actual varsa ilgili MAPE agregasyonunu null ve gerekçeli yap.
-- [ ] **F05.07** Naive/seasonal naive seçiminde validation MAE'yi kullan; eşitlikte seasonal naive seç.
-- [ ] **F05.08** Tahmin kayıtlarına entity, hedef ay, origin, horizon adımı ve partition ekle.
-- [ ] **F05.09** Test çalıştırmasını ayrı komuta/iş aşamasına ayır; final XGBoost seçiminden önce gerçek bağımsız test sonucunu model ayarı için açma.
-- [ ] **F05.10** Küçük fixture üzerinde 12 aylık tahmin, yeniden yükleme ve metrik testlerini tamamla.
+- [x] **F05.01** Ortak model arayüzünü tanımla: eğitim, belirli ufukta tahmin, metadata ve serialize/load.
+- [x] **F05.02** Naive için son aylık değeri ileri taşı; horizon ve tarih üretimini model değerlerinden ayır.
+- [x] **F05.03** Seasonal naive için 12 ay önceki dönemi kullan; 12 aydan uzun gap durumunda recursive devamı uygula.
+- [x] **F05.04** SDD'deki geliştirme, validation, test ve final refit pencerelerini konfigürasyondan uygula.
+- [x] **F05.05** Validation'da altı adımı gerçek değerleri geri beslemeden üret; baseline'ları aynı entity-month gözlemlerinde karşılaştır.
+- [x] **F05.06** MAE/RMSE'yi elle hesaplanan örnekle doğrula; tek bir sıfır actual varsa ilgili MAPE agregasyonunu null ve gerekçeli yap.
+- [x] **F05.07** Naive/seasonal naive seçiminde validation MAE'yi kullan; eşitlikte seasonal naive seç.
+- [x] **F05.08** Tahmin kayıtlarına entity, hedef ay, origin, horizon adımı ve partition ekle.
+- [x] **F05.09** Test çalıştırmasını ayrı komuta/iş aşamasına ayır; final XGBoost seçiminden önce gerçek bağımsız test sonucunu model ayarı için açma.
+- [x] **F05.10** Küçük fixture üzerinde 12 aylık tahmin, yeniden yükleme ve metrik testlerini tamamla.
 
 **Kabul:** Baseline çıktıları ve metrikler elle bulunan değerlerle aynı; zaman aralıkları sabit; held-out actual değişikliği forecast değerlerini değiştirmiyor. İlk uçtan uca demoda fixture/validation kullanılabilir; bağımsız test kapısı F09'da açılır.
 

@@ -206,7 +206,22 @@ Komut JSON ve PNG üretir. Betimsel istatistikler tüm tarihsel pencereyi,
 uygun seri ve feature sayımı geliştirme cutoff'una kadar olan kayıtları kullanır.
 [Gerçek veri raporu](docs/evidence/F04.md)
 
+## Baseline deneyleri
+
+Şirket cirosunda naive ve seasonal naive modellerini aynı altı validation
+ayında karşılaştırmak için proje kökünde çalıştır.
+
+```powershell
+uv run --project backend --locked python -m app.baseline_experiment validation data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/baseline-validation.json
+```
+
+Rapor gözlem, tahmin, origin, ufuk ve bölüm bilgilerini içerir. Satır
+tutarları GBP'nin 1/10.000 biriminde tamsayıdır. MAE ve RMSE GBP olarak
+raporlanır. `test` ve `demo-refit` aşamaları ayrı çalışır ve açık
+`--algorithm` seçimi ister. Bağımsız gerçek veri testi F09 aşamasına
+bırakılmıştır. [Validation sonuçları](docs/evidence/F05.md)
+
 ## Sonraki iş
 
-F04 aylık EDA raporunu, geliştirme cutoff kohortunu ve feature satırı sayımını tamamla.
+F06 kalıcı eğitim ve tahmin işi yürütmesini tamamla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.
