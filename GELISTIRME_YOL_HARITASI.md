@@ -244,12 +244,12 @@ F00 + F01 → F10 (sözleşme ile başlar, gerçek API ile tamamlanır) ┘
 
 - [ ] **F01.01** `sales-forecasting/` klasörünü oluştur; Git durumunu kontrol ederek uygun depo sınırını belirle; mevcut belgeleri silme/taşıma.
 - [x] **F01.02** Python ortamı, backend paket tanımı, lint/format ve test komutlarını kur.
-- [ ] **F01.03** React + TypeScript iskeletini, route yapısını ve tek paket yöneticisini kur; lock dosyasını ekle.
-- [ ] **F01.04** Ortam değişkenleri için `.env.example` hazırla; gerçek şifreleri ignore et.
-- [ ] **F01.05** Compose üzerinde PostgreSQL, API ve worker iskeletini çalıştır; frontend geliştirme/derleme yolunu ekle.
-- [ ] **F01.06** Liveness ve readiness kontrollerini ayır; DB yokken hazır görünme.
+- [x] **F01.03** React + TypeScript iskeletini, route yapısını ve tek paket yöneticisini kur; lock dosyasını ekle.
+- [x] **F01.04** Ortam değişkenleri için `.env.example` hazırla; gerçek şifreleri ignore et.
+- [x] **F01.05** Compose üzerinde PostgreSQL, API ve worker iskeletini çalıştır; frontend geliştirme/derleme yolunu ekle.
+- [x] **F01.06** Liveness ve readiness kontrollerini ayır; DB yokken hazır görünme.
 - [ ] **F01.07** API error handler, request ID, yapılandırılmış log ve merkezi config modülünü ekle.
-- [ ] **F01.08** API ve worker aynı paket sürümünü/image'ı kullansın; başlangıçta model eğitimi tetiklenmesin.
+- [x] **F01.08** API ve worker aynı paket sürümünü/image'ı kullansın; başlangıçta model eğitimi tetiklenmesin.
 - [ ] **F01.09** Test PostgreSQL'i ile demo DB'yi ayrı konfigüre et; testler gerçek veri volume'una yazmasın.
 - [ ] **F01.10** Backend test, frontend type-check/build ve lint kontrollerini tek belgelenmiş akışta çalıştır. GitHub seçilirse aynı kontrolleri CI'a taşı.
 - [ ] **F01.11** README'ye Windows kurulumu, Docker ön koşulları, portlar, servis başlatma ve log okuma adımlarını yaz.

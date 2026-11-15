@@ -1,0 +1,40 @@
+name: sales-forecasting
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-sales_forecasting}
+      POSTGRES_USER: ${POSTGRES_USER:-sales_forecasting}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Copy .env.example to .env and set a local password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+  api:
+    build: ./backend
+    image: sales-forecasting-backend:local
+    environment: &backend-environment
+      PGHOST: db
+      POSTGRES_DB: ${POSTGRES_DB:-sales_forecasting}
+      POSTGRES_USER: ${POSTGRES_USER:-sales_forecasting}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+  worker:
+    image: sales-forecasting-backend:local
+    pull_policy: never
+    command: ["python", "-m", "app.worker"]
+    environment: *backend-environment
+    depends_on:
+      api:
+        condition: service_started
+
+volumes:
+  pgdata:

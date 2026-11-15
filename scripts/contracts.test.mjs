@@ -51,6 +51,12 @@ test('valid synthetic fixture preserves nullable dimensions and distinct source 
 test('invalid date identifies only physical CSV line 3', () => {
   assert.deepEqual(errors(fixture('invalid_date.csv')), [3]);
 });
+test('canonical dates reject timestamps, suffixes and compact dates', () => {
+  const [row] = fixture('valid_small.csv');
+  for (const sale_date of ['2011-01-31oops', '2011-01-31 12:00:00', '2011-02-30', '20110131']) {
+    assert.deepEqual(errors([{ ...row, sale_date }]), [2], sale_date);
+  }
+});
 test('duplicate provenance and incorrect revenue are invalid', () => {
   const rows = fixture('valid_small.csv');
   assert.deepEqual(errors([rows[0], rows[0]]), [3]);

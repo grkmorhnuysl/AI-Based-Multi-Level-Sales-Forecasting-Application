@@ -7,7 +7,7 @@ name = "sales-forecasting-backend"
 version = "0.1.0"
 description = "Shared backend package for the sales forecasting API and worker"
 requires-python = ">=3.12,<3.13"
-dependencies = []
+dependencies = ["fastapi", "psycopg[binary]", "uvicorn"]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]

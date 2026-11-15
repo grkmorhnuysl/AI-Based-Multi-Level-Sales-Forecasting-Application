@@ -4,13 +4,12 @@ Yapay zekâ tabanlı çok seviyeli satış tahmin sistemi.
 
 ## Mevcut aşama
 
-5 Kasım 2026: F00 sözleşmeleri ve F01.02 backend geliştirme ortamı hazır. İlk uygulama hedefi canonical CSV → atomik kayıt → şirket baseline → saklanan 12 aylık sonuçtur.
-Bu aşamada API, UI, veritabanı ve worker henüz çalıştırılabilir değildir.
+F00 sözleşmeleri, React arayüzü ve PostgreSQL, API ve worker servis iskeletleri hazır. İlk uygulama hedefi canonical CSV → atomik kayıt → şirket baseline → saklanan 12 aylık sonuçtur.
 
 ## Klasörler
 
-- backend/: kurulabilir ortak Python paketi; FastAPI ve worker giriş noktaları sonraki işlerde eklenecek.
-- frontend/: React + TypeScript (F01'de kurulacak).
+- backend/: FastAPI ve worker giriş noktalarını içeren ortak Python paketi.
+- frontend/: React + TypeScript arayüzü.
 - docs/contracts/: canonical veri, API, enum ve deney sözleşmeleri.
 - docs/decisions/: K01–K12 kararları ve açık teyitler.
 - docs/evidence/: doğrulama kayıtları.
@@ -18,6 +17,23 @@ Bu aşamada API, UI, veritabanı ve worker henüz çalıştırılabilir değildi
 - scripts/: bağımlılıksız sözleşme kontrolü.
 - docs/GELISTIRME_YOL_HARITASI.md: kaynak planın bu depodaki takip kopyası.
 - docs/STATUS.md: bu çalışma oturumunun durumu.
+
+## Yerel servisler (Windows PowerShell)
+
+Docker Desktop'ta Linux motorunu başlat. Depo kökünde ilk kurulumda `.env.example` dosyasını
+`.env` olarak kopyala ve `POSTGRES_PASSWORD` değerini yerel bir parolayla değiştir.
+
+```powershell
+docker compose up --build -d --wait
+docker compose ps
+docker compose logs --tail 50 api worker db
+Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/ready
+```
+
+Arayüz için ayrı bir terminalde `frontend` klasöründe `npm ci` ve `npm run dev` çalıştır.
+Geliştirme adresi varsayılan olarak `http://localhost:5173`. Üretim derlemesi için
+`npm run build` kullan. Worker şu an iş yürütmeden bekler.
+`docker compose down` servisleri durdurur ve veritabanı volume'unu korur.
 
 ## İlk kontrol (Windows PowerShell)
 

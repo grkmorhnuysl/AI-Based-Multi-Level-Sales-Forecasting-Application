@@ -17,7 +17,18 @@ Bu depodaki docs/GELISTIRME_YOL_HARITASI.md takip kopyasıdır; üst klasördeki
 F01.02: Python 3.12.13 ortamı, kurulabilir backend paketi, uv.lock ve lint/format/test komutları eklendi.
 Kontroller başarılı: Ruff lint/format ve 1 Pytest testi. [F01.02 kanıtı](evidence/F01.02.md).
 WindowsApps Python alias'ı yerine uv tarafından yönetilen Python kullanılıyor.
-Sonraki teknik iş F01.03: React + TypeScript iskeleti ve route yapısı.
+F01.03: React + TypeScript iskeleti, sayfa rotaları ve npm kilit dosyası eklendi.
+`frontend` klasöründe `npm ci` ile kurulum, `npm run dev` ile yerel çalıştırma yapılır.
+`npm run build` TypeScript kontrolünü ve üretim derlemesini tamamladı.
+
+F01.04: Yerel geliştirme için `.env.example` eklendi. Gerçek değerler Git'in yok saydığı
+`.env` dosyasına yazılır.
+
+F01.05, F01.06 ve F01.08: PostgreSQL, API ve worker Docker Compose ile çalıştırıldı.
+API ve worker aynı imaj kimliğini kullandı. Worker iş yürütmeden bekledi.
+PostgreSQL durdurulduğunda liveness 200 ve readiness 503 döndü. PostgreSQL yeniden
+başlatılınca readiness 200 döndü. Frontend üretim derlemesi ve altı rota için HTTP önizlemesi geçti.
+Sıradaki açık teknik iş F01.07.
 GitHub origin: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
 Mevcut uzak main geçmişi yerel hazırlık commit'leriyle birleştirildi; kökteki yol haritası korundu.
 
