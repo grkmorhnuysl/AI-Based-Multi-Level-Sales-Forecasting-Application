@@ -28,7 +28,14 @@ test("upload, history, training and persisted company forecast", async ({ page }
 
   // A unique invoice suffix keeps this test independent of earlier demo runs.
   await upload(Buffer.from(csv.toString().replace("DEMO2,", `DEMO2-${randomUUID()},`)));
+  const activeDataset = page.getByRole("banner").locator(".active-dataset");
+  await expect(activeDataset.getByRole("link")).toHaveAttribute("href", /\/history\?dataset=/);
   await page.getByRole("link", { name: "Satış geçmişini aç" }).click();
+  const datasetHistory = page.url();
+  const nav = page.getByRole("navigation", { name: "Ana menü" });
+  await nav.getByRole("link", { name: "Genel Bakış" }).click();
+  await nav.getByRole("link", { name: "Satış Geçmişi" }).click();
+  await expect(page).toHaveURL(datasetHistory);
   await expect(page.getByRole("table", { name: "Aylık şirket cirosu" }).locator("tbody tr"))
     .toHaveCount(25);
   await expect(page.getByRole("cell", { name: "Kısmi", exact: true })).toBeVisible();

@@ -1,6 +1,7 @@
 import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
-import { Link, NavLink, Outlet, Route, Routes } from "react-router";
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, Route, Routes, useSearchParams } from "react-router";
 
 const pages = [
   { path: "/", title: "Genel Bakış" },
@@ -13,6 +14,15 @@ const pages = [
 ];
 
 function Layout() {
+  const [params] = useSearchParams();
+  const linkedDataset = params.get("dataset");
+  const [selectedDataset, selectDataset] = useState<string | null>(linkedDataset);
+  const dataset = linkedDataset ?? selectedDataset;
+  useEffect(() => {
+    if (linkedDataset) selectDataset(linkedDataset);
+  }, [linkedDataset]);
+  const search = dataset ? "?" + new URLSearchParams({ dataset }) : "";
+  const datasetPages = ["/history", "/training", "/forecast", "/saved-forecasts"];
   return (
     <>
       <a className="skip-link" href="#main-content">Ana içeriğe geç</a>
@@ -20,12 +30,16 @@ function Layout() {
         <Link className="brand" to="/">Satış Tahmini</Link>
         <nav aria-label="Ana menü">
           {pages.map(({ path, title }) => (
-            <NavLink key={path} to={path} end>{title}</NavLink>
+            <NavLink key={path} to={path + (datasetPages.includes(path) ? search : "")} end>{title}</NavLink>
           ))}
         </nav>
+        <p className="active-dataset">
+          <strong>Aktif veri kümesi</strong>{" "}
+          {dataset ? <Link to={"/history" + search}>{dataset}</Link> : "Seçilmedi"}
+        </p>
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Outlet />
+        <Outlet context={{ dataset, selectDataset }} />
       </main>
     </>
   );

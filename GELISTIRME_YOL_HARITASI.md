@@ -423,7 +423,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Elif. **Ön koşul:** F00/F01; sayfalar ilgili backend hazır oldukça bağlanır. **Çıktı:** UC-01–UC-11 kapsamlı dashboard.
 
-- [ ] **F10.01** Ortak layout, navigasyon, aktif dataset alanı ve route'ları kur; 63 PDF sayfasını 63 ayrı React sayfasına dönüştürme.
+- [x] **F10.01** Ortak layout, navigasyon, aktif dataset alanı ve route'ları kur; 63 PDF sayfasını 63 ayrı React sayfasına dönüştürme.
 - [x] **F10.02** API client, tipler, ortak error mapping ve request iptali mekanizmasını yaz.
 - [x] **F10.03** Loading, empty, failed, unavailable ve completed durumları için ortak bileşenler oluştur.
 - [x] **F10.04** CSV seçimi, yükleme, sonuç özeti ve satır hataları ekranını bağla; whole-file rejection metni görünür olsun.

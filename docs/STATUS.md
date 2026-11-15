@@ -170,3 +170,8 @@ servis hatalarını normal istek hatalarından ayırıyor. Gönderilen sorgular
 seçim veya sayfa değiştiğinde iptal ediliyor. Ekranlar yükleniyor, boş,
 başarısız, kullanılamıyor ve tamamlandı durumları için ortak bildirim
 bileşenlerini kullanıyor.
+
+F10.01 kapsamında ortak üst alandaki aktif veri kümesi kimliği satış
+geçmişine bağlanıyor. Yükleme ve çalışma başlatma işlemleri seçimi
+güncelliyor. Menü geçmiş, eğitim, tahmin ve kayıtlı tahmin bağlantılarına
+seçili veri kümesini taşıyor.

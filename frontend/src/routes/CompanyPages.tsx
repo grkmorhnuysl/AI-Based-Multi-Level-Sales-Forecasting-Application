@@ -2,6 +2,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
 import { Notice, QueryNotice } from "./Notice";
+import { useActiveDataset } from "./ActiveDataset";
 
 import { ForecastHistory, SeriesFields, TargetField, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
 
@@ -113,6 +114,7 @@ export function Overview() {
 }
 
 export function Upload() {
+  const { selectDataset } = useActiveDataset();
   const action = useAction<ImportResult>();
   const [result, setResult] = useState<ImportResult | null>(null);
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -125,7 +127,10 @@ export function Upload() {
       fields.set("metadata", await metadata.text());
       return request<ImportResult>("/datasets/import", { method: "POST", body: fields });
     });
-    if (imported) setResult(imported);
+    if (imported) {
+      selectDataset(imported.dataset_id);
+      setResult(imported);
+    }
   }
   const details = action.error instanceof ApiError ? action.error.details : undefined;
   const validationFailed = action.error instanceof ApiError && action.error.code === "ValidationFailure";
@@ -174,7 +179,8 @@ function Lookup({ label, action }: { label: string; action: (id: string) => void
 
 export function History() {
   const [params, setParams] = useSearchParams();
-  const id = params.get("dataset");
+  const active = useActiveDataset();
+  const id = params.get("dataset") ?? active.dataset;
   const dataset = useQuery<Dataset>(id ? "/datasets/" + encodeURIComponent(id) : null);
   const details = dataset?.data;
   return <Page title="Satış geçmişi">
@@ -268,7 +274,8 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
 
 export function Training() {
   const [params] = useSearchParams();
-  const dataset = params.get("dataset");
+  const active = useActiveDataset();
+  const dataset = params.get("dataset") ?? active.dataset;
   const { id } = useParams();
   const navigate = useNavigate();
   const action = useAction<Run>();
@@ -280,10 +287,14 @@ export function Training() {
     event.preventDefault();
     if (!experiment) return;
     const fields = new FormData(event.currentTarget);
+    const series = seriesPayload(fields);
     const created = await action.execute(() => post<Run>("/training-runs", {
-      ...seriesPayload(fields), experiment_version: experiment.version,
+      ...series, experiment_version: experiment.version,
     }));
-    if (created) navigate("/training/" + created.id);
+    if (created) {
+      active.selectDataset(series.dataset_id);
+      navigate("/training/" + created.id);
+    }
   }
   return <Page title="Model eğitimi">
     {!id && <form className="panel form" onSubmit={start}>
@@ -316,7 +327,8 @@ export function Forecast() {
 
 export function SavedForecastsPage() {
   const [params] = useSearchParams();
-  const dataset = params.get("dataset");
+  const active = useActiveDataset();
+  const dataset = params.get("dataset") ?? active.dataset;
   const navigate = useNavigate();
   return <Page title="Kayıtlı tahminler">
     <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
@@ -325,6 +337,7 @@ export function SavedForecastsPage() {
 }
 
 function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) {
+  const active = useActiveDataset();
   const navigate = useNavigate();
   const action = useAction<Run>();
   const query = useQuery<ForecastRun>(id ? "/forecast-runs/" + encodeURIComponent(id) : null, waiting);
@@ -343,17 +356,21 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
+    const series = seriesPayload(fields);
     const created = await action.execute(() => post<Run>("/forecast-runs", {
-      ...seriesPayload(fields),
+      ...series,
       model_id: String(fields.get("model")).trim(),
       fiscal_start: `${String(fields.get("fiscal")).padStart(4, "0")}-12-01`,
     }));
-    if (created) navigate("/forecast/" + created.id);
+    if (created) {
+      active.selectDataset(series.dataset_id);
+      navigate("/forecast/" + created.id);
+    }
   }
   return <Page title={id ? "Mali yıl tahmini" : "Tahmin Gezgini"}>
     {!id && <>
       <form className="panel form" onSubmit={start}>
-        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => changeModel("")} />
+        <SeriesFields initialDataset={params.get("dataset") ?? active.dataset} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => changeModel("")} />
         <TargetField revenueOnly />
         <label>Model kimliği <input name="model" value={model} onChange={(event) => changeModel(event.target.value)} required /></label>
         <label>Mali yıl başlangıcı (1 Aralık)

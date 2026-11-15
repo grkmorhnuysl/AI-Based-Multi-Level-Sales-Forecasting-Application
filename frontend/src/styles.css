@@ -21,6 +21,7 @@ a { color: inherit; }
 .skip-link { position: absolute; inset: .5rem auto auto .5rem; padding: .6rem; background: white; z-index: 1; }
 .skip-link:not(:focus) { clip-path: inset(50%); }
 .brand { font-weight: 700; }
+.active-dataset { flex-basis: 100%; margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
 nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
 nav a { padding: 0.45rem 0.65rem; border-radius: 0.35rem; text-decoration: none; }
 nav a[aria-current="page"] { background: #e3edff; color: #163b7c; }
