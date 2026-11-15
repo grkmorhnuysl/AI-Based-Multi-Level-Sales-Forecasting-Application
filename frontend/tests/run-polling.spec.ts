@@ -3,6 +3,19 @@ import { expect, test } from "@playwright/test";
 const id = "00000000-0000-4000-8000-000000000001";
 const run = { id, dataset_id: id, scope: "company", entity_id: null };
 
+test("saved forecasts distinguish a gateway outage from an empty list", async ({ page }) => {
+  let unavailable = true;
+  await page.route("**/api/v1/forecast-runs?*", (route) => unavailable
+    ? route.fulfill({ status: 503, contentType: "text/plain", body: "Unavailable" })
+    : route.fulfill({ json: { total: 0, items: [] } }));
+  await page.goto("/saved-forecasts");
+  await expect(page.getByRole("alert")).toContainText("Hizmet şu anda kullanılamıyor.");
+  unavailable = false;
+  await page.reload();
+  await expect(page.getByRole("status")).toHaveText("Bu filtreye uyan tahmin bulunamadı.");
+  await expect(page.getByRole("alert")).toHaveCount(0);
+});
+
 for (const scenario of [
   {
     page: "training",

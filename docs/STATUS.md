@@ -164,3 +164,9 @@ bağlanıyor. Veri kümesi değiştiğinde entity, model ve mali yıl
 seçimleri temizleniyor. Ana içeriğe klavye kısayolu ve dar ekranda
 kaydırılabilir tablolar eklendi. Canlı akışta model kimlikleri, mali
 yıl önerisi ve başarı durumu API kayıtlarından geliyor.
+
+F10.02–03 kapsamında ortak API istemcisi ağ kesintilerini ve geçici
+servis hatalarını normal istek hatalarından ayırıyor. Gönderilen sorgular
+seçim veya sayfa değiştiğinde iptal ediliyor. Ekranlar yükleniyor, boş,
+başarısız, kullanılamıyor ve tamamlandı durumları için ortak bildirim
+bileşenlerini kullanıyor.

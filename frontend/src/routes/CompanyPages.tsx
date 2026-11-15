@@ -1,6 +1,7 @@
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
+import { Notice, QueryNotice } from "./Notice";
 
 import { ForecastHistory, SeriesFields, TargetField, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
 
@@ -68,14 +69,18 @@ function Page({ title, children }: { title: string; children: ReactNode }) {
   return <section className="workspace"><h1>{title}</h1>{children}</section>;
 }
 
-function ErrorNotice({ message }: { message?: string }) {
-  return message ? <p className="notice" role="alert">{message}</p> : null;
+function ActionError({ error }: { error: Error | null }) {
+  if (!error) return null;
+  return <Notice kind={error instanceof ApiError && error.unavailable ? "unavailable" : "failed"}>
+    {error.message}
+  </Notice>;
 }
 
 function Status({ run }: { run: Run }) {
   return <>
-    <p aria-live="polite"><strong>Durum</strong> {statusLabels[run.status]}</p>
-    <ErrorNotice message={run.reason ?? undefined} />
+    <Notice kind={run.status === "Failed" ? "failed" : run.status === "Completed" ? "completed" : "loading"}>
+      <strong>Durum</strong> {statusLabels[run.status]}{run.reason && " · " + run.reason}
+    </Notice>
   </>;
 }
 
@@ -123,22 +128,22 @@ export function Upload() {
     if (imported) setResult(imported);
   }
   const details = action.error instanceof ApiError ? action.error.details : undefined;
-  const uploadError = action.error instanceof ApiError && action.error.code === "ValidationFailure"
-    ? "CSV dosyasının tamamı reddedildi. Bu yüklemeden hiçbir satış satırı kaydedilmedi."
-    : action.error?.message;
+  const validationFailed = action.error instanceof ApiError && action.error.code === "ValidationFailure";
   return <Page title="Veri yükleme">
     <form className="panel form" onSubmit={handleSubmit}>
       <label>Canonical satış CSV <input name="file" type="file" accept=".csv,text/csv" required /></label>
       <label>Metadata JSON <input name="metadata" type="file" accept=".json,application/json" required /></label>
       <button disabled={action.busy}>{action.busy ? "Yükleniyor…" : "Veriyi içe aktar"}</button>
-      <ErrorNotice message={uploadError} />
+      {validationFailed
+        ? <Notice kind="failed">CSV dosyasının tamamı reddedildi. Bu yüklemeden hiçbir satış satırı kaydedilmedi.</Notice>
+        : <ActionError error={action.error} />}
       {!!details?.issues?.length && <ul>
         {details.issues.map((item, index) => <li key={index}>Satır {item.row}, {item.field} · {item.reason}</li>)}
       </ul>}
       {details?.dataset_id && <Link to={historyUrl(details.dataset_id)}>Mevcut veriyi aç</Link>}
     </form>
-    {result && <div className="panel" aria-live="polite">
-      <p>{counts.format(result.committed_count)} satış kaydedildi.</p>
+    {result && <div className="panel">
+      <Notice kind="completed">{counts.format(result.committed_count)} satış kaydedildi.</Notice>
       <Link className="button" to={historyUrl(result.dataset_id)}>Satış geçmişini aç</Link>
     </div>}
   </Page>;
@@ -174,8 +179,7 @@ export function History() {
   const details = dataset?.data;
   return <Page title="Satış geçmişi">
     <Lookup label="Dataset kimliği" action={(key) => setParams({ dataset: key })} />
-    <ErrorNotice message={dataset?.error} />
-    {id && !dataset && <p role="status">Veri yükleniyor…</p>}
+    {id && <QueryNotice query={dataset} loading="Veri yükleniyor…" />}
     {details && <div className="panel">
       <dl className="summary">
         <div><dt>Dataset</dt><dd>{details.id}</dd></div>
@@ -222,9 +226,8 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
       <label>Bitiş ayı <input name="end" type="month" defaultValue={filters.end} required /></label>
       <button>Satış geçmişini filtrele</button>
     </form>
-    {!history && <p role="status">Satış geçmişi yükleniyor…</p>}
-    <ErrorNotice message={history?.error} />
-    {history?.data?.points.length === 0 && <p role="status">Bu filtreye uyan satış geçmişi bulunamadı.</p>}
+    <QueryNotice query={history} loading="Satış geçmişi yükleniyor…" />
+    {history?.data?.points.length === 0 && <Notice kind="empty">Bu filtreye uyan satış geçmişi bulunamadı.</Notice>}
     {!!history?.data?.points.length && <div className="panel table-scroll" role="region" aria-label="Satış geçmişi sonuçları" tabIndex={0}>
       <table>
         <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
@@ -285,14 +288,12 @@ export function Training() {
   return <Page title="Model eğitimi">
     {!id && <form className="panel form" onSubmit={start}>
       <SeriesFields key={dataset} initialDataset={dataset} />
-      {!experimentQuery && <p role="status">Deney planı yükleniyor…</p>}
-      <ErrorNotice message={experimentQuery?.error} />
+      <QueryNotice query={experimentQuery} loading="Deney planı yükleniyor…" />
       {experiment && <TrainingPlan experiment={experiment} />}
       <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
-      <ErrorNotice message={action.error?.message} />
+      <ActionError error={action.error} />
     </form>}
-    {id && !query && <p role="status">Eğitim durumu alınıyor…</p>}
-    <ErrorNotice message={query?.error} />
+    {id && <QueryNotice query={query} loading="Eğitim durumu alınıyor…" />}
     {run && <div className="panel">
       <p className="identifier">Eğitim {run.id}</p>
       <Status run={run} />
@@ -359,14 +360,13 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
           <input name="fiscal" type="number" min={firstYear ?? 1} max={9998}
             value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} required />
         </label>
-        {validModelId && !modelQuery && <p role="status">Modelin eğitim dönemi alınıyor…</p>}
+        {validModelId && !modelQuery && <Notice kind="loading">Modelin eğitim dönemi alınıyor…</Notice>}
         <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
-        <ErrorNotice message={action.error?.message} />
+        <ActionError error={action.error} />
       </form>
       <Link to="/saved-forecasts">Kayıtlı tahminleri aç</Link>
     </>}
-    {id && !query && <p role="status">Tahmin durumu alınıyor…</p>}
-    <ErrorNotice message={query?.error} />
+    {id && <QueryNotice query={query} loading="Tahmin durumu alınıyor…" />}
     {query?.data && <ForecastResult result={query.data} />}
   </Page>;
 }
@@ -427,8 +427,7 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
   }
   const forecastStart = x(months.indexOf(result.fiscal_start));
   return <>
-    {!history && <p role="status">Gerçekleşen satışlar yükleniyor…</p>}
-    <ErrorNotice message={history?.error} />
+    <QueryNotice query={history} loading="Gerçekleşen satışlar yükleniyor…" />
     <figure className="forecast-comparison">
       <figcaption>Aylık ciro (GBP) · Tahmin başlangıcı {result.fiscal_start.slice(0, 7)}</figcaption>
       <ul className="chart-legend">

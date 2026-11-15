@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "../api";
+import { Notice, QueryNotice } from "./Notice";
 
 export const scopeLabels = { company: "Şirket", country: "Ülke", product: "Ürün", customer: "Müşteri" };
 export type Scope = keyof typeof scopeLabels;
@@ -77,7 +78,7 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
       <datalist id={entityList}>
         {entities?.data?.items.map((item) => <option key={item.entity_id} value={item.entity_id}>{item.label}</option>)}
       </datalist>
-      {entities?.error && <small className="notice" role="status">{entities.error}</small>}
+      {entities?.error && <QueryNotice query={entities} loading="Kayıtlar alınıyor…" />}
     </>}
   </>;
 }
@@ -116,10 +117,9 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
       </label>
       <button>Filtrele</button>
     </form>
-    {!response && <p role="status">Kayıtlar alınıyor…</p>}
-    {response?.error && <p role="alert" className="notice">{response.error}</p>}
+    <QueryNotice query={response} loading="Kayıtlar alınıyor…" />
     {response?.data && <>
-      {response.data.items.length === 0 ? <p>Bu filtreye uyan tahmin bulunamadı.</p> :
+      {response.data.items.length === 0 ? <Notice kind="empty">Bu filtreye uyan tahmin bulunamadı.</Notice> :
         <div className="table-scroll" role="region" aria-label="Tahmin sonuçları" tabIndex={0}><table>
           <caption>Kaydedilen tahmin çalışmaları</caption>
           <thead><tr><th>Kapsam</th><th>Veri kümesi</th><th>Hedef</th><th>Mali başlangıç</th><th>Tahmin</th></tr></thead>

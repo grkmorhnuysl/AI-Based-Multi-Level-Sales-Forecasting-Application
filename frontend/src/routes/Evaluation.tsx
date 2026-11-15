@@ -1,5 +1,6 @@
 import { useSearchParams } from "react-router";
 import { useQuery } from "../api";
+import { Notice, QueryNotice } from "./Notice";
 import { scopeLabels, type Scope } from "./SeriesFields";
 
 type Partition = "validation" | "test";
@@ -70,8 +71,7 @@ export function Evaluation() {
       <label>Model kimliği <input name="model" defaultValue={id ?? ""} required /></label>
       <button>Değerlendirmeyi aç</button>
     </form>
-    {id && !query && <p role="status">Değerlendirme yükleniyor…</p>}
-    {query?.error && <p role="alert" className="notice">{query.error}</p>}
+    {id && <QueryNotice query={query} loading="Değerlendirme yükleniyor…" />}
     {model && <>
       <div className="panel">
         <dl className="summary">
@@ -91,7 +91,7 @@ export function Evaluation() {
           {window && <p>{window.start} – {window.end}</p>}
           {rows.map(({ origin, horizon, metrics }) => <MetricTable key={`${origin}/${horizon}`}
             title={`Model serisi · eğitim bitişi ${origin.slice(0, 7)} · ${horizon} ay`} metrics={metrics} />)}
-          {rows.length === 0 && <p>Bu model serisi için sonuç kaydedilmemiş.</p>}
+          {rows.length === 0 && <Notice kind="empty">Bu model serisi için sonuç kaydedilmemiş.</Notice>}
           {pooled && <MetricTable
             title={`F09 kapsam kohortu · ${pooled.cohort_size} seri · cutoff ${model.pooled?.cutoff}`}
             metrics={pooled.metrics} />}

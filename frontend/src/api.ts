@@ -6,19 +6,38 @@ export interface ApiErrorDetails {
 }
 
 export class ApiError extends Error {
-  constructor(message: string, public details?: ApiErrorDetails, public code?: string) {
+  constructor(
+    message: string,
+    public details?: ApiErrorDetails,
+    public code?: string,
+    public unavailable = false,
+  ) {
     super(message);
   }
 }
 
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch("/api/v1" + path, init);
-  if (!response.headers.get("content-type")?.includes("application/json")) {
-    throw new ApiError("API yanıtı alınamadı.");
+  let response: Response;
+  try {
+    response = await fetch("/api/v1" + path, init);
+  } catch (error) {
+    if (init?.signal?.aborted) throw error;
+    throw new ApiError("API bağlantısı kurulamadı.", undefined, undefined, true);
   }
-  const body = await response.json();
+  const unavailable = [502, 503, 504].includes(response.status);
+  if (!response.headers.get("content-type")?.includes("application/json")) {
+    throw new ApiError("API yanıtı alınamadı.", undefined, undefined, unavailable);
+  }
+  const body = await response.json().catch(() => {
+    throw new ApiError("API yanıtı okunamadı.", undefined, undefined, unavailable);
+  });
   if (!response.ok) {
-    throw new ApiError(body.error?.message ?? "İstek tamamlanamadı.", body.error?.details, body.error?.code);
+    throw new ApiError(
+      body?.error?.message ?? "İstek tamamlanamadı.",
+      body?.error?.details,
+      body?.error?.code,
+      unavailable,
+    );
   }
   return body as T;
 }
@@ -39,7 +58,7 @@ export interface Run {
 }
 
 export function useQuery<T>(path: string | null, pending?: (data: T) => boolean) {
-  const [state, setState] = useState<{ path: string; data?: T; error?: string } | null>(null);
+  const [state, setState] = useState<{ path: string; data?: T; error?: string; unavailable?: boolean } | null>(null);
 
   useEffect(() => {
     if (!path) return;
@@ -52,7 +71,13 @@ export function useQuery<T>(path: string | null, pending?: (data: T) => boolean)
         setState({ path: url, data });
         if (pending?.(data)) timer = setTimeout(() => void fetchResult(url), 1000);
       } catch (error) {
-        if (!controller.signal.aborted) setState({ path: url, error: errorMessage(error) });
+        if (!controller.signal.aborted) {
+          setState({
+            path: url,
+            error: errorMessage(error),
+            unavailable: error instanceof ApiError && error.unavailable,
+          });
+        }
       }
     }
     void fetchResult(path);
