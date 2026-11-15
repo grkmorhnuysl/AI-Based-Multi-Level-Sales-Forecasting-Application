@@ -49,3 +49,27 @@ karar toleransı gözden geçirilir.
 ```powershell
 uv run --project backend --locked python -m app.forecast_promotion data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json docs/evidence/forecast-promotion.json
 ```
+
+## Yeni veriyle yıllık doğrulama
+
+Yıllık değerlendirme Aralık'ta başlayan ardışık 36 tam ay ister.
+İlk 12 ay eğitim ve kohort seçimi, sonraki 12 ay yöntem seçimi,
+son 12 ay test içindir. Test modeli ilk 24 ayla yeniden eğitilir.
+Bir kısmi veya eksik ay koşuyu durdurur. Yalnız bir kapsam
+hazırsa `--scope product` veya `--scope customer` kullanılabilir.
+
+Hata ve toplam sapma sınırlarını test sonuçlarına bakmadan
+belirleyin. JSON çıktısındaki `annual_acceptance` işletme
+eşiklerinin sonucunu, `test_passed_relative_gate` referansa göre
+iyileşmeyi ayrı gösterir. `annual_promotion_passed` için ikisi de
+gerekir. Eşikler verilmezse metrikler raporlanır ve işletme
+kabulü ölçülmemiş olarak kalır. Bu komut canlı modeli güncellemez.
+
+```powershell
+uv run --project backend --locked python -m app.forecast_promotion fresh.csv fresh.profile.json docs/contracts/experiment-v1.json annual-results.json --annual-start 2022-12 --scope product
+```
+
+`--max-wape` ve `--max-absolute-bias` seçenekleri yüzde puanı
+cinsinden eşik alır. Örnekteki Aralık başlangıcını verinin ilk
+tam mali yılına göre değiştirin. Mevcut Online Retail II kaydında
+yalnız 24 tam ay olduğu için yıllık kabul hesaplanamaz.
