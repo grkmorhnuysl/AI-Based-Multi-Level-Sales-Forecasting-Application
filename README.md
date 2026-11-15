@@ -221,7 +221,22 @@ raporlanır. `test` ve `demo-refit` aşamaları ayrı çalışır ve açık
 `--algorithm` seçimi ister. Bağımsız gerçek veri testi F09 aşamasına
 bırakılmıştır. [Validation sonuçları](docs/evidence/F05.md)
 
+## Kalıcı eğitim ve tahmin işleri
+
+`docker compose up -d --build` API şemasını kurar ve tek worker başlatır.
+Model dosyaları `model_artifacts` volume'unda saklanır. Worker iş lease'ini
+15 saniyede bir uzatır ve 60 saniye boyunca yenilenmeyen işi Failed olarak
+işaretler.
+
+`POST /api/v1/training-runs` için `dataset_id`, `scope=company`,
+`target=revenue` ve `experiment_version=1` gönder. `GET` ile işin
+Completed olmasını ve model kimliğini bekle. Tahmin için
+`POST /api/v1/forecast-runs` isteğinde aynı dataset/scope/target,
+`model_id` ve Aralık ayı başlangıcı olan `fiscal_start` gönder.
+Yanıttaki kimlikle kaydedilen tahmin `GET /api/v1/forecast-runs/{id}`
+üzerinden açılır.
+
 ## Sonraki iş
 
-F06 kalıcı eğitim ve tahmin işi yürütmesini tamamla.
+F07 için şirket tahmini iş akışını arayüze bağla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

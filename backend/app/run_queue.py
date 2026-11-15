@@ -8,6 +8,7 @@ from uuid import UUID
 
 from psycopg import Connection, sql
 from psycopg.pq import TransactionStatus
+from psycopg.types.json import Jsonb
 
 from app.model_series import indexed_month, month_index
 
@@ -111,15 +112,22 @@ def expire_runs(connection: Connection, queue: Queue) -> int:
         ).rowcount
 
 
-def complete_forecast(connection: Connection, claim: Claim, points: dict[date, Decimal]) -> bool:
+def complete_forecast(
+    connection: Connection,
+    claim: Claim,
+    points: dict[date, Decimal],
+    *,
+    provenance: dict | None = None,
+) -> bool:
     if claim.queue is not Queue.FORECAST:
         raise ValueError("Expected a forecast claim")
     with connection.transaction():
         owned = connection.execute(
             sql.SQL(
-                "UPDATE forecast_run SET status = 'Completed' WHERE {} RETURNING fiscal_start"
+                "UPDATE forecast_run SET status = 'Completed', provenance = %s "
+                "WHERE {} RETURNING fiscal_start"
             ).format(OWNED),
-            claim.owner,
+            (Jsonb(provenance) if provenance is not None else None, *claim.owner),
         ).fetchone()
         if owned is None:
             return False

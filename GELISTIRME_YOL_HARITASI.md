@@ -341,19 +341,19 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 
 **Sorumlu:** Koray; model arayüzü Görkem. **Ön koşul:** F03; hesaplama entegrasyonu için F05. **Çıktı:** Güvenilir worker.
 
-- [ ] **F06.01** TrainingRun/ForecastRun için `Pending → Processing → Completed | Failed` geçişlerini merkezi tanımla.
-- [ ] **F06.02** API önce Pending kaydını commit etsin, sonra 202 + run ID dönsün; DB yazılamadıysa kabul edildi deme.
-- [ ] **F06.03** Worker'ın işi atomik claim etmesini uygula; seçim ve Processing güncellemesi aynı kısa transaction'da olsun.
+- [x] **F06.01** TrainingRun/ForecastRun için `Pending → Processing → Completed | Failed` geçişlerini merkezi tanımla.
+- [x] **F06.02** API önce Pending kaydını commit etsin, sonra 202 + run ID dönsün; DB yazılamadıysa kabul edildi deme.
+- [x] **F06.03** Worker'ın işi atomik claim etmesini uygula; seçim ve Processing güncellemesi aynı kısa transaction'da olsun.
 - [x] **F06.04** `FOR UPDATE SKIP LOCKED` veya eşdeğer atomik claim kullan; eğitim boyunca DB row lock tutma.
 - [x] **F06.05** Attempt ID, worker ID, claimed/heartbeat zamanı ve hata kodu ekle; eski worker'ın yeni attempt sonucunu ezmesini engelle.
-- [ ] **F06.06** İlk sürüm recovery kuralını basit tut: süresi dolmuş Processing attempt Failed olur; yeniden deneme yeni attempt/run ile yapılır. Canlı işi yanlışlıkla devralma.
-- [ ] **F06.07** CPU thread sayısını ve worker concurrency'yi sınırla; ilk demoda bir aktif ağır eğitim yeterlidir.
-- [ ] **F06.08** Modeli geçici dosyaya yaz, checksum hesapla, final path'e atomik taşı; sonra model metadata'sını yayınla.
-- [ ] **F06.09** DB ile dosya sistemi arasında tek transaction olmadığını ele al: metadata commit'i başarısızsa orphan artifact temizleme/uzlaştırma yolu olsun; eksik dosyalı model kullanılmasın.
+- [x] **F06.06** İlk sürüm recovery kuralını basit tut: süresi dolmuş Processing attempt Failed olur; yeniden deneme yeni attempt/run ile yapılır. Canlı işi yanlışlıkla devralma.
+- [x] **F06.07** CPU thread sayısını ve worker concurrency'yi sınırla; ilk demoda bir aktif ağır eğitim yeterlidir.
+- [x] **F06.08** Modeli geçici dosyaya yaz, checksum hesapla, final path'e atomik taşı; sonra model metadata'sını yayınla.
+- [x] **F06.09** DB ile dosya sistemi arasında tek transaction olmadığını ele al: metadata commit'i başarısızsa orphan artifact temizleme/uzlaştırma yolu olsun; eksik dosyalı model kullanılmasın.
 - [x] **F06.10** Tahmin noktalarını ve Completed durumunu tek transaction'da commit et; failed/pending run tam sonuç gibi sunulmasın.
-- [ ] **F06.11** Model yüklemeden checksum ve uyumluluk kontrolü yap; kullanıcıdan rastgele serialize model dosyası kabul etme.
-- [ ] **F06.12** Training sonucunda aday değerlendirmelerini, seçilmiş yöntemi ve final refit modelini ayrı metadata ile ilişkilendir.
-- [ ] **F06.13** İki worker, crash-before-publish, stale heartbeat ve checksum mismatch testlerini çalıştır.
+- [x] **F06.11** Model yüklemeden checksum ve uyumluluk kontrolü yap; kullanıcıdan rastgele serialize model dosyası kabul etme.
+- [x] **F06.12** Training sonucunda aday değerlendirmelerini, seçilmiş yöntemi ve final refit modelini ayrı metadata ile ilişkilendir.
+- [x] **F06.13** İki worker, crash-before-publish, stale heartbeat ve checksum mismatch testlerini çalıştır.
 
 **Kabul:** Tek işi tek aktif attempt tamamlıyor; worker çökünce run sonsuza kadar Processing kalmıyor; yarım model ve yarım tahmin Completed görünmüyor.
 

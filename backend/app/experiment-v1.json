@@ -1,0 +1,99 @@
+{
+  "version": "1",
+  "target": "revenue",
+  "currency": "GBP",
+  "development_fit": {
+    "start": "2009-12",
+    "end": "2010-11"
+  },
+  "validation": {
+    "start": "2010-12",
+    "end": "2011-05",
+    "horizon": 6
+  },
+  "test_fit": {
+    "start": "2009-12",
+    "end": "2011-05"
+  },
+  "test": {
+    "start": "2011-06",
+    "end": "2011-11",
+    "horizon": 6
+  },
+  "demo_fit": {
+    "start": "2009-12",
+    "end": "2011-11"
+  },
+  "demo_forecast": {
+    "start": "2011-12",
+    "end": "2012-11",
+    "horizon": 12
+  },
+  "exclude_partial_months": [
+    "2011-12"
+  ],
+  "eligibility": {
+    "covered_months": 12,
+    "nonzero_months": 6,
+    "cohort_cutoff": "2010-11",
+    "freeze_cohort": true
+  },
+  "pooled_xgboost": {
+    "minimum_entities": 20,
+    "minimum_feature_rows": 100,
+    "scopes": [
+      "country",
+      "product",
+      "customer"
+    ],
+    "grid": [
+      {
+        "max_depth": 2,
+        "n_estimators": 50
+      },
+      {
+        "max_depth": 2,
+        "n_estimators": 100
+      },
+      {
+        "max_depth": 3,
+        "n_estimators": 50
+      },
+      {
+        "max_depth": 3,
+        "n_estimators": 100
+      }
+    ],
+    "learning_rate": 0.05,
+    "objective": "reg:squarederror",
+    "subsample": 1,
+    "colsample_bytree": 1,
+    "random_state": 42,
+    "n_jobs": 1
+  },
+  "selection": {
+    "metric": "MAE",
+    "baseline_tie_winner": "seasonal_naive",
+    "minimum_relative_mae_improvement": 0.05,
+    "require_rmse_no_worse": true,
+    "keep_baseline_if_mae_zero": true,
+    "partition": "validation"
+  },
+  "company_models": [
+    "naive",
+    "seasonal_naive"
+  ],
+  "sarima": {
+    "enabled": false,
+    "required_complete_training_months": 36
+  },
+  "fiscal_year": {
+    "start_month": 12,
+    "returned_horizon": 12,
+    "bridge_months": "recursive_predictions"
+  },
+  "mape": {
+    "zero_actual": "null",
+    "accuracy_from_mape": false
+  }
+}

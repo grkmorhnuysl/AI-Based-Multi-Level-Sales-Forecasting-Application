@@ -86,5 +86,4 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
   Kurtarma işlemi süresi dolan çalışmayı `Failed` olarak işaretliyor.
 - Tahmin noktaları tam 12 aylık mali dönemle eşleştiğinde
   `Completed` ve tüm noktalar aynı transaction'da yazılıyor.
-- Servis worker'ının bu işlemleri çağırması, job API uçları ve model
-  artifact yayınlama akışı açık. [F06 doğrulaması](evidence/F06.md)
+- F06 tamamlandı. Şirket cirosu için eğitim ve tahmin API uçları worker'a bağlandı. Validation değerlendirmesi, final refit, artifact yayını, checksum ve çökme kurtarması doğrulandı. [F06 doğrulaması](evidence/F06.md)

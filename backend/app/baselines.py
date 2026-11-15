@@ -47,7 +47,11 @@ class Baseline:
 
     @classmethod
     def load(cls, path: Path) -> "Baseline":
-        document = json.loads(path.read_text(encoding="utf-8"))
+        return cls.decode(path.read_bytes())
+
+    @classmethod
+    def decode(cls, payload: bytes) -> "Baseline":
+        document = json.loads(payload)
         if document["version"] != 1 or document["algorithm"] not in ALGORITHMS:
             raise ValueError("Unsupported baseline artifact")
         tail = tuple(document["tail"])

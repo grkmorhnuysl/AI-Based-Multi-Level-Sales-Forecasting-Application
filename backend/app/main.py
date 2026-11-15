@@ -1,7 +1,7 @@
 import logging
 import re
 from time import perf_counter
-from typing import Annotated
+from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
@@ -9,12 +9,15 @@ from fastapi import FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
+from app.forecast_jobs import enqueue_forecast, enqueue_training, read_run
 from app.monthly_sales import SeriesError, month_date, monthly_eligibility, monthly_history
 from app.observability import configure_logging
+from app.run_queue import Queue
 
 settings = Settings.from_environment()
 configure_logging(settings.log_level)
@@ -197,3 +200,66 @@ def dataset_eligibility(
         return error_response(request, error.status, error.code, str(error))
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+class TrainingRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_id: UUID
+    scope: Literal["company"]
+    target: Literal["revenue"]
+    experiment_version: Literal["1"]
+
+
+class ForecastRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    dataset_id: UUID
+    model_id: UUID
+    scope: Literal["company"]
+    target: Literal["revenue"]
+    entity_id: None = None
+    fiscal_start: str
+
+
+@app.post("/api/v1/training-runs", status_code=202)
+def create_training_run(request: Request, body: TrainingRequest):
+    try:
+        with open_database() as connection:
+            result = enqueue_training(connection, body.dataset_id)
+        return result
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+@app.post("/api/v1/forecast-runs", status_code=202)
+def create_forecast_run(request: Request, body: ForecastRequest):
+    try:
+        with open_database() as connection:
+            result = enqueue_forecast(connection, body.dataset_id, body.model_id, body.fiscal_start)
+        return result
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+def run_details(queue: Queue, run_id: UUID):
+    try:
+        with open_database() as connection:
+            result = read_run(connection, queue, run_id)
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+    if result is None:
+        raise HTTPException(status_code=404, detail="Run not found")
+    return result
+
+
+@app.get("/api/v1/training-runs/{run_id}")
+def training_details(run_id: UUID):
+    return run_details(Queue.TRAINING, run_id)
+
+
+@app.get("/api/v1/forecast-runs/{run_id}")
+def forecast_details(run_id: UUID):
+    return run_details(Queue.FORECAST, run_id)
