@@ -76,6 +76,25 @@ model SHA-256 değeri yedekten korunur. [Geri yükleme kanıtı](evidence/F12.md
 - Model dosyası kayıpsa eşleşen DB/model yedeğini yeni boş bir projede geri yükleyin. Başlamadan önce kaynak projenin portuyla çakışmadığını kontrol edin.
 - Yerel imaj veya derlenmiş ön yüz eksikse bunları bağlantı varken hazırlayın. Demo günü yeniden indirme gerekmemesi için aynı bilgisayarda yukarıdaki başlangıcı önceden deneyin.
 
+## API ile kayıt doğrulama
+
+Kayıtlı Tahminler sayfasından bir çalışma kimliği seçin. Test
+verisiyle aynı akışı uçtan uca çalıştırmak için
+[yükleme ve eğitim örneklerini](../README.md#csv-aktarımı) kullanın.
+Kayıtlı çalışmada dönen ayları ve provenance alanını karşılaştırın.
+
+```powershell
+$api = 'http://127.0.0.1:8000/api/v1'
+$forecastId = Read-Host 'Kayıtlı tahmin kimliği'
+$run = Invoke-RestMethod "$api/forecast-runs/$forecastId"
+$run | Select-Object id, scope, target, fiscal_start, currency, returned_horizon, provenance
+$run.points | Format-Table target_month, value
+Invoke-RestMethod "$api/models/$($run.model_id)/evaluation"
+```
+
+[Gerçek ekran yürüyüşü](evidence/F10.md) yükleme, hata, geçmiş,
+değerlendirme ve kayıtlı tahmin sayfalarını gösterir.
+
 ## Sürüm adayı doğrulaması
 
 Depo kökünde `node scripts/check-release.mjs HEAD <yedek-dizini>`
@@ -90,3 +109,10 @@ argümanı olarak doğrulayabilirsiniz. Canlı prova ve ekip üyesinin temiz
 kurulum kaydı açık. Hazır yedeğin ait olduğu
 deney ile yeni sürümün uygulama dosyaları ayrışırsa demo kanıtını
 yeniden üretin.
+
+## Ekip prova soruları
+
+- Veri sorumlusu, fiziksel kaynak satırı kimliğini ve kısmi ayı gösterir. CSV reddinde transaction'ın geri alınmasını açıklar.
+- Model sorumlusu, doğrulama seçimi ile bağımsız testi ve demo eğitimini ayrı dönemler üzerinde gösterir.
+- Uygulama sorumlusu, çalışma kimliğinden API, PostgreSQL noktaları ve React grafiğine kadar sonucu izler. Eksik model dosyasında çalışma durumunu ve run ID logunu bulur.
+- Her ekip üyesi aynı akışı baştan sona anlatır ve boş projeye yedek geri yükleme adımlarını tekrarlar.

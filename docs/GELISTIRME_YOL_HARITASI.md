@@ -55,7 +55,7 @@ Bu belge, mevcut analiz ve tasarım dosyalarını çalışan yazılıma dönüş
 | F08 Dört seviye ve mali yıl | Açık | Görkem + Koray | Seviye/uygunluk/tarih senaryoları |
 | F09 XGBoost ve bağımsız test | Açık | Görkem | Kilitli deney ve karşılaştırma raporu |
 | F10 Arayüzün tamamlanması | Tamamlandı | Elif | UC-01–UC-11 yürüyüşü |
-| F11 Entegrasyon ve dayanıklılık | Açık | Tüm ekip | T01–T12 kanıtları |
+| F11 Entegrasyon ve dayanıklılık | Tamamlandı | Tüm ekip | T01–T12 kanıtları |
 | F12 Paketleme ve demo | Açık | Koray + Tüm ekip | Temiz kurulum ve geri yükleme kaydı |
 | F13 Rapor ve teslim | Açık | Tüm ekip | Kaynak kod, rapor, poster, sunum |
 
@@ -447,7 +447,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Tüm ekip. **Ön koşul:** F08/F09/F10 temel entegrasyon. **Çıktı:** T01–T12 raporu, açık hata listesi.
 
-- [ ] **F11.01** Bölüm 11'deki her testi sahibi, fixture hash'i, beklenen/gerçek sonuç ve log bağlantısıyla kaydet.
+- [x] **F11.01** Bölüm 11'deki her testi sahibi, fixture hash'i, beklenen/gerçek sonuç ve log bağlantısıyla kaydet.
 - [x] **F11.02** Tam kaynak verisini import et; süre, bellek, kabul/dışlama sayıları ve dataset hash'ini ölç.
 - [x] **F11.03** Eğitim devam ederken history ve saved forecast GET isteklerini çalıştır.
 - [x] **F11.04** Belgelenmiş demo bilgisayarında 10 ısınma + 100 ölçülen saved-result GET yap; p95 hedefini kontrol et, başarısız istekleri saklama.
@@ -482,17 +482,17 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Tüm ekip. **Ön koşul:** İskelet ilk haftadan açılır; sonuçlar F09/F11/F12 sonrası tamamlanır.
 
-- [ ] **F13.01** Rapor iskeletini erken aç: problem, gereksinimler, mimari, veri, yöntem, deney, uygulama, test, sonuç, sınırlamalar.
-- [ ] **F13.02** Veri dışlama kararları, gerçek sayımlar, coverage ve tarih pencerelerini manifestten aktar.
-- [ ] **F13.03** Baseline ve gelişmiş model sonuçlarını aynı cohort tablosunda ver; validation/test/demonstration ayrımını koru.
-- [ ] **F13.04** Altı aylık testin yıllık doğruluğu kanıtlamadığını ve müşteri/country kapsam sınırlamalarını yaz.
-- [ ] **F13.05** UML/ER/API şemasını gerçek uygulamayla karşılaştır; worker, provenance ve entity alanlarında sapma bırakma.
-- [ ] **F13.06** FR/UC/test kanıt tablosunu tamamla; uygulanmayan Could özelliklerini future work olarak ayır.
-- [ ] **F13.07** Kurulum ve kullanıcı kılavuzuna gerçek ekranlar ve gerçek API örnekleri ekle.
-- [ ] **F13.08** Kaynak atıfları, veri lisansı ve kullanılan araç/kütüphane listesini denetle.
-- [ ] **F13.09** Poster ve sunumda yalnızca ölçülmüş sonuçlar kullan; mock-up skorlarını kaldır.
+- [x] **F13.01** Rapor iskeletini erken aç: problem, gereksinimler, mimari, veri, yöntem, deney, uygulama, test, sonuç, sınırlamalar.
+- [x] **F13.02** Veri dışlama kararları, gerçek sayımlar, coverage ve tarih pencerelerini manifestten aktar.
+- [x] **F13.03** Baseline ve gelişmiş model sonuçlarını aynı cohort tablosunda ver; validation/test/demonstration ayrımını koru.
+- [x] **F13.04** Altı aylık testin yıllık doğruluğu kanıtlamadığını ve müşteri/country kapsam sınırlamalarını yaz.
+- [x] **F13.05** UML/ER/API şemasını gerçek uygulamayla karşılaştır; worker, provenance ve entity alanlarında sapma bırakma.
+- [x] **F13.06** FR/UC/test kanıt tablosunu tamamla; uygulanmayan Could özelliklerini future work olarak ayır.
+- [x] **F13.07** Kurulum ve kullanıcı kılavuzuna gerçek ekranlar ve gerçek API örnekleri ekle.
+- [x] **F13.08** Kaynak atıfları, veri lisansı ve kullanılan araç/kütüphane listesini denetle.
+- [x] **F13.09** Poster ve sunumda yalnızca ölçülmüş sonuçlar kullan; mock-up skorlarını kaldır.
 - [ ] **F13.10** Her ekip üyesi veri → model → API → DB → UI akışını ve hata kurtarmayı açıklayabilsin.
-- [ ] **F13.11** Teslim arşivini açıp doğrula; kaynak, README, lock dosyaları, migration, test, deney konfigürasyonu ve gerekli belgelerin varlığını kontrol et.
+- [x] **F13.11** Teslim arşivini açıp doğrula; kaynak, README, lock dosyaları, migration, test, deney konfigürasyonu ve gerekli belgelerin varlığını kontrol et.
 
 **Kabul:** Teslim paketi release sürümünü yeniden kurduruyor ve rapordaki her sayısal iddia kayıtlı deney/test kanıtına dayanıyor.
 

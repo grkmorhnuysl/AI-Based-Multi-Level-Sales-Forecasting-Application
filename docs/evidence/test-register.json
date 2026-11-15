@@ -1,0 +1,380 @@
+{
+  "sha256_scope": "Repository fixture bytes or fixture-producing source bytes at preparation time; historical measured input hashes are linked in the evidence.",
+  "postgresql_regression": {
+    "passed": 48,
+    "cases": [
+      {
+        "class": "tests.test_baselines",
+        "test": "test_twelve_point_forecast_recursive_gap_and_reload",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_baselines",
+        "test": "test_metrics_use_matching_observations_and_zero_explanation",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_baselines",
+        "test": "test_validation_never_feeds_scoring_actuals_back_and_uses_fixed_partitions",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_canonical_csv",
+        "test": "test_canonical_fixtures",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_canonical_csv",
+        "test": "test_rows_after_issue_limit_are_still_invalid",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_successful_import_and_replay",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_rejects_invalid_rows_and_preserves_attempt",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_bad_metadata_is_rejected_before_snapshot",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_concurrent_replay_creates_one_snapshot",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_storage_error_rolls_back_snapshot_and_keeps_attempt",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_oversized_csv_has_a_persisted_validation_failure",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_idempotency_key_replays_and_rejects_changed_payload",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_dataset_import",
+        "test": "test_concurrent_different_payloads_cannot_share_key",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_forecast_jobs",
+        "test": "test_worker_contract_matches_documented_experiment",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_forecast_jobs",
+        "test": "test_f09_selection_requires_matching_dataset_scope_target_and_experiment",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_forecast_jobs",
+        "test": "test_company_training_forecast_and_model_integrity",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_forecast_jobs",
+        "test": "test_named_scope_training_and_model_compatibility[False]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_forecast_jobs",
+        "test": "test_named_scope_training_and_model_compatibility[True]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_installation",
+        "test": "test_distribution_exposes_shared_application_package",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_migrations",
+        "test": "test_empty_install_and_snapshot_constraints",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_migrations",
+        "test": "test_upgrade_preserves_existing_dataset",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_migrations",
+        "test": "test_forecast_run_rejects_incompatible_model",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_model_series",
+        "test": "test_model_series_excludes_partial_unknown_and_future_observations",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_model_series",
+        "test": "test_feature_row_count_requires_all_three_previous_calendar_months",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_monthly_sales",
+        "test": "test_history_distinguishes_scope_totals_and_coverage",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_monthly_sales",
+        "test": "test_history_reports_invalid_selection_and_missing_resources",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_monthly_sales",
+        "test": "test_eligibility_uses_first_observation_and_only_complete_months",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_monthly_sales",
+        "test": "test_entity_search_pagination_and_dataset_isolation",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_pooled_experiment",
+        "test": "test_recursive_prediction_only_uses_preceding_forecasts_and_clips_negative",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_pooled_experiment",
+        "test": "test_validation_promotion_requires_both_thresholds[90-111-seasonal_naive]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_pooled_experiment",
+        "test": "test_validation_promotion_requires_both_thresholds[96-100-seasonal_naive]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_pooled_experiment",
+        "test": "test_validation_promotion_requires_both_thresholds[90-110-xgboost]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_pooled_features",
+        "test": "test_features_are_lagged_scoped_and_cutoff_locked",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_recency_revenue",
+        "test": "test_daily_features_exclude_sales_at_target_month_boundary",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_recency_revenue",
+        "test": "test_training_row_features_use_preceding_actuals_only",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_recency_revenue",
+        "test": "test_calibration_selection_depends_only_on_initial_months",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_prepare_writes_repeatable_rows_and_profile",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_preparation_failure_preserves_existing_output[4-bad date-Invalid InvoiceDate]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_preparation_failure_preserves_existing_output[1-None-Missing StockCode]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_preparation_failure_preserves_existing_output[5-0.12345-Unit price exceeds four decimal places]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_preparation_failure_preserves_existing_output[6-12345.5-Invalid numeric identifier]",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_uci_coverage_includes_complete_months_and_reports_overlap",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_uci_coverage_requires_every_month_and_contiguous_sheet_ranges",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_retail_workbook",
+        "test": "test_cli_publishes_output_after_repeat_verification",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_rolling_revenue",
+        "test": "test_weighted_scaling_and_later_outcomes_do_not_affect_selection",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_run_queue",
+        "test": "test_two_workers_race_for_one_job",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_run_queue",
+        "test": "test_expired_lease_cannot_renew_or_write",
+        "outcome": "passed"
+      },
+      {
+        "class": "tests.test_run_queue",
+        "test": "test_forecast_points_and_completion_are_atomic",
+        "outcome": "passed"
+      }
+    ]
+  },
+  "register": [
+    {
+      "id": "T01",
+      "owner": "Görkem + Koray",
+      "expected": "Geçerli CSV bütünüyle kaydedilir; bozuk CSV reddedilir.",
+      "observed": "1.041.670 UCI satırı kaydedildi; bozuk tarih testi geçti.",
+      "fixture_or_generator_sha256": {
+        "data/fixtures/valid_small.csv": "a7aa29212d054dc44bf463bfdbdc12fc8bb912925320a51fb50f2a5c8c8a778f",
+        "data/fixtures/invalid_date.csv": "54a4022928ce0218560a4de00355f05f82f655e4fbda62ea30b994dfa82ae6cd"
+      },
+      "evidence": "F03.md"
+    },
+    {
+      "id": "T02",
+      "owner": "Koray",
+      "expected": "Replay tek snapshot, hata atomik rollback.",
+      "observed": "Eşzamanlı replay ve rollback geçti.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_dataset_import.py": "bf7401c688e183bf27b6dcbbd2ab59c0cae3b31dc7199947409d1f8ee23e4e7d"
+      },
+      "evidence": "F03.md"
+    },
+    {
+      "id": "T03",
+      "owner": "Görkem",
+      "expected": "Dört kapsam ve ay durumları beklenen toplamlarla eşleşir.",
+      "observed": "Aylık seri PostgreSQL testleri geçti.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_monthly_sales.py": "47e2a2fd29c743096e93e104afde65fb8f1840e0262419bec7ba3b72ba670d0d"
+      },
+      "evidence": "F04.md"
+    },
+    {
+      "id": "T04",
+      "owner": "Görkem",
+      "expected": "Cutoff ve gecikmeler gelecek veriden etkilenmez.",
+      "observed": "Sentetik cutoff testleri geçti; pooled deney kanıtı mevcut.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_pooled_features.py": "85d410942b2fc1b773ca4c29f93856b9794a895b7d24a66016e7f50b9bdcf01e",
+        "docs/contracts/experiment-v1.json": "a4b31eb0e15a0edaf6caa767466698caaeecae1f885a4ff63d845994bd32fc66"
+      },
+      "evidence": "F09.md"
+    },
+    {
+      "id": "T05",
+      "owner": "Görkem",
+      "expected": "Metrikler ve MAPE sıfır politikası beklenen sonucu verir.",
+      "observed": "Baseline ve pooled deney testleri geçti.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_baselines.py": "b97f83b2e1ab9a5cb27dd5b9153f45db9070964fe5eac2cd61dc4a7c88460338",
+        "backend/app/f09-evaluation.json": "18c0044fef048cd6bafed0ae46d118875ed099fc5a0d01480d9cdfde7d9b8ee6"
+      },
+      "evidence": "F09.md"
+    },
+    {
+      "id": "T06",
+      "owner": "Görkem + Koray",
+      "expected": "Dört kapsam 12 ay üretir; uyumsuz seri reddedilir.",
+      "observed": "Dört kapsam ve mali yıl boşluğu doğrulandı.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_forecast_jobs.py": "d2b0e56e0e7e0733e76818ed2e42e3d0e2af8808e53abc08485d9e87af840049",
+        "data/fixtures/company_demo.csv": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051"
+      },
+      "evidence": "F08.md"
+    },
+    {
+      "id": "T07",
+      "owner": "Koray",
+      "expected": "Tek claim uygulanır; yarım sonuç ve bozuk dosya reddedilir.",
+      "observed": "Atomiklik, lease ve artifact testleri geçti.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_run_queue.py": "93b38e78d9b2c87c24402358a10c07c1e6ca6600f89f823f38b6104256e3c55b",
+        "backend/tests/test_forecast_jobs.py": "d2b0e56e0e7e0733e76818ed2e42e3d0e2af8808e53abc08485d9e87af840049"
+      },
+      "evidence": "F06.md"
+    },
+    {
+      "id": "T08",
+      "owner": "Koray",
+      "expected": "Eski tahmin değişmez; eğitim sürerken okunur.",
+      "observed": "Processing sırasında 200 ve sonrasında aynı içerik.",
+      "fixture_or_generator_sha256": {
+        "scripts/f11-integration.py": "599619dfccf62656d9538e0f1358e659472fda39a0cb0a9bad8866ac341f4b3d",
+        "data/fixtures/company_demo.csv": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051"
+      },
+      "evidence": "f11-measurements.json"
+    },
+    {
+      "id": "T09",
+      "owner": "Elif",
+      "expected": "UC-01–UC-11 gerçek API ile geçer.",
+      "observed": "Chrome yürüyüşü ve 10 ekran kanıtı mevcut.",
+      "fixture_or_generator_sha256": {
+        "frontend/tests/company-flow.spec.ts": "8dc3ab478004d703dd2374f0a993c20b4c4ead3d59a649686100d2603fbf392c",
+        "data/fixtures/company_demo.csv": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051"
+      },
+      "evidence": "F10.md"
+    },
+    {
+      "id": "T10",
+      "owner": "Koray",
+      "expected": "10 ısınma ve 100 ölçümde p95 <3 saniye.",
+      "observed": "p95 33,92 ms; 110 istekte sıfır hata veya fark.",
+      "fixture_or_generator_sha256": {
+        "scripts/f11-integration.py": "599619dfccf62656d9538e0f1358e659472fda39a0cb0a9bad8866ac341f4b3d",
+        "data/fixtures/company_demo.csv": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051"
+      },
+      "evidence": "f11-measurements.json"
+    },
+    {
+      "id": "T11",
+      "owner": "Koray + Elif",
+      "expected": "Boyut ve filtre doğrulanır; hassas değerler loglanmaz.",
+      "observed": "Yükleme, filtre ve log testleri geçti; yol ve port incelemesi kaydedildi.",
+      "fixture_or_generator_sha256": {
+        "backend/tests/test_dataset_import.py": "bf7401c688e183bf27b6dcbbd2ab59c0cae3b31dc7199947409d1f8ee23e4e7d",
+        "backend/tests/test_forecast_jobs.py": "d2b0e56e0e7e0733e76818ed2e42e3d0e2af8808e53abc08485d9e87af840049"
+      },
+      "evidence": "F11.md"
+    },
+    {
+      "id": "T12",
+      "owner": "Tüm ekip",
+      "expected": "Boş ortamda model ve kayıtlı tahmin geri yüklenir.",
+      "observed": "12 nokta ve model checksum eşleşti.",
+      "fixture_or_generator_sha256": {
+        "data/fixtures/company_demo.csv": "b6a034db27a4f9bf6ad99f9e185f7ff1055587745cf1d0927234f652e5117051",
+        "scripts/compose-snapshot.py": "d5befc2832ff2084939ae2a33f4b2191ac64486b1777fc6f566327730ac59015"
+      },
+      "evidence": "F12.md"
+    }
+  ]
+}

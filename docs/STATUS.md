@@ -191,7 +191,8 @@ yokluğu doğrulandı. [Ölçümler ve test durumu](evidence/F11.md)
 
 F11.05 ve F11.10 kapsamında kayıt okuma sorgu planları incelendi
 ve sürüm kararı kaydedildi. Yerel testte 22 tamamlanmış tahminde
-eksik nokta bulunmadı. F11.01'in test başına kanıt kaydı açık.
+eksik nokta bulunmadı. F11.01 ile F11 tamamlandı.
+[T01–T12 kanıt kaydı](evidence/test-register.json)
 
 ## F12 paketleme ve demo
 
@@ -213,3 +214,11 @@ Chrome testi geçti. Dört kapsam için hazır sentetik demo yedeği
 F12.11 kapsamında `v0.1.0-rc.1` aday etiketi, kaynak commit'i,
 bağımlılık kilitleri ve kanıt dizini ile eşleştirildi. F12.07 ve
 F12.09 için ekip üyesiyle kurulum ve süre tutulan canlı prova açık.
+
+## F13 teslim hazırlığı
+
+Teknik rapor, poster ve sunum hazır. Kaynak, lock dosyaları,
+migration'lar, testler, deney konfigürasyonu ve teslim belgeleri
+arşivde kontrol edildi. F13.10 ekip prova soruları
+[demo kılavuzunda](DEMO.md) yer alıyor. Ekip üyelerinin anlatım
+doğrulaması ve kuruma teslim açık.
