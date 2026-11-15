@@ -20,3 +20,9 @@ def test_weighted_scaling_and_later_outcomes_do_not_affect_selection():
     assert before["selection"] == after["selection"]
     assert before["later_calibrated"]["tsb"]["scale"] == after["later_calibrated"]["tsb"]["scale"]
     assert before["later_comparison"] != after["later_comparison"]
+
+    assert before["later_direct_cohort"]["selected"] == after["later_direct_cohort"]["selected"]
+    before_scale = before["later_direct_cohort"]["calibrated_metrics"]["scale"]
+    after_scale = after["later_direct_cohort"]["calibrated_metrics"]["scale"]
+    assert before_scale == after_scale
+    assert after["later_reliability_coverage"]["regular"]["revenue_coverage_percent"] == 100

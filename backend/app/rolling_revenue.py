@@ -2,7 +2,7 @@
 
 import argparse
 import json
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
@@ -50,6 +50,9 @@ def fit_scale(pairs):
 def evaluate(snapshot, config, scope):
     frozen = prepare_pooled_features(snapshot, config, scope)
     months = future_months(frozen.cutoff, 6)
+    window = config["validation"]
+    if (months[0], months[-1]) != (window["start"], window["end"]) or window["horizon"] != 6:
+        raise ValueError("Expected six validation months after the cohort cutoff")
     if not frozen.eligible_entities or not set(months) <= snapshot.complete:
         raise ValueError("Expected a complete validation window and nonempty cohort")
     source = snapshot.series[scope]
@@ -65,6 +68,7 @@ def evaluate(snapshot, config, scope):
         for key, series in training.items()
     }
     totals = defaultdict(lambda: [0, 0, dict.fromkeys(CANDIDATES, 0)])
+    direct_rows = defaultdict(list)
     calibration_rows = defaultdict(list)
     monthly_deltas = defaultdict(lambda: dict.fromkeys(CANDIDATES, 0))
     for step, month in enumerate(months):
@@ -74,6 +78,14 @@ def evaluate(snapshot, config, scope):
             key: covered_series(source[key], snapshot.complete, frozen.fit_start, origin)
             for key in training
         }
+        aggregate = Counter()
+        for series in available.values():
+            aggregate.update(series)
+        actual_total = sum(source[key].get(month, 0) for key in training)
+        direct = candidates(dict(sorted(aggregate.items())))
+        for method, forecast in direct.items():
+            direct_rows[stage, method].append((actual_total, forecast))
+
         shares = {
             window: {key: sum(list(series.values())[-window:]) for key, series in available.items()}
             for window in (3, 12)
@@ -112,6 +124,42 @@ def evaluate(snapshot, config, scope):
             for value, forecast in calibration_rows["check", method]
         )
         calibration[method] = {"scale": scale, **summarize(actual, error, count)}
+    direct_method = min(
+        direct, key=lambda method: sum(abs(a - p) for a, p in direct_rows["select", method])
+    )
+    direct_scale = fit_scale(direct_rows["select", direct_method])
+    direct_check = direct_rows["check", direct_method]
+    calibrated_direct = summarize(
+        actual, sum(abs(a - round(direct_scale * p)) for a, p in direct_check), len(direct_check)
+    )
+    calibrated_direct["scale"] = direct_scale
+    direct_summary = summarize(actual, sum(abs(a - p) for a, p in direct_check), len(direct_check))
+    direct_summary["bias_percent"] = (
+        100 * sum(p - a for a, p in direct_check) / actual if actual else None
+    )
+
+    coverage = {}
+    for label, members in (
+        ("regular", [group for group in groups if group.endswith("_regular")]),
+        ("top_regular", [group for group in groups if group == "top_regular"]),
+    ):
+        revenue = sum(totals["check", group][0] for group in members)
+        observations = sum(totals["check", group][1] for group in members)
+        if observations:
+            coverage[label] = {
+                "entity_coverage_percent": 100 * observations / count,
+                "revenue_coverage_percent": 100 * revenue / actual if actual else None,
+                "selected_metrics": summarize(
+                    revenue,
+                    sum(totals["check", group][2][selection[group]] for group in members),
+                    observations,
+                ),
+                "baseline_metrics": summarize(
+                    revenue,
+                    sum(totals["check", group][2]["seasonal_naive"] for group in members),
+                    observations,
+                ),
+            }
     segmented_error = sum(totals["check", group][2][selection[group]] for group in groups)
     return {
         "entities": len(training),
@@ -126,6 +174,12 @@ def evaluate(snapshot, config, scope):
         },
         "later_segmented": summarize(actual, segmented_error, count),
         "later_calibrated": calibration,
+        "later_direct_cohort": {
+            "selected": direct_method,
+            "metrics": direct_summary,
+            "calibrated_metrics": calibrated_direct,
+        },
+        "later_reliability_coverage": coverage,
         "later_cohort_total": {
             method: summarize(
                 actual, sum(abs(monthly_deltas[month, "all"][method]) for month in months[3:]), 3

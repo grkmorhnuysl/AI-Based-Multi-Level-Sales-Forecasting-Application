@@ -33,3 +33,30 @@ tam ay verisi gerekiyor.
 ```powershell
 uv run --project backend --locked python -m app.rolling_revenue data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/rolling-revenue.json
 ```
+
+## Doğrudan toplam tahmini ve yayın kapsamı
+
+Mart–Mayıs 2011'de, Aralık 2010–Şubat 2011'de seçilen doğrudan
+seasonal naive toplam tahmini ve yine ilk üç aydan öğrenilen tek bir
+ciro çarpanı karşılaştırıldı.
+
+| Kohort toplamı | Doğrudan model WAPE | Kalibre WAPE | Çarpan |
+| --- | ---: | ---: | ---: |
+| Ürün | %48,86 | %13,59 | 0,6829 |
+| Müşteri | %36,37 | %22,97 | 0,7648 |
+
+Her satır yalnız üç aylık kohort toplamı içerir. Bu oranlar tekil
+ürün veya müşteri hataları için kullanılamaz.
+
+| Tekil tahmin kapsamı | Ciro kapsamı | Tekil WAPE |
+| --- | ---: | ---: |
+| Düzenli ürünler | %97,85 | %64,31 |
+| Düzenli müşteriler | %80,99 | %66,42 |
+| Yüksek cirolu düzenli ürünler | %81,18 | %61,93 |
+| Yüksek cirolu düzenli müşteriler | %65,21 | %60,64 |
+
+Düzenlilik en az 9 pozitif geliştirme ayından hesaplandı. Ciro
+kapsamı kontrol döneminde retained serilere ait gerçekleşen ciro
+payıdır. Tekil tahmini düzenli serilere daraltmak hatayı düşürdü,
+ancak hata bu gruplarda da yüksek. Toplam tahmin kalibrasyonu ve kapsam
+filtresi keşifsel sonuçlardır ve daha yeni dönemle doğrulanmayı bekler.
