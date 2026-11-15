@@ -248,11 +248,11 @@ F00 + F01 → F10 (sözleşme ile başlar, gerçek API ile tamamlanır) ┘
 - [x] **F01.04** Ortam değişkenleri için `.env.example` hazırla; gerçek şifreleri ignore et.
 - [x] **F01.05** Compose üzerinde PostgreSQL, API ve worker iskeletini çalıştır; frontend geliştirme/derleme yolunu ekle.
 - [x] **F01.06** Liveness ve readiness kontrollerini ayır; DB yokken hazır görünme.
-- [ ] **F01.07** API error handler, request ID, yapılandırılmış log ve merkezi config modülünü ekle.
+- [x] **F01.07** API error handler, request ID, yapılandırılmış log ve merkezi config modülünü ekle.
 - [x] **F01.08** API ve worker aynı paket sürümünü/image'ı kullansın; başlangıçta model eğitimi tetiklenmesin.
-- [ ] **F01.09** Test PostgreSQL'i ile demo DB'yi ayrı konfigüre et; testler gerçek veri volume'una yazmasın.
-- [ ] **F01.10** Backend test, frontend type-check/build ve lint kontrollerini tek belgelenmiş akışta çalıştır. GitHub seçilirse aynı kontrolleri CI'a taşı.
-- [ ] **F01.11** README'ye Windows kurulumu, Docker ön koşulları, portlar, servis başlatma ve log okuma adımlarını yaz.
+- [x] **F01.09** Test PostgreSQL'i ile demo DB'yi ayrı konfigüre et; testler gerçek veri volume'una yazmasın.
+- [x] **F01.10** Backend test, frontend type-check/build ve lint kontrollerini tek belgelenmiş akışta çalıştır. GitHub seçilirse aynı kontrolleri CI'a taşı.
+- [x] **F01.11** README'ye Windows kurulumu, Docker ön koşulları, portlar, servis başlatma ve log okuma adımlarını yaz.
 
 **Kabul:** İkinci ekip üyesi temiz ortamdan README ile servisleri başlatabiliyor; API health sonucu ve frontend iskeleti görülüyor; DB kapalıyken readiness hata veriyor. Sadece geliştirme bilgisayarında çalışan gizli yerel bağımlılık yok.
 
@@ -260,20 +260,20 @@ F00 + F01 → F10 (sözleşme ile başlar, gerçek API ile tamamlanır) ┘
 
 **Sorumlu:** Görkem. **Ön koşul:** F00 veri sözleşmesi. **Çıktı:** Kaynak manifesti, canonical CSV, dışlama raporu.
 
-- [ ] **F02.01** UCI Online Retail II kaynağını indir; kaynak URL, atıf, lisans bilgisi, indirme zamanı ve SHA-256 kaydet.
-- [ ] **F02.02** Workbook sheet adlarını, kolonlarını, toplam satırları, gerçek min/max tarihlerini ve eksik alanları raporla.
-- [ ] **F02.03** `Invoice/InvoiceNo`, `Price/UnitPrice`, `Customer ID/CustomerID` alias'larını tek şemaya çevir.
-- [ ] **F02.04** Her kayda kaynak sheet ve fiziksel satır numarası ekle; temizleme sonrası yeniden numaralandırıp izi kaybetme.
-- [ ] **F02.05** İptal fatura kodu, pozitif olmayan miktar ve fiyat dışlamalarını uygula; birden fazla koşula uyan satırlar için tek birincil dışlama nedeni ve gerekirse ek bayraklar kullan.
-- [ ] **F02.06** Bozuk tarih veya eksik zorunlu ürün kimliğinde hazırlamayı durdur; sessizce atlama.
-- [ ] **F02.07** Eksik müşteri/ülke kimliğini null bırak; `0`, `UnknownCustomer123` gibi gerçekmiş görünen kimlik üretme.
-- [ ] **F02.08** Müşteri kimliğinde Excel'in sayısal gösterimini güvenli dönüştür; `.0` düzeltmesini sadece doğrulanmış kimliklere uygula.
-- [ ] **F02.09** Geliri decimal ile hesapla; workbook float temsili, fiyat hassasiyeti ve canonical metin yazımını test et.
-- [ ] **F02.10** Sabit kolon sırası, tarih gösterimi, decimal yazımı, satır sırası ve UTF-8 ile tekrar üretilebilir CSV çıkar.
-- [ ] **F02.11** `ham satır = canonical satır + dışlanan satır` denklemini doğrula; hazırlama başarısızsa bunu ayrı sonuç olarak belirt.
-- [ ] **F02.12** Aralık 2009–Kasım 2011 tam ay varsayımını sheet sürekliliği ve kaynak kapsamıyla denetle; Aralık 2011'i kısmi ay olarak işaretle.
-- [ ] **F02.13** Aynı workbook + aynı policy ile iki çalıştırmanın aynı canonical hash'i verdiğini göster.
-- [ ] **F02.14** Küçük deterministik test verisi ile tam kaynak verisini ayır; büyük veriyi depoya gömmek yerine yeniden hazırlama komutunu belgele.
+- [x] **F02.01** UCI Online Retail II kaynağını indir; kaynak URL, atıf, lisans bilgisi, indirme zamanı ve SHA-256 kaydet.
+- [x] **F02.02** Workbook sheet adlarını, kolonlarını, toplam satırları, gerçek min/max tarihlerini ve eksik alanları raporla.
+- [x] **F02.03** `Invoice/InvoiceNo`, `Price/UnitPrice`, `Customer ID/CustomerID` alias'larını tek şemaya çevir.
+- [x] **F02.04** Her kayda kaynak sheet ve fiziksel satır numarası ekle; temizleme sonrası yeniden numaralandırıp izi kaybetme.
+- [x] **F02.05** İptal fatura kodu, pozitif olmayan miktar ve fiyat dışlamalarını uygula; birden fazla koşula uyan satırlar için tek birincil dışlama nedeni ve gerekirse ek bayraklar kullan.
+- [x] **F02.06** Bozuk tarih veya eksik zorunlu ürün kimliğinde hazırlamayı durdur; sessizce atlama.
+- [x] **F02.07** Eksik müşteri/ülke kimliğini null bırak; `0`, `UnknownCustomer123` gibi gerçekmiş görünen kimlik üretme.
+- [x] **F02.08** Müşteri kimliğinde Excel'in sayısal gösterimini güvenli dönüştür; `.0` düzeltmesini sadece doğrulanmış kimliklere uygula.
+- [x] **F02.09** Geliri decimal ile hesapla; workbook float temsili, fiyat hassasiyeti ve canonical metin yazımını test et.
+- [x] **F02.10** Sabit kolon sırası, tarih gösterimi, decimal yazımı, satır sırası ve UTF-8 ile tekrar üretilebilir CSV çıkar.
+- [x] **F02.11** `ham satır = canonical satır + dışlanan satır` denklemini doğrula; hazırlama başarısızsa bunu ayrı sonuç olarak belirt.
+- [x] **F02.12** Aralık 2009–Kasım 2011 tam ay varsayımını sheet sürekliliği ve kaynak kapsamıyla denetle; Aralık 2011'i kısmi ay olarak işaretle.
+- [x] **F02.13** Aynı workbook + aynı policy ile iki çalıştırmanın aynı canonical hash'i verdiğini göster.
+- [x] **F02.14** Küçük deterministik test verisi ile tam kaynak verisini ayır; büyük veriyi depoya gömmek yerine yeniden hazırlama komutunu belgele.
 
 **Kabul:** Adapter'ın hangi satırı neden dışladığı izlenebiliyor; sayımlar dengeli; kimlikler korunuyor; aynı girdi aynı canonical dosyayı üretiyor. Kaynak satır sayısını temiz veri sayısı diye sunmuyoruz.
 
@@ -283,20 +283,20 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 
 **Sorumlu:** Koray; validator/adapter entegrasyonu Görkem. **Ön koşul:** F01, F00 schema; gerçek veri denemesi için F02. **Çıktı:** Kalıcı import akışı.
 
-- [ ] **F03.01** Dataset, ImportAttempt, Sale, TrainingRun, ModelVersion, Evaluation, ForecastRun ve ForecastPoint migration'larını yaz.
-- [ ] **F03.02** UUID, FK, NOT NULL, CHECK ve UNIQUE kurallarını tanımla; para için decimal/numeric kullan.
-- [ ] **F03.03** Kaynak hash'i/policy sürümü ve dataset kimliğini ilişkilendir; kanonik snapshot'ı değişmez kabul et.
-- [ ] **F03.04** `UNIQUE(dataset_id, source_sheet, source_row)` koy; aynı görünen farklı kaynak satırlarını koru.
-- [ ] **F03.05** Dosya boyutu, encoding, CSV formatı, başlıklar, satır tipleri ve bütün alan kurallarını doğrula.
-- [ ] **F03.06** Önce bütün dosyayı doğrula; tek geçersiz satır varsa hiçbir Sale commit etme. Büyük dosyada chunk okuma/staging kullanılabilir; chunk başına kalıcı kısmi satış commit'i yapılamaz.
-- [ ] **F03.07** Başarısız denemenin ImportAttempt kaydını koru; satış transaction rollback'i hata raporunu da yok etmesin.
-- [ ] **F03.08** Hata başına canonical satır, alan ve kod üret; varsa kaynak sheet/satırını ekle. Büyük hata listelerini sınırlı yanıt/sayfalama ile sun, toplam hata sayısını kaybetme.
-- [ ] **F03.09** Başarılı import'ta Dataset ve bütün Sale kayıtlarını atomik kaydet; DB hatasında ikisini birlikte geri al.
+- [x] **F03.01** Dataset, ImportAttempt, Sale, TrainingRun, ModelVersion, Evaluation, ForecastRun ve ForecastPoint migration'larını yaz.
+- [x] **F03.02** UUID, FK, NOT NULL, CHECK ve UNIQUE kurallarını tanımla; para için decimal/numeric kullan.
+- [x] **F03.03** Kaynak hash'i/policy sürümü ve dataset kimliğini ilişkilendir; kanonik snapshot'ı değişmez kabul et.
+- [x] **F03.04** `UNIQUE(dataset_id, source_sheet, source_row)` koy; aynı görünen farklı kaynak satırlarını koru.
+- [x] **F03.05** Dosya boyutu, encoding, CSV formatı, başlıklar, satır tipleri ve bütün alan kurallarını doğrula.
+- [x] **F03.06** Önce bütün dosyayı doğrula; tek geçersiz satır varsa hiçbir Sale commit etme. Büyük dosyada chunk okuma/staging kullanılabilir; chunk başına kalıcı kısmi satış commit'i yapılamaz.
+- [x] **F03.07** Başarısız denemenin ImportAttempt kaydını koru; satış transaction rollback'i hata raporunu da yok etmesin.
+- [x] **F03.08** Hata başına canonical satır, alan ve kod üret; varsa kaynak sheet/satırını ekle. Büyük hata listelerini sınırlı yanıt/sayfalama ile sun, toplam hata sayısını kaybetme.
+- [x] **F03.09** Başarılı import'ta Dataset ve bütün Sale kayıtlarını atomik kaydet; DB hatasında ikisini birlikte geri al.
 - [ ] **F03.10** Hash/idempotency constraint ile ardışık ve eşzamanlı tekrar yüklemeyi engelle. Aynı anahtar farklı içerikle kullanılırsa conflict ver.
-- [ ] **F03.11** Import özetinde toplam, geçerli, hatalı ve gerçekten yazılan satırları ayır. Ret halinde geçerli satır olsa bile `committed_count=0` göster.
-- [ ] **F03.12** Eski dataset'i yeni yükleme ile değiştirme; farklı snapshot'lar ayrı dataset olsun. İlk sürümde append/merge yapma.
-- [ ] **F03.13** SDD'deki tarih/ürün/müşteri/ülke ve run sorgu indekslerini ekle; gereksiz indeksleri ölçmeden çoğaltma.
-- [ ] **F03.14** Migration'ı boş DB'de ve önceki şemadan yükseltmede dene; T01/T02 testlerini çalıştır.
+- [x] **F03.11** Import özetinde toplam, geçerli, hatalı ve gerçekten yazılan satırları ayır. Ret halinde geçerli satır olsa bile `committed_count=0` göster.
+- [x] **F03.12** Eski dataset'i yeni yükleme ile değiştirme; farklı snapshot'lar ayrı dataset olsun. İlk sürümde append/merge yapma.
+- [x] **F03.13** SDD'deki tarih/ürün/müşteri/ülke ve run sorgu indekslerini ekle; gereksiz indeksleri ölçmeden çoğaltma.
+- [x] **F03.14** Migration'ı boş DB'de ve önceki şemadan yükseltmede dene; T01/T02 testlerini çalıştır.
 
 **Kabul:** Geçerli CSV bütün kayıtları yazıyor; tek hatalı satır sıfır satış yazıyor; aynı dosyanın iki eşzamanlı gönderimi iki kez sayılmıyor; DB kesintisi yarım dataset bırakmıyor.
 

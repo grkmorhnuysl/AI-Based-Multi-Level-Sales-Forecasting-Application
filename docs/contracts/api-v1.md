@@ -52,3 +52,11 @@ Hata gövdesi:
 Kodlar enums.json içinde. Her yanıtta X-Request-ID; istemci değeri güvenli biçimde doğrulanır veya yeni ID üretilir.
 ValidationFailure detayında row, field, reason bulunur; ham müşteri verisi loglanmaz.
 OpenAPI ve frontend tip üretimi F01/F03 implementasyonunda bu taslakla eşleştirilecek.
+
+Canonical aktarımın `file` parçası CSV, `metadata` alanı JSON metnidir.
+Dosya sınırı 128 MiB'dir. 201 yanıtı ve `GET /imports/{id}` aynı aktarım
+özetini döndürür. Özette `id`, `dataset_id`, `canonical_sha256`,
+`total_count`, `valid_count`, `invalid_count`, `issue_count`,
+`committed_count`, `issues` ve `error_code` alanları bulunur.
+`issues` ilk 250 bulguyla sınırlıdır. Hata yanıtında kaydedilen özet
+`error.details` altındadır. Başarısız aktarımda `committed_count=0`.

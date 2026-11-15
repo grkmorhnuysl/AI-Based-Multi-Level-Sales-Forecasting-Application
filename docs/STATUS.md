@@ -28,8 +28,36 @@ F01.05, F01.06 ve F01.08: PostgreSQL, API ve worker Docker Compose ile çalışt
 API ve worker aynı imaj kimliğini kullandı. Worker iş yürütmeden bekledi.
 PostgreSQL durdurulduğunda liveness 200 ve readiness 503 döndü. PostgreSQL yeniden
 başlatılınca readiness 200 döndü. Frontend üretim derlemesi ve altı rota için HTTP önizlemesi geçti.
-Sıradaki açık teknik iş F01.07.
+
+F01.07: API hata gövdesi, doğrulanan istek kimliği, JSON log ve ortak yapılandırma eklendi.
+Docker üzerinden 200/404 yanıtları, istek kimliği ve API/worker logları doğrulandı.
+F01.09: Ayrı ve geçici PostgreSQL servisi doğrulandı.
+F01.10–11: Ortak kontrol komutu yerelde geçti ve Windows çalıştırma adımları README'ye eklendi.
+GitHub Actions akışı depoya eklendi. Uzak koşu ve ikinci ekip üyesinin temiz kurulum kabulü bekliyor.
 GitHub origin: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
 Mevcut uzak main geçmişi yerel hazırlık commit'leriyle birleştirildi; kökteki yol haritası korundu.
 
 Kanıt: [F00 kontrolleri](evidence/F00.md).
+
+## F02 veri hazırlama
+
+- F02.03–11 ve F02.14: Excel adapter'ı ve sentetik testler eklendi. Kolon eşlemeleri,
+  fiziksel kaynak satırı, tekil dışlama nedenleri, eksik boyutlar, hassasiyet ve
+  satır dengesi test edildi. Hazırlama hatasında önceki CSV korunuyor.
+- F02.02 ve F02.12–13: Tam çalışma kitabında sayfa profili ve ay kapsamı
+  doğrulandı. İki koşu aynı SHA-256 değerini verdi. Canonical doğrulayıcı
+  1.041.670 kaydı kabul etti. [F02 kanıtı](evidence/F02.md)
+- F02.01: Resmî UCI arşivi indirildi, çalışma kitabı hash eşleşmesi doğrulandı ve kaynak manifesti yazıldı.
+
+## F03 PostgreSQL şeması
+
+- F03.01–04 ve F03.13 için iki migration eklendi. Dataset snapshot güncellemesi
+  reddediliyor ve satışlar dataset/sayfa/fiziksel satır anahtarıyla ayırt ediliyor.
+- Geçici PostgreSQL 16 üzerinde boş kurulum, tekrar çalıştırma, önceki sürümden
+  veri koruyan yükseltme ve temel kısıtlar test edildi.
+- F03.05–09, F03.11–12 ve F03.14: Multipart doğrulama, atomik snapshot
+  kaydı, sorgulanabilir hata özeti ve T01/T02 senaryoları tamamlandı.
+  Tam UCI canonical dosyası ile 1.041.670 satışın yazıldığı doğrulandı.
+  [Aktarım doğrulaması](evidence/F03.md)
+- F03.10: Hash ile ardışık ve eşzamanlı tekrar önleniyor. İstemci
+  idempotency anahtarı ve farklı içerik çatışması açık.

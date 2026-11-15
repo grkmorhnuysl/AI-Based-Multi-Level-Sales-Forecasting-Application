@@ -36,10 +36,10 @@ source: kind (synthetic/generic/uci), raw_sha256 (nullable), url/citation/licens
 Genel CSV için UCI kaynağı veya hash uydurulmaz. Sunucu canonical_sha256'yı yüklenen byte'lardan doğrular.
 coverage: complete_months, partial_months, unknown_months (YYYY-MM dizileri); kümeler çakışamaz.
 Bu listeler dışında kalan aylar unknown sayılır; sadece satır yokluğundan sıfır ay çıkarılmaz.
-UCI tam ay aralığı F02 profilinde doğrulanana kadar varsayımdır.
+UCI ay kapsamı ve sayfa kesişimi [F02 profilinde](../evidence/F02.md) doğrulandı.
 Dataset snapshot/policy/coverage değişmez.
 
 Tek hatalı satırda bütün dosya reddedilir: committed_count=0; valid_count ayrı raporlanır.
 Aynı canonical hash tekrarında 409 DuplicateImport; var olan dataset referansı döner.
 Aynı dataset içinde yinelenen kaynak anahtarı ValidationFailure'dır.
-Atomik DB işlemi ve replay davranışı F03'te gerçek PostgreSQL ile uygulanıp doğrulanacak.
+Dataset, satışlar ve başarı özeti tek PostgreSQL transaction'ında yazılır. Yazma hatasında snapshot geri alınır ve başarısız deneme ayrı transaction ile kaydedilir. Aynı CSV hash'i eşzamanlı gönderimde de tek snapshot oluşturur.

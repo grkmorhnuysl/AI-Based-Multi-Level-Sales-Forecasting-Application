@@ -7,10 +7,24 @@ name = "sales-forecasting-backend"
 version = "0.1.0"
 description = "Shared backend package for the sales forecasting API and worker"
 requires-python = ">=3.12,<3.13"
-dependencies = ["fastapi", "psycopg[binary]", "uvicorn"]
+dependencies = [
+    "fastapi",
+    "psycopg[binary]",
+    "python-multipart>=0.0.33",
+    "uvicorn",
+]
+
+[project.optional-dependencies]
+data = [
+    "openpyxl>=3.1.5",
+]
 
 [dependency-groups]
-dev = ["pytest", "ruff"]
+dev = [
+    "httpx>=0.28.1",
+    "pytest",
+    "ruff",
+]
 
 [tool.hatch.build.targets.wheel]
 packages = ["app"]

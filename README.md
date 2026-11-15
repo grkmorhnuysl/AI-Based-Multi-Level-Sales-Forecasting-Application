@@ -35,6 +35,28 @@ Geliştirme adresi varsayılan olarak `http://localhost:5173`. Üretim derlemesi
 `npm run build` kullan. Worker şu an iş yürütmeden bekler.
 `docker compose down` servisleri durdurur ve veritabanı volume'unu korur.
 
+Uygulama istek logları JSON olarak yazılır. `X-Request-ID` yanıt başlığındaki
+kimlikle API logundaki `request_id` alanı eşleştirilebilir. Log seviyesini
+`LOG_LEVEL` ile ayarlayabilirsin.
+
+## Ayrı PostgreSQL test ortamı
+
+```powershell
+docker compose -f compose.test.yaml up -d --wait
+docker compose -f compose.test.yaml exec db psql -U sales_forecasting_test -d sales_forecasting_test -c "SELECT current_database();"
+docker compose -f compose.test.yaml down
+```
+
+Yerel entegrasyon testleri için bağlantı `127.0.0.1:55432`, veritabanı ve kullanıcı
+`sales_forecasting_test`, parola `local-test-only`. Gerekirse host portunu
+`TEST_DB_PORT` ile değiştir. Test verisi bellekte tutulur ve DB durdurulduğunda silinir.
+
+## Tüm proje kontrolleri
+
+Proje kökünde PowerShell 7, uv ve Node.js 24 ile `./scripts/check.ps1` çalıştır.
+Bu komut backend lint, biçim ve testleri, sözleşme testleri ve TypeScript kontrolüyle
+frontend üretim derlemesini çalıştırır. GitHub Actions aynı komutu çağırır.
+
 ## İlk kontrol (Windows PowerShell)
 
 Node.js kurulu bir ortamda, bu klasörde:
@@ -57,14 +79,14 @@ Proje kökünde PowerShell ile tüm backend kontrolleri:
 ./scripts/check-backend.ps1
 ```
 
-Script önce `uv sync --locked` ile backend sanal ortamını kurar; ardından Ruff lint, format kontrolü ve Pytest çalıştırır. Bir adım başarısızsa durur.
+Script önce `uv sync --locked --extra data` ile backend sanal ortamını kurar; ardından Ruff lint, format kontrolü ve Pytest çalıştırır. Bir adım başarısızsa durur.
 Bağımlılık çözümü `backend/uv.lock` ile takip edilir. Sanal ortam Git'e eklenmez.
 
 Tek tek çalıştırmak veya biçimlendirmeyi uygulamak için:
 
 ```powershell
 cd backend
-uv sync --locked
+uv sync --locked --extra data
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync ruff format .
 uv run --locked --no-sync pytest
@@ -76,8 +98,42 @@ Node/PostgreSQL ve uygulama bağımlılıklarının uyumu ilgili F01 işlerinde 
 ## Veri ve atıf
 
 Fixture dosyaları ekip için oluşturulmuş sentetik örneklerdir; UCI verisi veya gerçek model başarısı değildir.
-Gerçek UCI Online Retail II kaynağı F02'de indirilecek; kaynak URL, lisans/atıf, indirme zamanı ve hash manifestte tutulacak.
-Kaynak referansı: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+### Online Retail II verisini hazırlama
+
+UCI Online Retail II veri kümesi CC BY 4.0 lisanslıdır. Atıf için Chen, D. (2012),
+*Online Retail II*, UCI Machine Learning Repository, DOI 10.24432/C5CG6D.
+[UCI veri kümesi ve lisans](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+
+Proje kökünde PowerShell 7 ile:
+
+```powershell
+$url = 'https://archive.ics.uci.edu/static/public/502/online%2Bretail%2Bii.zip'
+curl.exe --fail --location $url --output data/raw/online_retail_II.zip.part
+if ($LASTEXITCODE -ne 0) { throw 'UCI indirme hatası.' }
+$downloadedAt = [DateTimeOffset]::UtcNow.ToString('o')
+Move-Item data/raw/online_retail_II.zip.part data/raw/online_retail_II.zip -Force
+Expand-Archive data/raw/online_retail_II.zip data/raw -Force
+$workbook = 'data/raw/online_retail_II.xlsx'
+@{
+    url = $url
+    citation = 'Chen, D. (2012). Online Retail II. UCI Machine Learning Repository. doi:10.24432/C5CG6D'
+    license = 'CC BY 4.0'
+    downloaded_at_utc = $downloadedAt
+    archive_sha256 = (Get-FileHash data/raw/online_retail_II.zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    raw_sha256 = (Get-FileHash $workbook -Algorithm SHA256).Hash.ToLowerInvariant()
+} | ConvertTo-Json | Set-Content data/raw/online_retail_II.source.json -Encoding utf8
+
+$profile = uv run --project backend --locked --extra data python -m app.retail_workbook $workbook data/canonical/online_retail_II.csv --verify-uci-coverage --verify-repeatability
+if ($LASTEXITCODE -ne 0) { throw 'Canonical CSV hazırlama hatası.' }
+$profile | Set-Content data/canonical/online_retail_II.profile.json -Encoding utf8
+```
+
+Profilde sayfa başına kolonlar, ham satır sayısı, tarih aralığı, aylık sayımlar, eksik
+alan sayıları, dışlanan satırlar, ay kapsamı, sayfaların tarih kesişimi ve iki koşunun canonical SHA-256 sonuçları bulunur.
+Birden fazla koşula uyan satırlarda öncelik iptal, pozitif olmayan miktar ve
+pozitif olmayan fiyat sırasındadır. Hatalı tarih, eksik ürün kodu veya dört
+ondalık basamağı aşan fiyat hazırlamayı durdurur. Hata mesajı kaynak sayfayı ve
+satırı içerir. Üretilen dosyalar Git tarafından yok sayılan veri dizinlerinde tutulur.
 Ham veri, modeller ve DB yedekleri Git'e eklenmez. Gerçek müşteri kimlikleri test fixture'larına veya loglara kopyalanmaz.
 
 ## GitHub
@@ -86,7 +142,44 @@ Depo sınırı bu klasördür; üst klasördeki analiz belgeleri taşınmaz.
 Uzak depo: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
 `origin` bu adrese bağlıdır. Uzak depodaki ilk yol haritası commit'i ve kök `GELISTIRME_YOL_HARITASI.md` dosyası birleştirilerek korundu.
 
+## PostgreSQL migration
+
+Migration komutu sürümleri sırayla uygular ve başarılı sürümleri
+`schema_migration` tablosuna kaydeder. Demo Compose servisleri çalışırken proje
+kökünden `docker compose exec api python -m app.migrate` komutunu kullan.
+Yerel Python'da aynı komut `PGHOST`, `PGPORT`, `POSTGRES_DB`,
+`POSTGRES_USER` ve `POSTGRES_PASSWORD` değerlerini okur.
+
+Geçici test PostgreSQL üzerinde boş kurulum, önceki şemadan yükseltme ve
+kısıtları doğrulamak için proje kökünde aşağıdaki komutları çalıştır.
+
+```powershell
+docker compose -f compose.test.yaml up -d --wait
+$env:TEST_DATABASE_URL = 'postgresql://sales_forecasting_test:local-test-only@127.0.0.1:55432/sales_forecasting_test'
+uv run --project backend --locked python -m pytest backend/tests/test_migrations.py
+Remove-Item Env:TEST_DATABASE_URL
+docker compose -f compose.test.yaml down
+```
+
+`TEST_DB_PORT` ile farklı port seçildiğinde bağlantı adresindeki portu da güncelle.
+
+## CSV aktarımı
+
+API ve PostgreSQL çalışırken önce şemayı kur. Ardından proje kökündeki sentetik
+örnekle multipart aktarımı dene.
+
+```powershell
+docker compose exec api python -m app.migrate
+curl.exe -sS -X POST http://localhost:8000/api/v1/datasets/import -F 'file=@data/fixtures/valid_small.csv;type=text/csv' -F 'metadata=<data/fixtures/valid_small.metadata.json'
+```
+
+Başarı yanıtındaki `id` ile `GET /api/v1/imports/{id}` üzerinden aktarım özetini
+sorgula. 422, 409 veya kayda alınabilen 503 yanıtında özet `error.details`
+içindedir. `valid_count` doğrulanan satırları, `committed_count` veritabanına
+yazılan satırları sayar. Hata listesinde ilk 250 bulgu gösterilir.
+Dosya sınırı 128 MiB'dir. CSV başlığının altında en az bir satış bulunmalıdır.
+
 ## Sonraki iş
 
-F01.03: React + TypeScript iskeleti, route yapısı ve paket yöneticisi kilidi. Sonrasında FastAPI health/readiness, PostgreSQL, ayrı worker, Compose ve CI.
+F03.10 için istemcinin gönderdiği idempotency anahtarını ve aynı anahtarın farklı içerikle kullanımında 409 yanıtını ekle.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

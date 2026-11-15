@@ -2,6 +2,9 @@ import logging
 import signal
 from threading import Event
 
+from app.config import Settings
+from app.observability import configure_logging
+
 
 def main() -> None:
     stopped = Event()
@@ -11,8 +14,8 @@ def main() -> None:
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    logging.basicConfig(level=logging.INFO)
-    logging.info("Worker started and waiting for shutdown")
+    configure_logging(Settings.from_environment().log_level)
+    logging.getLogger("app.worker").info("worker_started")
     stopped.wait()
 
 
