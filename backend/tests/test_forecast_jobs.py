@@ -1,5 +1,6 @@
 import hashlib
 import json
+import logging
 from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
@@ -7,6 +8,7 @@ from uuid import uuid4
 import pytest
 from psycopg.types.json import Jsonb
 
+from app import main
 from app.baselines import future_months
 from app.forecast_jobs import EXPERIMENT, F09_SELECTION, locked_selection, reconcile_artifacts
 from app.run_queue import Queue, claim_next
@@ -31,8 +33,10 @@ def test_f09_selection_requires_matching_dataset_scope_target_and_experiment():
 
 
 def test_company_training_forecast_and_model_integrity(
-    client, database, connect_to_test_schema, tmp_path
+    client, database, connect_to_test_schema, tmp_path, monkeypatch, caplog
 ):
+    monkeypatch.setattr(logging.getLogger("app"), "propagate", True)
+    caplog.set_level(logging.INFO, logger="app")
     months = future_months("2009-11", 25)
     calendar = {"complete_months": months[:-1], "partial_months": months[-1:], "unknown_months": []}
     csv_lines = [
@@ -40,7 +44,10 @@ def test_company_training_forecast_and_model_integrity(
         "revenue,source_sheet,source_row,description"
     ]
     for index, month in enumerate(months, start=2):
-        csv_lines.append(f"{month}-01,I{index},P1,,,1,{index},{index},Test,{index},")
+        csv_lines.append(
+            f"{month}-01,I{index},P1,PRIVATE-CUSTOMER,,1,{index},{index},"
+            f"Test,{index},PRIVATE-FILE-CONTENT"
+        )
     raw = ("\n".join(csv_lines) + "\n").encode()
     metadata = {
         "schema_version": "1",
@@ -104,6 +111,32 @@ def test_company_training_forecast_and_model_integrity(
     assert result["points"][0]["target_month"] == "2012-12-01"
     assert result["points"][-1]["target_month"] == "2013-11-01"
 
+    dead_connection = connect_to_test_schema()
+    with dead_connection:
+        pid = dead_connection.info.backend_pid
+        assert database.execute("SELECT pg_terminate_backend(%s)", (pid,)).fetchone()[0]
+        with monkeypatch.context() as patch:
+            patch.setattr(main, "open_database", lambda: dead_connection)
+            unavailable = client.get(path, headers={"X-Request-ID": "f11-db-interrupted"})
+            assert unavailable.status_code == 503
+            assert unavailable.json()["request_id"] == "f11-db-interrupted"
+    assert client.get(path).json() == result
+
+    missing = client.post("/api/v1/forecast-runs", json=request)
+    assert missing.status_code == 202
+    artifact = tmp_path / filename
+    parked = artifact.with_suffix(".parked")
+    artifact.rename(parked)
+    try:
+        assert process_once(connect_to_test_schema, worker, tmp_path)
+        missing_run = client.get(f"/api/v1/forecast-runs/{missing.json()['id']}").json()
+        assert missing_run["status"] == "Failed"
+        assert missing_run["error_code"] == "ArtifactIntegrityFailure"
+        assert missing_run["points"] is None
+    finally:
+        parked.rename(artifact)
+    assert client.get(path).json() == result
+
     (tmp_path / filename).write_text("tampered", encoding="utf-8")
     retry = client.post("/api/v1/forecast-runs", json=request)
     assert retry.status_code == 202
@@ -135,6 +168,20 @@ def test_company_training_forecast_and_model_integrity(
     assert recovered["status"] == "Failed"
     assert recovered["error_code"] == "LeaseExpired"
     assert recovered["model_ids"] == []
+    entries = [record.context for record in caplog.records if hasattr(record, "context")]
+    assert any(
+        entry.get("request_id") == "f11-db-interrupted" and entry.get("status") == 503
+        for entry in entries
+    )
+    assert any(
+        entry.get("run_id") == missing.json()["id"]
+        and entry.get("code") == "ArtifactIntegrityFailure"
+        for entry in entries
+    )
+    assert "PRIVATE-CUSTOMER" not in repr(entries)
+    assert "PRIVATE-FILE-CONTENT" not in repr(entries)
+    assert "PRIVATE-CUSTOMER" not in caplog.text
+    assert "PRIVATE-FILE-CONTENT" not in caplog.text
 
 
 def seed_series(database, rows, complete, partial=(), canonical_sha256=None):

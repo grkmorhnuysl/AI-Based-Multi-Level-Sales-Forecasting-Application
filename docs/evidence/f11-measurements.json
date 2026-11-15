@@ -1,0 +1,752 @@
+{
+  "platform": "Windows-11-10.0.26200-SP0",
+  "python": "3.12.13",
+  "original_fixture_sha256": "5ae24205cca674dfc818211c9c4d719a12ac88e6e33fdf4adfb5d07a6c0f9c01",
+  "full_import": {
+    "seconds": 33.771,
+    "csv_bytes": 114180978,
+    "raw_rows": 1067371,
+    "excluded_rows": 25701,
+    "committed_count": 1041670,
+    "database_count": 1041670,
+    "invalid_count": 0,
+    "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb"
+  },
+  "concurrent_reads": {
+    "training_before": "Processing",
+    "training_after": "Processing",
+    "history_status": 200,
+    "history_points": 24,
+    "saved_status": 200,
+    "saved_unchanged": true
+  },
+  "immutable_after_new_import_and_training": true,
+  "saved_result": {
+    "p95_ms": 33.922,
+    "non_matching_or_failed": 0,
+    "requests": [
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 33.056
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 18.44
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 27.294
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 13.631
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 13.579
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 13.572
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 13.274
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 15.172
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 14.116
+      },
+      {
+        "phase": "warmup",
+        "status": 200,
+        "matches": true,
+        "ms": 13.839
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.367
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 17.548
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.823
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.851
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.182
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 21.946
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.035
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.198
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 12.619
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.436
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 24.151
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.74
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 16.66
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 31.643
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.297
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 16.169
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.716
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.549
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.521
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.927
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.415
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.715
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 17.254
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 17.354
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.584
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.7
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 32.488
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.553
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.541
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.13
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.673
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.591
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.555
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 18.596
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 17.021
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 21.275
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 16.218
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.578
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.568
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.864
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.898
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.553
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.805
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.392
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.589
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.094
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.741
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.57
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.024
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 36.364
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.597
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.404
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.192
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.796
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.795
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.101
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 36.469
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.089
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 33.922
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.302
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.317
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 40.564
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 26.309
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 18.483
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.379
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.403
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 25.336
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 15.342
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.805
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.001
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.885
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 31.468
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.565
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.499
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 37.436
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 12.772
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.056
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.602
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.476
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.56
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.739
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.205
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 12.635
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 30.369
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.602
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.689
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.489
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.772
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.232
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.109
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 24.516
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.338
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.78
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.905
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 13.922
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 37.315
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.192
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.461
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 14.272
+      },
+      {
+        "phase": "measured",
+        "status": 200,
+        "matches": true,
+        "ms": 33.492
+      }
+    ]
+  },
+  "machine": {
+    "api_idle_mib": 58.09,
+    "api_peak_working_set_mib": 904.74,
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11390H @ 3.40GHz",
+    "logical_processors": 8,
+    "ram_gib": 15.79,
+    "postgres": "16, Docker Desktop test container"
+  },
+  "api_log_sample": [
+    {
+      "timestamp": "2026-11-15T15:55:04.224727+00:00",
+      "level": "INFO",
+      "logger": "app.main",
+      "event": "request_completed",
+      "request_id": "b2d84d150a44454d89a8f6d43596a987",
+      "method": "POST",
+      "route": "/api/v1/datasets/import",
+      "status": 201,
+      "duration_ms": 33767.99
+    },
+    {
+      "timestamp": "2026-11-15T15:55:04.979465+00:00",
+      "level": "INFO",
+      "logger": "app.main",
+      "event": "request_completed",
+      "request_id": "1fa7522792cf481abd96228245bd4501",
+      "method": "GET",
+      "route": "/api/v1/datasets/{dataset_id}/sales",
+      "status": 200,
+      "duration_ms": 20.56
+    },
+    {
+      "timestamp": "2026-11-15T15:55:07.576092+00:00",
+      "level": "INFO",
+      "logger": "app.main",
+      "event": "request_completed",
+      "request_id": "cbc141d7c9fd45708aabc49e0f1ea00f",
+      "method": "GET",
+      "route": "/api/v1/forecast-runs/{run_id}",
+      "status": 200,
+      "duration_ms": 32.07
+    }
+  ],
+  "structured_api_records_checked": 167,
+  "database_outage": {
+    "before": 200,
+    "during": 503,
+    "after": 200,
+    "request_id": "7f329b6dca33414ebea1867b4d9afe5d",
+    "error_code": "StorageFailure",
+    "api_log": {
+      "timestamp": "2026-11-15T15:57:52.897389+00:00",
+      "level": "INFO",
+      "logger": "app.main",
+      "event": "request_completed",
+      "request_id": "7f329b6dca33414ebea1867b4d9afe5d",
+      "method": "GET",
+      "route": "/api/v1/health/ready",
+      "status": 503,
+      "duration_ms": 1998.39
+    }
+  }
+}

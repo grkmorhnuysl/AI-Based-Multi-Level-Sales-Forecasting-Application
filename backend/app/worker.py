@@ -28,7 +28,9 @@ def _renew(connect, claim, stopped):
                 if not heartbeat(connection, claim, LEASE):
                     return
         except psycopg.Error:
-            logger.warning("worker_heartbeat_failed")
+            logger.warning(
+                "worker_heartbeat_failed", extra={"context": {"run_id": str(claim.run_id)}}
+            )
 
 
 def process_once(connect, worker_id, root: Path) -> bool:
@@ -58,7 +60,10 @@ def process_once(connect, worker_id, root: Path) -> bool:
             code, reason = "StorageFailure", "Run result could not be stored"
         else:
             code, reason = "WorkerFailure", "Unexpected worker failure"
-        logger.warning("worker_attempt_failed", extra={"context": {"code": code}})
+        logger.warning(
+            "worker_attempt_failed",
+            extra={"context": {"run_id": str(claim.run_id), "code": code}},
+        )
         with connect() as connection:
             fail_run(connection, claim, code, reason)
     finally:

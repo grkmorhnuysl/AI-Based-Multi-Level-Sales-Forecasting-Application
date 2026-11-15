@@ -179,3 +179,12 @@ seçili veri kümesini taşıyor.
 F10.17 ve F10 tamamlandı. UC-01–UC-11 yürüyüşü sentetik satış
 verisiyle gerçek API, worker ve PostgreSQL üzerinde geçti. Dokuz
 Chrome testi başarılı. [T09 yürüyüşü ve ekran görüntüleri](evidence/F10.md)
+
+## F11 entegrasyon ve dayanıklılık
+
+F11.02–04 ve F11.06–09 doğrulandı. Tam UCI aktarımı 33,771 sn sürdü
+ve PostgreSQL sayımı 1.041.670 oldu. Eğitim Processing durumundayken
+geçmiş ve kayıtlı tahmin okundu. 100 ölçülen kayıt okumasında p95
+33,92 ms, 110 toplam istekte sıfır hata. Veri ve model değişiminden
+sonra eski sonuç eşleşti. PostgreSQL kesintisi ve model dosyası
+yokluğu doğrulandı. [Ölçümler ve test durumu](evidence/F11.md)

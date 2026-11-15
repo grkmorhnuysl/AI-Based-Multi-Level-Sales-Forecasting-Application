@@ -448,14 +448,14 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 **Sorumlu:** Tüm ekip. **Ön koşul:** F08/F09/F10 temel entegrasyon. **Çıktı:** T01–T12 raporu, açık hata listesi.
 
 - [ ] **F11.01** Bölüm 11'deki her testi sahibi, fixture hash'i, beklenen/gerçek sonuç ve log bağlantısıyla kaydet.
-- [ ] **F11.02** Tam kaynak verisini import et; süre, bellek, kabul/dışlama sayıları ve dataset hash'ini ölç.
-- [ ] **F11.03** Eğitim devam ederken history ve saved forecast GET isteklerini çalıştır.
-- [ ] **F11.04** Belgelenmiş demo bilgisayarında 10 ısınma + 100 ölçülen saved-result GET yap; p95 hedefini kontrol et, başarısız istekleri saklama.
+- [x] **F11.02** Tam kaynak verisini import et; süre, bellek, kabul/dışlama sayıları ve dataset hash'ini ölç.
+- [x] **F11.03** Eğitim devam ederken history ve saved forecast GET isteklerini çalıştır.
+- [x] **F11.04** Belgelenmiş demo bilgisayarında 10 ısınma + 100 ölçülen saved-result GET yap; p95 hedefini kontrol et, başarısız istekleri saklama.
 - [ ] **F11.05** Yavaş sorgular için execution plan incele; önce sorgu/indeks düzelt, ölçüm gerekmeden cache ekleme.
-- [ ] **F11.06** Eşzamanlı import, iki worker, DB kesintisi ve artifact yokluğu senaryolarını gerçek PostgreSQL üzerinde çalıştır.
-- [ ] **F11.07** Oversized dosya, bozuk CSV, güvensiz dosya adı, geçersiz filtre, path traversal ve SQL parametre kullanımını denetle.
-- [ ] **F11.08** Loglarda ham müşteri satırı, şifre ve dosya içeriği bulunmadığını kontrol et; hata logları request/run ID içersin.
-- [ ] **F11.09** Tamamlanmış forecast'un yeni dataset import'u ve yeni model eğitimi sonrası değişmediğini doğrula.
+- [x] **F11.06** Eşzamanlı import, iki worker, DB kesintisi ve artifact yokluğu senaryolarını gerçek PostgreSQL üzerinde çalıştır.
+- [x] **F11.07** Oversized dosya, bozuk CSV, güvensiz dosya adı, geçersiz filtre, path traversal ve SQL parametre kullanımını denetle.
+- [x] **F11.08** Loglarda ham müşteri satırı, şifre ve dosya içeriği bulunmadığını kontrol et; hata logları request/run ID içersin.
+- [x] **F11.09** Tamamlanmış forecast'un yeni dataset import'u ve yeni model eğitimi sonrası değişmediğini doğrula.
 - [ ] **F11.10** Veri bozulması, leakage, kısmi Completed, çekirdek akışı engelleyen hata varsa release'i durdur.
 
 **Kabul:** Must davranışlarını bozan açık hata yok; performans sonucu makine/veri/concurrency bağlamıyla kayıtlı. Ölçülmeyen özellik için başarılı test iddiası yok.
