@@ -465,8 +465,8 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 **Sorumlu:** Koray; tüm ekip doğrular. **Ön koşul:** F11. **Çıktı:** Teslime aday sürüm.
 
 - [ ] **F12.01** Compose production/demo profilini hazırla; DB ve worker dışarı açık port yayınlamasın.
-- [ ] **F12.02** Uygulama portlarını varsayılan localhost'a bağla; auth olmayan demoyu herkese açık servis olarak sunma.
-- [ ] **F12.03** Migration'ı kontrollü tek başlangıç işi olarak çalıştır; API ve worker aynı anda migration yarışı yapmasın.
+- [x] **F12.02** Uygulama portlarını varsayılan localhost'a bağla; auth olmayan demoyu herkese açık servis olarak sunma.
+- [x] **F12.03** Migration'ı kontrollü tek başlangıç işi olarak çalıştır; API ve worker aynı anda migration yarışı yapmasın.
 - [ ] **F12.04** Veri/model volume'larını yeniden başlatmalarda koru; normal başlatma komutu reset/silme yapmasın.
 - [ ] **F12.05** DB ve model volume'u için eşleşen backup manifesti üret; snapshot sırasında yazıları durdur veya tutarlılığı sağlayan prosedür uygula.
 - [ ] **F12.06** Boş test ortamına geri yükle; eski run, model checksum ve sonuçların korunduğunu göster.

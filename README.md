@@ -145,9 +145,11 @@ Uzak depo: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecastin
 ## PostgreSQL migration
 
 Migration komutu sürümleri sırayla uygular ve başarılı sürümleri
-`schema_migration` tablosuna kaydeder. Demo Compose servisleri çalışırken proje
-kökünden `docker compose exec api python -m app.migrate` komutunu kullan.
-Yerel Python'da aynı komut `PGHOST`, `PGPORT`, `POSTGRES_DB`,
+`schema_migration` tablosuna kaydeder. Compose, API ve worker
+başlamadan önce `migrate` servisini çalıştırır. Çıktıyı
+`docker compose logs migrate` ile görebilirsin.
+Yerel Python ile çalışırken backend dizininde API ve worker'dan önce
+`python -m app.migrate` çalıştır. Komut `PGHOST`, `PGPORT`, `POSTGRES_DB`,
 `POSTGRES_USER` ve `POSTGRES_PASSWORD` değerlerini okur.
 
 Geçici test PostgreSQL üzerinde boş kurulum, önceki şemadan yükseltme ve
@@ -165,11 +167,10 @@ docker compose -f compose.test.yaml down
 
 ## CSV aktarımı
 
-API ve PostgreSQL çalışırken önce şemayı kur. Ardından proje kökündeki sentetik
-örnekle multipart aktarımı dene.
+Compose başlangıcı tamamlandığında proje kökündeki sentetik örnekle
+multipart aktarımı dene.
 
 ```powershell
-docker compose exec api python -m app.migrate
 curl.exe -sS -X POST http://localhost:8000/api/v1/datasets/import -F 'file=@data/fixtures/valid_small.csv;type=text/csv' -F 'metadata=<data/fixtures/valid_small.metadata.json'
 ```
 
@@ -223,7 +224,8 @@ bırakılmıştır. [Validation sonuçları](docs/evidence/F05.md)
 
 ## Kalıcı eğitim ve tahmin işleri
 
-`docker compose up -d --build` API şemasını kurar ve tek worker başlatır.
+`docker compose up --build -d --wait` şemayı kurar, API sağlığını bekler
+ve tek worker başlatır.
 Model dosyaları `model_artifacts` volume'unda saklanır. Worker iş lease'ini
 15 saniyede bir uzatır ve 60 saniye boyunca yenilenmeyen işi Failed olarak
 işaretler.

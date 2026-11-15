@@ -193,3 +193,10 @@ F11.05 ve F11.10 kapsamında kayıt okuma sorgu planları incelendi
 ve sürüm kararı kaydedildi. Yerel testte 22 tamamlanmış tahminde
 eksik nokta bulunmadı. F11.01'in test başına kanıt kaydı ve T12
 temiz kurulum/geri yükleme doğrulaması açık.
+
+## F12 paketleme ve demo
+
+F12.02–03 doğrulandı. API loopback üstünden erişiliyor. API ve worker
+tek seferlik migration işi başarılı olduktan sonra başlıyor. Temiz
+Compose projesinde ve tekrar başlatmada readiness geçti.
+[Compose başlangıç kanıtı](evidence/F12.md)

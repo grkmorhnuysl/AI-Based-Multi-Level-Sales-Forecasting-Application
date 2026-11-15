@@ -12,7 +12,6 @@ import psycopg
 
 from app.config import Settings
 from app.forecast_jobs import ArtifactError, forecast, reconcile_artifacts, train
-from app.migrate import migrate
 from app.observability import configure_logging
 from app.run_queue import Queue, claim_next, expire_runs, fail_run, heartbeat
 
@@ -93,15 +92,10 @@ def main() -> None:
     )
     root = Path(os.environ.get("MODEL_ARTIFACT_DIR", "artifacts/models"))
     worker_id = uuid4()
-    initialized = False
     next_cleanup = 0.0
     logger.info("worker_started")
     while not stopped.is_set():
         try:
-            if not initialized:
-                with connect() as connection:
-                    migrate(connection)
-                initialized = True
             if monotonic() >= next_cleanup:
                 with connect() as connection:
                     reconcile_artifacts(connection, root)
