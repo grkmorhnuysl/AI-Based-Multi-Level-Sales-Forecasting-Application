@@ -147,7 +147,9 @@ function historyUrl(id: string) {
 
 function nextMonth(date: string): string {
   const [year, month] = date.split("-").map(Number);
-  return month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, "0")}-01`;
+  const nextYear = String(month === 12 ? year + 1 : year).padStart(4, "0");
+  const next = month === 12 ? "01" : String(month + 1).padStart(2, "0");
+  return `${nextYear}-${next}-01`;
 }
 
 function Lookup({ label, action }: { label: string; action: (id: string) => void }) {
@@ -358,7 +360,6 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
 }
 
 function ForecastResult({ result }: { result: ForecastRun }) {
-  const max = Math.max(1, ...(result.points ?? []).map((item) => Number(item.value)));
   return <div className="panel">
     <dl className="summary">
       <div><dt>Dataset</dt><dd>{result.dataset_id}</dd></div>
@@ -368,20 +369,71 @@ function ForecastResult({ result }: { result: ForecastRun }) {
     </dl>
     <Status run={result} />
     <p>Kapsamlar bağımsız tahminlerdir. Toplam ciro için şirket tahminini kullanın.</p>
-    {result.points && <>
-      <div className="forecast-chart" aria-hidden="true">
-        {result.points.map((point) => <div className="forecast-column" key={point.target_month}>
-          <div className="forecast-bar" style={{ height: `${100 * Number(point.value) / max}%` }} />
-          <span>{point.target_month.slice(5, 7)}</span>
-        </div>)}
-      </div>
+    {result.points?.length ? <ForecastComparison result={result} points={result.points} /> : null}
+  </div>;
+}
+
+function ForecastComparison({ result, points }: { result: ForecastRun; points: NonNullable<ForecastRun["points"]> }) {
+  const fiscalYear = Number(result.fiscal_start.slice(0, 4));
+  const start = fiscalYear > 1 ? `${String(fiscalYear - 1).padStart(4, "0")}-12-01` : result.fiscal_start;
+  const end = nextMonth(points[points.length - 1].target_month);
+  const params = new URLSearchParams({ start, end, scope: result.scope, target: "revenue" });
+  if (result.entity_id) params.set("entity_id", result.entity_id);
+  const history = useQuery<{ points: HistoryPoint[] }>(`/datasets/${result.dataset_id}/sales?${params}`);
+  const actualByMonth = new Map(history?.data?.points.map((point) => [point.month, point]));
+  const forecastByMonth = new Map(points.map((point) => [point.target_month, point.value]));
+  const months = Array.from(new Set([...actualByMonth.keys(), ...forecastByMonth.keys()])).sort();
+  const rows = months.map((month) => ({
+    month,
+    actual: actualByMonth.get(month)?.actual ?? null,
+    partial: actualByMonth.get(month)?.coverage === "partial",
+    forecast: forecastByMonth.get(month) ?? null,
+  }));
+  const max = Math.max(1, ...rows.flatMap(({ actual, forecast }) => [Number(actual), Number(forecast)]));
+  const x = (index: number) => 35 + 690 * index / Math.max(1, rows.length - 1);
+  const y = (value: string) => 205 - 175 * Number(value) / max;
+  function line(field: "actual" | "forecast") {
+    return rows.map((row, index) => {
+      const value = row[field];
+      return value === null ? "" : `${rows[index - 1]?.[field] != null ? "L" : "M"} ${x(index)} ${y(value)}`;
+    }).join(" ");
+  }
+  const forecastStart = x(months.indexOf(result.fiscal_start));
+  return <>
+    {!history && <p role="status">Gerçekleşen satışlar yükleniyor…</p>}
+    <ErrorNotice message={history?.error} />
+    <figure className="forecast-comparison">
+      <figcaption>Aylık ciro (GBP) · Tahmin başlangıcı {result.fiscal_start.slice(0, 7)}</figcaption>
+      <ul className="chart-legend">
+        <li className="legend-actual">Gerçekleşen</li>
+        <li className="legend-forecast">Tahmin</li>
+        {rows.some((row) => row.partial) && <li>◇ Kısmi ay</li>}
+      </ul>
+      <svg viewBox="0 0 760 235" aria-hidden="true">
+        <line x1="35" x2="725" y1="205" y2="205" className="chart-axis" />
+        <line x1={forecastStart} x2={forecastStart} y1="19" y2="205" className="chart-start" />
+        <path d={line("actual")} className="chart-actual" />
+        <path d={line("forecast")} className="chart-forecast" />
+        {rows.map(({ month, actual, partial }, index) => <g key={month}>
+          {actual !== null && (partial
+            ? <rect x={x(index) - 4} y={y(actual) - 4} width="8" height="8"
+              transform={`rotate(45 ${x(index)} ${y(actual)})`} className="chart-partial" />
+            : <circle cx={x(index)} cy={y(actual)} r="2.5" className="chart-point" />)}
+          {index % 6 === 0 && <text x={x(index)} y="226" textAnchor="middle">{month.slice(0, 7)}</text>}
+        </g>)}
+      </svg>
+    </figure>
+    <p><strong>12 aylık tahmin toplamı</strong> {money.format(points.reduce((sum, point) => sum + Number(point.value), 0))}</p>
+    <div className="table-scroll">
       <table>
-        <caption>12 aylık {scopeLabels[result.scope].toLocaleLowerCase("tr-TR")} ciro tahmini</caption>
-        <thead><tr><th>Ay</th><th>Tahmini ciro</th></tr></thead>
-        <tbody>{result.points.map((point) => <tr key={point.target_month}>
-          <td>{point.target_month.slice(0, 7)}</td><td>{money.format(Number(point.value))}</td>
+        <caption>Aylık {scopeLabels[result.scope].toLocaleLowerCase("tr-TR")} gerçekleşen ve tahmini ciro (GBP)</caption>
+        <thead><tr><th>Ay</th><th>Gerçekleşen</th><th>Tahmin</th></tr></thead>
+        <tbody>{rows.map(({ month, actual, partial, forecast }) => <tr key={month}>
+          <th scope="row">{month.slice(0, 7)}</th>
+          <td>{actual === null ? "—" : money.format(Number(actual))}{partial && " · Kısmi ay"}</td>
+          <td>{forecast === null ? "—" : money.format(Number(forecast))}</td>
         </tr>)}</tbody>
       </table>
-    </>}
-  </div>;
+    </div>
+  </>;
 }

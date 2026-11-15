@@ -147,3 +147,8 @@ F10.09 kapsamında Tahmin Gezgini dört kapsamı ve entity aramasını
 ortak seri alanlarıyla sunuyor. Ciro (GBP) kullanılabilir hedef; miktar
 seçeneği model desteği olmadığı için devre dışı. Mali yıl alanı seçili
 modelin eğitim bitişinden sonraki ilk 1 Aralık yılını öneriyor.
+
+F10.10–11 tamamlandı. Tahmin detayında gerçekleşen ciro ve tahmin farklı
+çizgi stilleriyle ortak GBP ekseninde gösteriliyor. Grafik ve tablo aynı
+aylık satırları kullanıyor. Başlangıç çizgisi ve kısmi ay işareti var.
+12 aylık toplam kayıtlı tahmin noktalarından hesaplanıyor.

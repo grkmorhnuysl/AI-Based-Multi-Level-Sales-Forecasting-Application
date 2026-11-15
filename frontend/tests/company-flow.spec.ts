@@ -73,18 +73,21 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
   await expect(page.getByRole("option", { name: /Miktar.*kullanılamıyor/ })).toBeDisabled();
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
-  const rows = page.getByRole("table", { name: "12 aylık şirket ciro tahmini" }).locator("tbody tr");
-  await expect(rows).toHaveCount(12, { timeout: 15_000 });
+  const rows = page.getByRole("table", { name: "Aylık şirket gerçekleşen ve tahmini ciro (GBP)" }).locator("tbody tr");
+  await expect(rows).toHaveCount(24, { timeout: 15_000 });
+  await expect(rows.filter({ hasText: "2011-12" })).toContainText("Kısmi ay");
+  await expect(page.getByText(/Tahmin başlangıcı 2011-12/)).toBeVisible();
+  await expect(page.getByText("12 aylık tahmin toplamı")).toBeVisible();
   const values = await rows.allTextContents();
   const url = page.url();
 
   await page.reload();
-  await expect(rows).toHaveCount(12);
+  await expect(rows).toHaveCount(24);
   expect(await rows.allTextContents()).toEqual(values);
   await page.goto("/forecast/" + randomUUID());
   await expect(page.getByRole("alert")).toContainText("Run not found");
   await page.goto(url);
-  await expect(rows).toHaveCount(12);
+  await expect(rows).toHaveCount(24);
   expect(await rows.allTextContents()).toEqual(values);
 
   await page.goto(history);
@@ -96,8 +99,8 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await expect(page.getByLabel("Ürün kimliği")).toHaveValue("001");
   await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
-  const product = page.getByRole("table", { name: "12 aylık ürün ciro tahmini" });
-  await expect(product.locator("tbody tr")).toHaveCount(12, { timeout: 15_000 });
+  const product = page.getByRole("table", { name: "Aylık ürün gerçekleşen ve tahmini ciro (GBP)" });
+  await expect(product.locator("tbody tr")).toHaveCount(24, { timeout: 15_000 });
   const productUrl = page.url();
   await page.goto("/forecast");
   await page.getByLabel("Kapsam filtresi").selectOption("product");
