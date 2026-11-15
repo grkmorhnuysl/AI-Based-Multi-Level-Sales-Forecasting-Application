@@ -4,6 +4,8 @@ from datetime import timedelta
 from pathlib import Path
 from uuid import uuid4
 
+from psycopg.types.json import Jsonb
+
 from app.baselines import future_months
 from app.forecast_jobs import EXPERIMENT, reconcile_artifacts
 from app.run_queue import Queue, claim_next
@@ -113,3 +115,123 @@ def test_company_training_forecast_and_model_integrity(
     assert recovered["status"] == "Failed"
     assert recovered["error_code"] == "LeaseExpired"
     assert recovered["model_ids"] == []
+
+
+def seed_series(database, rows, complete, partial=()):
+    dataset_id = database.execute(
+        """
+        INSERT INTO dataset (
+            canonical_sha256, schema_version, policy_version, currency,
+            date_convention, source, coverage
+        ) VALUES (%s, '1', 'positive-sales-gbp-v1', 'GBP', 'source-local-calendar-date', '{}', %s)
+        RETURNING id
+        """,
+        (
+            uuid4().hex * 2,
+            Jsonb(
+                {
+                    "complete_months": complete,
+                    "partial_months": partial,
+                    "unknown_months": [],
+                }
+            ),
+        ),
+    ).fetchone()[0]
+    with database.cursor() as cursor:
+        cursor.executemany(
+            """
+            INSERT INTO sale (
+                dataset_id, sale_date, invoice_no, product_id, customer_id, country,
+                quantity, unit_price, revenue, source_sheet, source_row
+            ) VALUES (%s, %s, 'I1', %s, %s, %s, %s, %s, %s, 'Fixture', %s)
+            """,
+            [(dataset_id, *row, number) for number, row in enumerate(rows, start=2)],
+        )
+    return dataset_id
+
+
+def test_named_scope_training_and_model_compatibility(
+    client, database, connect_to_test_schema, tmp_path
+):
+    months = future_months("2009-11", 24)
+    rows = [
+        (month + "-01", "001", "C1", "UK", 1, str(100 + index % 12), str(100 + index % 12))
+        for index, month in enumerate(months)
+    ] + [("2009-12-01", "sparse", "sparse", "Sparse", 1, "7", "7")]
+    dataset = seed_series(database, rows, months)
+    worker_id = uuid4()
+    for scope, entity in (("country", "UK"), ("product", "001"), ("customer", "C1")):
+        base = {"dataset_id": str(dataset), "scope": scope, "target": "revenue"}
+        missing = client.post("/api/v1/training-runs", json={**base, "experiment_version": "1"})
+        assert missing.status_code == 400
+        unknown = client.post(
+            "/api/v1/training-runs",
+            json={
+                **base,
+                "experiment_version": "1",
+                "entity_id": "missing",
+            },
+        )
+        assert unknown.json()["error"]["code"] == "UnknownEntity"
+        sparse = {"country": "Sparse", "product": "sparse", "customer": "sparse"}[scope]
+        ineligible = client.post(
+            "/api/v1/training-runs",
+            json={
+                **base,
+                "experiment_version": "1",
+                "entity_id": sparse,
+            },
+        )
+        assert ineligible.status_code == 422
+        assert ineligible.json()["error"]["code"] == "InsufficientHistory"
+        created = client.post(
+            "/api/v1/training-runs",
+            json={
+                **base,
+                "experiment_version": "1",
+                "entity_id": entity,
+            },
+        )
+        assert created.status_code == 202, created.json()
+        assert process_once(connect_to_test_schema, worker_id, tmp_path)
+        run = client.get(f"/api/v1/training-runs/{created.json()['id']}").json()
+        assert run["status"] == "Completed", run
+        assert run["entity_id"] == entity
+        forecast = {
+            **base,
+            "entity_id": entity,
+            "model_id": run["model_ids"][0],
+            "fiscal_start": "2011-12-01",
+        }
+        for change in ({"target": "quantity"}, {"entity_id": sparse}, {"dataset_id": str(uuid4())}):
+            invalid = client.post("/api/v1/forecast-runs", json={**forecast, **change})
+            assert invalid.status_code == 409
+            assert invalid.json()["error"]["code"] == "IncompatibleModel"
+        unknown_forecast = client.post(
+            "/api/v1/forecast-runs", json={**forecast, "entity_id": "missing"}
+        )
+        assert unknown_forecast.status_code == 404
+        assert unknown_forecast.json()["error"]["code"] == "UnknownEntity"
+        accepted = client.post("/api/v1/forecast-runs", json=forecast)
+        assert accepted.status_code == 202, accepted.json()
+        assert process_once(connect_to_test_schema, worker_id, tmp_path)
+        result = client.get(f"/api/v1/forecast-runs/{accepted.json()['id']}").json()
+        assert (result["status"], result["scope"], result["entity_id"]) == (
+            "Completed",
+            scope,
+            entity,
+        )
+        assert [point["value"] for point in result["points"]] == [
+            f"{amount}.0000" for amount in range(100, 112)
+        ]
+
+    listing = client.get("/api/v1/forecast-runs", params={"dataset_id": str(dataset), "limit": 1})
+    assert listing.status_code == 200
+    assert listing.json()["total"] == 3
+    assert listing.json()["items"][0]["scope"] == "customer"
+    next_page = client.get(
+        "/api/v1/forecast-runs", params={"dataset_id": str(dataset), "limit": 1, "offset": 1}
+    )
+    assert next_page.json()["items"][0]["scope"] == "product"
+    empty = client.get("/api/v1/forecast-runs", params={"target": "quantity"})
+    assert empty.json()["items"] == [] and empty.json()["total"] == 0

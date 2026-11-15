@@ -2,6 +2,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
 
+import { ForecastHistory, SeriesFields, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
+
 interface ImportResult {
   dataset_id: string;
   committed_count: number;
@@ -26,11 +28,15 @@ interface HistoryPoint {
 interface TrainingRun extends Run {
   dataset_id: string;
   model_ids: string[];
+  scope: Scope;
+  entity_id: string | null;
 }
 
 interface ForecastRun extends Run {
   dataset_id: string;
   model_id: string;
+  scope: Scope;
+  entity_id: string | null;
   returned_horizon: number;
   total_horizon: number;
   fiscal_start: string;
@@ -176,8 +182,6 @@ export function History() {
   </Page>;
 }
 
-const company = { scope: "company", target: "revenue" };
-
 export function Training() {
   const [params] = useSearchParams();
   const dataset = params.get("dataset");
@@ -188,15 +192,15 @@ export function Training() {
   const run = query?.data;
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const datasetId = new FormData(event.currentTarget).get("dataset");
+    const fields = new FormData(event.currentTarget);
     const created = await action.execute(() => post<Run>("/training-runs", {
-      ...company, dataset_id: String(datasetId).trim(), experiment_version: "1",
+      ...seriesPayload(fields), experiment_version: "1",
     }));
     if (created) navigate("/training/" + created.id);
   }
   return <Page title="Model eğitimi">
     {!id && <form className="panel form" onSubmit={start}>
-      <label>Dataset kimliği <input name="dataset" defaultValue={dataset ?? ""} required /></label>
+      <SeriesFields initialDataset={dataset} />
       <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
       <ErrorNotice message={action.error?.message} />
     </form>}
@@ -206,7 +210,9 @@ export function Training() {
       <p className="identifier">Eğitim {run.id}</p>
       <Status run={run} />
       {run.status === "Completed" && run.model_ids[0] && <Link className="button"
-        to={`/forecast?dataset=${run.dataset_id}&model=${run.model_ids[0]}`}>Mali yıl tahmini oluştur</Link>}
+        to={"/forecast?" + new URLSearchParams({
+          dataset: run.dataset_id, model: run.model_ids[0], scope: run.scope, entity: run.entity_id ?? "",
+        })}>Mali yıl tahmini oluştur</Link>}
     </div>}
   </Page>;
 }
@@ -221,7 +227,7 @@ export function Forecast() {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
     const created = await action.execute(() => post<Run>("/forecast-runs", {
-      ...company, dataset_id: String(fields.get("dataset")).trim(),
+      ...seriesPayload(fields),
       model_id: String(fields.get("model")).trim(), fiscal_start: String(fields.get("fiscal")),
     }));
     if (created) navigate("/forecast/" + created.id);
@@ -229,13 +235,14 @@ export function Forecast() {
   return <Page title="Mali yıl tahmini">
     {!id && <>
       <form className="panel form" onSubmit={start}>
-        <label>Dataset kimliği <input name="dataset" defaultValue={params.get("dataset") ?? ""} required /></label>
+        <SeriesFields initialDataset={params.get("dataset")} initialScope={params.get("scope")} initialEntity={params.get("entity")} />
         <label>Model kimliği <input name="model" defaultValue={params.get("model") ?? ""} required /></label>
-        <label>Mali yıl başlangıcı (1 Aralık) <input name="fiscal" type="date" required /></label>
+        <label>Mali yıl başlangıcı (1 Aralık) <input name="fiscal" type="date" defaultValue="2011-12-01" required /></label>
         <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
         <ErrorNotice message={action.error?.message} />
       </form>
       <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
+      <ForecastHistory />
     </>}
     {id && !query && <p role="status">Tahmin durumu alınıyor…</p>}
     <ErrorNotice message={query?.error} />
@@ -250,8 +257,10 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       <div><dt>Dataset</dt><dd>{result.dataset_id}</dd></div>
       <div><dt>Model</dt><dd>{result.model_id}</dd></div>
       <div><dt>Tahmin</dt><dd>{result.id}</dd></div>
+      <div><dt>Kapsam</dt><dd>{scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</dd></div>
     </dl>
     <Status run={result} />
+    <p>Kapsamlar bağımsız tahminlerdir. Toplam ciro için şirket tahminini kullanın.</p>
     {result.points && <>
       <div className="forecast-chart" aria-hidden="true">
         {result.points.map((point) => <div className="forecast-column" key={point.target_month}>
@@ -260,7 +269,7 @@ function ForecastResult({ result }: { result: ForecastRun }) {
         </div>)}
       </div>
       <table>
-        <caption>12 aylık şirket ciro tahmini</caption>
+        <caption>12 aylık {scopeLabels[result.scope].toLocaleLowerCase("tr-TR")} ciro tahmini</caption>
         <thead><tr><th>Ay</th><th>Tahmini ciro</th></tr></thead>
         <tbody>{result.points.map((point) => <tr key={point.target_month}>
           <td>{point.target_month.slice(0, 7)}</td><td>{money.format(Number(point.value))}</td>

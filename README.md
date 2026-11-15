@@ -242,7 +242,7 @@ API ve worker çalışırken `npm --prefix frontend run dev` ile arayüzü aç.
 Veri Yükleme ekranında `data/fixtures/company_demo.csv` ve
 `data/fixtures/company_demo.metadata.json` dosyalarını seç. Yüklemeden
 sonra geçmişi aç, baseline eğitimini başlat ve mali yıl başlangıcı olarak
-örneğin 1 Aralık 2011'i seç. Kaydedilen tahminde URL yeniden kullanılabilir.
+örneğin 1 Aralık 2011'i seç. Kaydedilen tahminde URL yeniden kullanılabilir. Eğitim ekranında ülke, ürün veya müşteri kapsamı ve bilinen bir kimlik seçilebilir. Tahmin geçmişi dataset, kapsam ve hedefe göre filtrelenebilir.
 
 Vite `/api` çağrılarını varsayılan olarak `http://127.0.0.1:8000`
 adresine yönlendirir. Farklı API portu için `API_PROXY_TARGET`
@@ -257,5 +257,5 @@ Varsayılan arayüz `http://127.0.0.1:5173`. Farklı adres
 
 ## Sonraki iş
 
-F08 için ülke, ürün ve müşteri seçimi ile çok seviyeli tahmin desteğini tamamla.
+F09 için pooled XGBoost validation, kilitli model seçimi ve bağımsız test akışını tamamla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

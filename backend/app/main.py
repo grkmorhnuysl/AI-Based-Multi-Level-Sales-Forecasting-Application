@@ -15,7 +15,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
-from app.forecast_jobs import enqueue_forecast, enqueue_training, read_run
+from app.forecast_jobs import enqueue_forecast, enqueue_training, list_forecasts, read_run
 from app.monthly_sales import (
     SeriesError,
     list_entities,
@@ -209,21 +209,25 @@ def dataset_eligibility(
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+Scope = Literal["company", "country", "product", "customer"]
+
+
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset_id: UUID
-    scope: Literal["company"]
+    scope: Scope
     target: Literal["revenue"]
     experiment_version: Literal["1"]
+    entity_id: str | None = None
 
 
 class ForecastRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset_id: UUID
     model_id: UUID
-    scope: Literal["company"]
-    target: Literal["revenue"]
-    entity_id: None = None
+    scope: Scope
+    target: Literal["revenue", "quantity"]
+    entity_id: str | None = None
     fiscal_start: str
 
 
@@ -231,7 +235,9 @@ class ForecastRequest(BaseModel):
 def create_training_run(request: Request, body: TrainingRequest):
     try:
         with open_database() as connection:
-            result = enqueue_training(connection, body.dataset_id)
+            result = enqueue_training(
+                connection, body.dataset_id, body.scope, body.target, body.entity_id
+            )
         return result
     except SeriesError as error:
         return error_response(request, error.status, error.code, str(error))
@@ -249,6 +255,9 @@ def create_forecast_run(request: Request, body: ForecastRequest):
                 body.model_id,
                 body.fiscal_start,
                 settings.max_forecast_horizon,
+                body.scope,
+                body.target,
+                body.entity_id,
             )
         return result
     except SeriesError as error:
@@ -314,6 +323,24 @@ def dataset_entities(
     try:
         with open_database() as connection:
             return list_entities(connection, dataset_id, scope, query, offset, limit)
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+@app.get("/api/v1/forecast-runs")
+def completed_forecasts(
+    request: Request,
+    dataset_id: UUID | None = None,
+    scope: Scope | None = None,
+    target: Literal["revenue", "quantity"] | None = None,
+    offset: int = 0,
+    limit: int = 50,
+):
+    try:
+        with open_database() as connection:
+            return list_forecasts(connection, dataset_id, scope, target, offset, limit)
     except SeriesError as error:
         return error_response(request, error.status, error.code, str(error))
     except psycopg.Error as error:

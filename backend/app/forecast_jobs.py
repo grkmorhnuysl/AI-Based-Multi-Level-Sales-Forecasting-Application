@@ -1,4 +1,4 @@
-"""Persistent company revenue training and forecast jobs."""
+"""Persistent revenue training and forecast jobs."""
 
 import hashlib
 import json
@@ -16,7 +16,14 @@ from psycopg.types.json import Jsonb
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import Baseline, future_months
 from app.model_series import Snapshot, covered_series, month_index
-from app.monthly_sales import SeriesError, month_date, monthly_history
+from app.monthly_sales import (
+    SeriesError,
+    month_date,
+    monthly_eligibility,
+    monthly_history,
+    require_entity,
+    validate_selection,
+)
 from app.run_queue import OWNED, Claim, Queue, complete_forecast
 
 EXPERIMENT = json.loads(files("app").joinpath("experiment-v1.json").read_text(encoding="utf-8"))
@@ -27,28 +34,39 @@ class ArtifactError(ValueError):
     pass
 
 
-def enqueue_training(connection, dataset_id):
+def enqueue_training(connection, dataset_id, scope, target, entity_id):
+    validate_selection(scope, target, entity_id)
+    if scope != "company":
+        cutoff = month_date(EXPERIMENT["eligibility"]["cohort_cutoff"] + "-01")
+        eligibility = monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff)
+        if not eligibility["eligible"]:
+            raise SeriesError(
+                422, "InsufficientHistory", "Series is ineligible at the development cutoff"
+            )
     row = connection.execute(
         """
-        INSERT INTO training_run (dataset_id, scope, target, experiment_version, split)
-        SELECT id, 'company', 'revenue', %s, %s FROM dataset WHERE id = %s
+        INSERT INTO training_run (dataset_id, scope, target, entity_id, experiment_version, split)
+        SELECT id, %s, %s, %s, %s, %s FROM dataset WHERE id = %s
         RETURNING id, status
         """,
-        (EXPERIMENT["version"], Jsonb(EXPERIMENT), dataset_id),
+        (scope, target, entity_id, EXPERIMENT["version"], Jsonb(EXPERIMENT), dataset_id),
     ).fetchone()
     if row is None:
         raise SeriesError(404, "NotFound", "Dataset not found")
     return {"id": row[0], "status": row[1]}
 
 
-def enqueue_forecast(connection, dataset_id, model_id, fiscal_start, max_horizon):
+def enqueue_forecast(
+    connection, dataset_id, model_id, fiscal_start, max_horizon, scope, target, entity_id
+):
+    validate_selection(scope, target, entity_id)
     try:
         start = month_date(fiscal_start)
     except SeriesError as error:
         raise SeriesError(400, "InvalidFiscalStart", str(error)) from error
     model = connection.execute(
         """
-        SELECT m.dataset_id, m.scope, m.target, m.fit_end
+        SELECT m.dataset_id, m.scope, m.target, m.entity_id, m.fit_end
         FROM model_version m JOIN training_run t ON m.training_run_id = t.id
         WHERE m.id = %s AND t.status = 'Completed'
         """,
@@ -56,9 +74,12 @@ def enqueue_forecast(connection, dataset_id, model_id, fiscal_start, max_horizon
     ).fetchone()
     if model is None:
         raise SeriesError(404, "MissingModel", "Model not found")
-    if model[:3] != (dataset_id, "company", "revenue"):
-        raise SeriesError(409, "IncompatibleModel", "Model does not match this dataset or scope")
-    fit_end = model[3]
+    if model[:3] != (dataset_id, scope, target):
+        raise SeriesError(409, "IncompatibleModel", "Model does not match dataset, scope or target")
+    fit_end = model[4]
+    if model[3] != entity_id:
+        require_entity(connection, dataset_id, scope, entity_id)
+        raise SeriesError(409, "IncompatibleModel", "Model does not match the requested entity")
     gap = month_index(fiscal_start[:7]) - month_index(fit_end.isoformat()[:7]) - 1
     if start.month != EXPERIMENT["fiscal_year"]["start_month"] or gap < 0 or start.year == 9999:
         raise SeriesError(400, "InvalidFiscalStart", "Expected a December after the fit month")
@@ -70,11 +91,11 @@ def enqueue_forecast(connection, dataset_id, model_id, fiscal_start, max_horizon
     row = connection.execute(
         """
         INSERT INTO forecast_run (
-            dataset_id, model_id, scope, target, fit_end, fiscal_start, total_horizon
-        ) VALUES (%s, %s, 'company', 'revenue', %s, %s, %s)
+            dataset_id, model_id, scope, target, entity_id, fit_end, fiscal_start, total_horizon
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id, status
         """,
-        (dataset_id, model_id, fit_end, start, horizon),
+        (dataset_id, model_id, scope, target, entity_id, fit_end, start, horizon),
     ).fetchone()
     return {"id": row[0], "status": row[1]}
 
@@ -84,7 +105,8 @@ def read_run(connection, queue: Queue, run_id):
         if queue is Queue.TRAINING:
             return cursor.execute(
                 """
-                SELECT id, dataset_id, scope, target, experiment_version, status, stage, reason,
+                SELECT id, dataset_id, scope, target, entity_id, experiment_version,
+                       status, stage, reason,
                        error_code, created_at,
                        ARRAY(SELECT id FROM model_version WHERE training_run_id = training_run.id)
                            AS model_ids
@@ -176,13 +198,14 @@ def reconcile_artifacts(connection, root: Path):
 
 def train(connect, claim: Claim, root: Path):
     with connect() as connection:
-        dataset_id, experiment = connection.execute(
-            "SELECT dataset_id, split FROM training_run WHERE id = %s", (claim.run_id,)
+        dataset_id, scope, target, entity_id, experiment = connection.execute(
+            "SELECT dataset_id, scope, target, entity_id, split FROM training_run WHERE id = %s",
+            (claim.run_id,),
         ).fetchone()
         start = month_date(experiment["development_fit"]["start"] + "-01")
         end = month_date(future_months(experiment["demo_fit"]["end"], 1)[0] + "-01")
         history = monthly_history(
-            connection, dataset_id, "company", "revenue", None, False, start, end
+            connection, dataset_id, scope, target, entity_id, False, start, end
         )
     points = history["points"]
     observations = {
@@ -193,8 +216,8 @@ def train(connect, claim: Claim, root: Path):
     complete = frozenset(
         point["month"].isoformat()[:7] for point in points if point["coverage"] == "complete"
     )
-    snapshot = Snapshot(complete, frozenset(), {"company": {"company": observations}})
-    validation = evaluate(snapshot, experiment, "validation")
+    snapshot = Snapshot(complete, frozenset(), {scope: {entity_id or "company": observations}})
+    validation = evaluate(snapshot, experiment, "validation", scope=scope, entity_id=entity_id)
     selected = choose_baseline(validation)
     fit = experiment["demo_fit"]
     training = covered_series(observations, complete, fit["start"], fit["end"])
@@ -216,14 +239,18 @@ def train(connect, claim: Claim, root: Path):
         model_id = connection.execute(
             """
             INSERT INTO model_version (
-                training_run_id, dataset_id, scope, target, algorithm, fit_start, fit_end,
+                training_run_id, dataset_id, scope, target, entity_id, algorithm,
+                fit_start, fit_end,
                 artifact_path, artifact_sha256, selection_reason
-            ) VALUES (%s, %s, 'company', 'revenue', %s, %s, %s, %s, %s, 'validation_mae')
+            ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'validation_mae')
             RETURNING id
             """,
             (
                 claim.run_id,
                 dataset_id,
+                scope,
+                target,
+                entity_id,
                 selected,
                 model.fit_start + "-01",
                 model.fit_end + "-01",
@@ -249,15 +276,23 @@ def train(connect, claim: Claim, root: Path):
 
 def forecast(connect, claim: Claim, root: Path):
     with connect() as connection:
-        path, digest, algorithm, fit_end, fiscal_start, horizon = connection.execute(
+        row = connection.execute(
             """
             SELECT m.artifact_path, m.artifact_sha256, m.algorithm,
                    f.fit_end, f.fiscal_start, f.total_horizon
             FROM forecast_run f JOIN model_version m ON m.id = f.model_id
-            WHERE f.id = %s
+            JOIN training_run t ON t.id = m.training_run_id
+            WHERE f.id = %s AND t.status = 'Completed'
+                AND (m.dataset_id, m.scope, m.target, m.fit_end)
+                    = (f.dataset_id, f.scope, f.target, f.fit_end)
+                AND m.entity_id IS NOT DISTINCT FROM f.entity_id
+                AND f.target = 'revenue'
             """,
             (claim.run_id,),
         ).fetchone()
+    if row is None:
+        raise ArtifactError("Forecast run and model are incompatible")
+    path, digest, algorithm, fit_end, fiscal_start, horizon = row
     model = load_artifact(root, path, digest, algorithm, fit_end)
     months = future_months(model.fit_end, horizon)[-RETURNED_HORIZON:]
     values = model.forecast(horizon)[-RETURNED_HORIZON:]
@@ -274,3 +309,27 @@ def forecast(connect, claim: Claim, root: Path):
             points,
             provenance={"artifact_sha256": digest, "algorithm": algorithm},
         )
+
+
+def list_forecasts(connection, dataset_id, scope, target, offset, limit):
+    if not 0 <= offset <= 2**63 - 1 or not 1 <= limit <= 100:
+        raise SeriesError(400, "InvalidFilter", "Invalid forecast pagination")
+    total, items = connection.execute(
+        """
+        WITH matches AS (
+            SELECT id, dataset_id, model_id, scope, target, entity_id, fiscal_start, created_at
+            FROM forecast_run
+            WHERE status = 'Completed'
+                AND (%s::uuid IS NULL OR dataset_id = %s)
+                AND (%s::text IS NULL OR scope = %s)
+                AND (%s::text IS NULL OR target = %s)
+        ), page AS (
+            SELECT * FROM matches ORDER BY created_at DESC, id LIMIT %s OFFSET %s
+        )
+        SELECT (SELECT count(*) FROM matches),
+               COALESCE(jsonb_agg(to_jsonb(page) ORDER BY created_at DESC, id), '[]'::jsonb)
+        FROM page
+        """,
+        (dataset_id, dataset_id, scope, scope, target, target, limit, offset),
+    ).fetchone()
+    return {"items": items, "offset": offset, "limit": limit, "total": total}

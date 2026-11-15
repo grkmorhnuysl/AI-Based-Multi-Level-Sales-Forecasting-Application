@@ -29,7 +29,7 @@ Entity yanıtı {entity_id, label}; scope=company için entity seçimi uygulanma
 Model listesi yalnız uyumlu yayınlanmış sürümleri döndürür: id, dataset_id, scope, target, algorithm, fit_end, currency, created_at.
 Eligibility endpoint'i ayrı tutulur; bir boyut yoksa UnsupportedDimension, bilinen boyutta kimlik yoksa UnknownEntity.
 
-Training isteği: dataset_id, scope, target, experiment_version.
+Training isteği: dataset_id, scope, target, experiment_version ve entity_id. Şirket için entity_id null, ülke/ürün/müşteri için zorunlu.
 Forecast isteği: dataset_id, model_id, scope, entity_id, target, fiscal_start.
 company entity_id=null; diğer scope'larda zorunlu string. İlk hedef revenue.
 fiscal_start Aralık ayının ilk günü ve fit_end'den sonraki ay veya daha ilerisi olmalı.
@@ -97,3 +97,11 @@ Mali yıl tahmininde varsayılan toplam adım sınırı, köprü ayları dahil
 120'dir. `MAX_FORECAST_HORIZON` ile değiştirilebilir. Fit ayı veya
 öncesinde başlayan ve toplam adım sınırını aşan istekler
 `400 InvalidFiscalStart` döndürür.
+
+Dört scope için baseline eğitim hedefi `revenue` değeridir. İsimli serinin
+geliştirme cutoff uygunluğu eğitim kabulünden önce kontrol edilir.
+Model, dataset/scope/target/entity bileşimine bağlıdır. Uyuşmayan metadata
+veya miktar hedefiyle ciro modeli kullanımı `409 IncompatibleModel` döndürür.
+`GET /forecast-runs` tamamlanmış işleri `dataset_id`, `scope`, `target`
+filtreleri ve `offset`, `limit` sayfalamasıyla döndürür. Sıralama
+`created_at DESC, id ASC`.

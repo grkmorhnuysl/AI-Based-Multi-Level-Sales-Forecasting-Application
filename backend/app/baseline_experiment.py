@@ -10,8 +10,16 @@ from app.model_series import Snapshot, covered_series, load_snapshot
 PARTITIONS = {"validation": "development_fit", "test": "test_fit"}
 
 
-def evaluate(snapshot: Snapshot, experiment: dict, partition: str, algorithms=ALGORITHMS) -> dict:
-    observed = snapshot.series["company"]["company"]
+def evaluate(
+    snapshot: Snapshot,
+    experiment: dict,
+    partition: str,
+    algorithms=ALGORITHMS,
+    *,
+    scope: str = "company",
+    entity_id: str | None = None,
+) -> dict:
+    observed = snapshot.series[scope][entity_id if entity_id is not None else "company"]
     fit = experiment[PARTITIONS[partition]]
     scoring = experiment[partition]
     training = covered_series(observed, snapshot.complete, fit["start"], fit["end"])
@@ -27,7 +35,7 @@ def evaluate(snapshot: Snapshot, experiment: dict, partition: str, algorithms=AL
         predicted = model.forecast(len(months))
         records = [
             {
-                "entity_id": None,
+                "entity_id": entity_id,
                 "target_month": month,
                 "origin": fit["end"],
                 "horizon": step,

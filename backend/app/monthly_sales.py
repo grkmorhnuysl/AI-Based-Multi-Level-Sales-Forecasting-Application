@@ -50,7 +50,7 @@ def _dataset(connection, dataset_id):
     return row
 
 
-def _require_entity(connection, dataset_id, scope, entity_id, through=None):
+def require_entity(connection, dataset_id, scope, entity_id, through=None):
     column = sql.Identifier(DIMENSIONS[scope])
     boundary = sql.SQL("") if through is None else sql.SQL(" AND sale_date <= %s")
     args = (dataset_id,) if through is None else (dataset_id, through)
@@ -121,7 +121,7 @@ def monthly_history(connection, dataset_id, scope, target, entity_id, unknown, s
         raise SeriesError(400, "InvalidFilter", "start must precede end")
     coverage, currency = _dataset(connection, dataset_id)
     if entity_id is not None:
-        _require_entity(connection, dataset_id, scope, entity_id)
+        require_entity(connection, dataset_id, scope, entity_id)
 
     totals = _aggregate(
         connection, dataset_id, scope, target, entity_id, unknown, start, end - timedelta(days=1)
@@ -150,7 +150,7 @@ def monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff
     coverage, _ = _dataset(connection, dataset_id)
     through = cutoff.replace(day=monthrange(cutoff.year, cutoff.month)[1])
     if entity_id is not None:
-        _require_entity(connection, dataset_id, scope, entity_id, through)
+        require_entity(connection, dataset_id, scope, entity_id, through)
     totals = _aggregate(connection, dataset_id, scope, target, entity_id, False, None, through)
     first = min(totals, default=None)
     complete = [

@@ -379,19 +379,19 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Görkem + Koray; ekran entegrasyonu Elif. **Ön koşul:** F07, F04 uygunluk. **Çıktı:** Çok seviyeli forecast servisleri.
 
-- [ ] **F08.01** Şirket için entity=null; diğer scope'lar için bilinen entity zorunluluğunu doğrula.
+- [x] **F08.01** Şirket için entity=null; diğer scope'lar için bilinen entity zorunluluğunu doğrula.
 - [x] **F08.02** Dataset-scoped ürün, müşteri ve ülke listeleri üret; arama/sayfalama ekle.
-- [ ] **F08.03** Desteklenmeyen boyut, unknown entity, yetersiz geçmiş ve model yok durumlarını ayrı kodlarla dön.
-- [ ] **F08.04** Dataset/scope/target/model eşleşmesini hem gönderimde hem worker çalıştırırken kontrol et.
-- [ ] **F08.05** Revenue için eğitilmiş modeli quantity isteğinde kullanmayı engelle.
-- [ ] **F08.06** Model fit cutoff'undan sonraki ayı ve fiscal start'ı takvim bazında hesapla; 365 gün ekleyerek mali yıl üretme.
-- [ ] **F08.07** Varsayılan gerçek veri demo penceresini Aralık 2011–Kasım 2012 yap; fit sonu Kasım 2011 olsun.
-- [ ] **F08.08** Daha ileri başlangıçta ara ayları recursive üret; yalnızca istenen 12 ayı ForecastPoint olarak döndür, toplam hesaplama ufkunu metadata'da tut.
+- [x] **F08.03** Desteklenmeyen boyut, unknown entity, yetersiz geçmiş ve model yok durumlarını ayrı kodlarla dön.
+- [x] **F08.04** Dataset/scope/target/model eşleşmesini hem gönderimde hem worker çalıştırırken kontrol et.
+- [x] **F08.05** Revenue için eğitilmiş modeli quantity isteğinde kullanmayı engelle.
+- [x] **F08.06** Model fit cutoff'undan sonraki ayı ve fiscal start'ı takvim bazında hesapla; 365 gün ekleyerek mali yıl üretme.
+- [x] **F08.07** Varsayılan gerçek veri demo penceresini Aralık 2011–Kasım 2012 yap; fit sonu Kasım 2011 olsun.
+- [x] **F08.08** Daha ileri başlangıçta ara ayları recursive üret; yalnızca istenen 12 ayı ForecastPoint olarak döndür, toplam hesaplama ufkunu metadata'da tut.
 - [x] **F08.09** Cutoff'a eşit/önceki mali başlangıcı reddet; çok ileri tarih için kaynak sınırı politikasını açık konfigüre et.
-- [ ] **F08.10** Tamamlanmış run'da tam 12 benzersiz, ardışık hedef ay ve sonlu, negatif olmayan değer koşulunu uygula.
-- [ ] **F08.11** Forecast listesinde filtre, sıralama, sayfalama, eski run seçimi ve boş durumları tamamla.
-- [ ] **F08.12** Şirket/ülke/ürün/müşteri tahminlerinin bağımsız görünümler olduğunu açıkla; üst üste toplayarak toplam üretme.
-- [ ] **F08.13** Her scope'ta uygun gerçek örnek, sparse örnek ve unknown entity testlerini çalıştır; gerçek veride uygun örnek yoksa bunu görünür raporla.
+- [x] **F08.10** Tamamlanmış run'da tam 12 benzersiz, ardışık hedef ay ve sonlu, negatif olmayan değer koşulunu uygula.
+- [x] **F08.11** Forecast listesinde filtre, sıralama, sayfalama, eski run seçimi ve boş durumları tamamla.
+- [x] **F08.12** Şirket/ülke/ürün/müşteri tahminlerinin bağımsız görünümler olduğunu açıkla; üst üste toplayarak toplam üretme.
+- [x] **F08.13** Her scope'ta uygun gerçek örnek, sparse örnek ve unknown entity testlerini çalıştır; gerçek veride uygun örnek yoksa bunu görünür raporla.
 
 **Kabul:** UC-05–UC-09 akışları doğru çalışıyor; T06/T08 geçiyor. Eksik boyut için hayali seri oluşturulmuyor. Bir scope'un gerçek veriyle gösterilememesi varsa gerekçesi ve çözüm kararı açık kalıyor.
 

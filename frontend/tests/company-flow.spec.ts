@@ -33,6 +33,7 @@ test("upload, history, training and persisted company forecast", async ({ page }
     .toHaveCount(25);
   await expect(page.getByRole("cell", { name: "Kısmi", exact: true })).toBeVisible();
 
+  const history = page.url();
   await page.getByRole("link", { name: "Model eğitimine geç" }).click();
   await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
@@ -57,4 +58,23 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await page.goto(url);
   await expect(rows).toHaveCount(12);
   expect(await rows.allTextContents()).toEqual(values);
+
+  await page.goto(history);
+  await page.getByRole("link", { name: "Model eğitimine geç" }).click();
+  await page.getByLabel("Tahmin kapsamı").selectOption("product");
+  await page.getByLabel("Ürün kimliği").fill("001");
+  await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
+  await expect(page.getByLabel("Ürün kimliği")).toHaveValue("001");
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011-12-01");
+  await page.getByRole("button", { name: "Tahmin oluştur" }).click();
+  const product = page.getByRole("table", { name: "12 aylık ürün ciro tahmini" });
+  await expect(product.locator("tbody tr")).toHaveCount(12, { timeout: 15_000 });
+  const productUrl = page.url();
+  await page.goto("/forecast");
+  await page.getByLabel("Kapsam filtresi").selectOption("product");
+  await page.getByRole("button", { name: "Filtrele" }).click();
+  const saved = page.getByRole("row").filter({ hasText: "Ürün · 001" }).first();
+  await saved.getByRole("link", { name: "Aç" }).click();
+  expect(page.url()).toBe(productUrl);
 });
