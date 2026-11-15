@@ -382,6 +382,18 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
   const history = useQuery<{ points: HistoryPoint[] }>(`/datasets/${result.dataset_id}/sales?${params}`);
   const actualByMonth = new Map(history?.data?.points.map((point) => [point.month, point]));
   const forecastByMonth = new Map(points.map((point) => [point.target_month, point.value]));
+  const forecastTotal = points.reduce((sum, point) => sum + Number(point.value), 0);
+  let previousTotal = 0;
+  let comparable = fiscalYear > 1 && points.length === 12;
+  for (let month = start; comparable && month < result.fiscal_start; month = nextMonth(month)) {
+    const actual = actualByMonth.get(month);
+    if (actual?.coverage !== "complete" || actual.actual === null) {
+      comparable = false;
+    } else {
+      previousTotal += Number(actual.actual);
+    }
+  }
+  const growth = comparable && previousTotal > 0 ? (forecastTotal - previousTotal) / previousTotal : null;
   const months = Array.from(new Set([...actualByMonth.keys(), ...forecastByMonth.keys()])).sort();
   const rows = months.map((month) => ({
     month,
@@ -423,7 +435,14 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
         </g>)}
       </svg>
     </figure>
-    <p><strong>12 aylık tahmin toplamı</strong> {money.format(points.reduce((sum, point) => sum + Number(point.value), 0))}</p>
+    <p><strong>12 aylık tahmin toplamı</strong> {money.format(forecastTotal)}</p>
+    {history?.data && <p>
+      <strong>Önceki mali yıla göre tahmini büyüme</strong>{" "}
+      {growth !== null
+        ? new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 2 }).format(growth)
+        : comparable ? "Hesaplanamadı · önceki mali yıl cirosu sıfır."
+          : "Hesaplanamadı · önceki mali yıl için 12 tam ay gerekli."}
+    </p>}
     <div className="table-scroll">
       <table>
         <caption>Aylık {scopeLabels[result.scope].toLocaleLowerCase("tr-TR")} gerçekleşen ve tahmini ciro (GBP)</caption>

@@ -152,3 +152,7 @@ F10.10–11 tamamlandı. Tahmin detayında gerçekleşen ciro ve tahmin farklı
 çizgi stilleriyle ortak GBP ekseninde gösteriliyor. Grafik ve tablo aynı
 aylık satırları kullanıyor. Başlangıç çizgisi ve kısmi ay işareti var.
 12 aylık toplam kayıtlı tahmin noktalarından hesaplanıyor.
+
+F10.12 kapsamında tahmini büyüme, önceki mali yılın 12 tam ayındaki
+ciro toplamına göre hesaplanıyor. Eksik veya kısmi ay ve sıfır geçmiş
+cirosu durumlarında ekranda yüzde yerine gerekçe gösteriliyor.
