@@ -397,6 +397,9 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       <div><dt>Kapsam</dt><dd>{scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</dd></div>
     </dl>
     <Status run={result} />
+    {result.status === "Completed" && <p>
+      <Link to={"/evaluation?model=" + encodeURIComponent(result.model_id)}>Model değerlendirmesini aç</Link>
+    </p>}
     <Link to={"/saved-forecasts?" + new URLSearchParams({ dataset: result.dataset_id })}>
       Bu veri kümesinin kayıtlı tahminleri
     </Link>

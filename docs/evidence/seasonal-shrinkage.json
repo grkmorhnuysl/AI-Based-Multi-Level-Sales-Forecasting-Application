@@ -1,0 +1,244 @@
+{
+  "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
+  "experiment_version": "1",
+  "scopes": {
+    "company": {
+      "cohort_size": 1,
+      "fit_end": "2010-11",
+      "selection_months": [
+        "2010-12",
+        "2011-01",
+        "2011-02"
+      ],
+      "control_months": [
+        "2011-03",
+        "2011-04",
+        "2011-05"
+      ],
+      "selection": {
+        "seasonal_naive": {
+          "observations": 3,
+          "zero_actuals": 0,
+          "mae_gbp": 168425.6446666667,
+          "rmse_gbp": 253817.41647480903,
+          "mape_percent": 15.28965218885926,
+          "mape_reason": null,
+          "wape_percent": 20.393845041452373
+        },
+        "annual_median": {
+          "observations": 3,
+          "zero_actuals": 0,
+          "mae_gbp": 257458.28833333336,
+          "rmse_gbp": 332079.67843952484,
+          "mape_percent": 28.61384902420036,
+          "mape_reason": null,
+          "wape_percent": 31.174376368272327
+        },
+        "half_seasonal_median": {
+          "observations": 3,
+          "zero_actuals": 0,
+          "mae_gbp": 201805.97816666667,
+          "rmse_gbp": 289170.54611382895,
+          "mape_percent": 20.341024662849193,
+          "mape_reason": null,
+          "wape_percent": 24.435707847904972
+        }
+      },
+      "selected": "seasonal_naive",
+      "control": {
+        "seasonal_naive": {
+          "observations": 3,
+          "zero_actuals": 0,
+          "mae_gbp": 123442.76733333332,
+          "rmse_gbp": 124291.22046052125,
+          "mape_percent": 19.080482982282813,
+          "mape_reason": null,
+          "wape_percent": 18.278935165194326
+        }
+      }
+    },
+    "country": {
+      "cohort_size": 21,
+      "fit_end": "2010-11",
+      "selection_months": [
+        "2010-12",
+        "2011-01",
+        "2011-02"
+      ],
+      "control_months": [
+        "2011-03",
+        "2011-04",
+        "2011-05"
+      ],
+      "selection": {
+        "seasonal_naive": {
+          "observations": 63,
+          "zero_actuals": 9,
+          "mae_gbp": 11151.701174603175,
+          "rmse_gbp": 51765.10081632829,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 28.813140797215762
+        },
+        "annual_median": {
+          "observations": 63,
+          "zero_actuals": 9,
+          "mae_gbp": 14677.58746031746,
+          "rmse_gbp": 71550.42142506986,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 37.92312826860019
+        },
+        "half_seasonal_median": {
+          "observations": 63,
+          "zero_actuals": 9,
+          "mae_gbp": 11983.264507936507,
+          "rmse_gbp": 60518.772799329636,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 30.961687555238807
+        }
+      },
+      "selected": "seasonal_naive",
+      "control": {
+        "seasonal_naive": {
+          "observations": 63,
+          "zero_actuals": 10,
+          "mae_gbp": 7992.934476190476,
+          "rmse_gbp": 24537.88252091756,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 25.205327037040323
+        }
+      }
+    },
+    "product": {
+      "cohort_size": 2403,
+      "fit_end": "2010-11",
+      "selection_months": [
+        "2010-12",
+        "2011-01",
+        "2011-02"
+      ],
+      "control_months": [
+        "2011-03",
+        "2011-04",
+        "2011-05"
+      ],
+      "selection": {
+        "seasonal_naive": {
+          "observations": 7209,
+          "zero_actuals": 2028,
+          "mae_gbp": 178.58191843528923,
+          "rmse_gbp": 592.8265018461556,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 89.45419357724784
+        },
+        "annual_median": {
+          "observations": 7209,
+          "zero_actuals": 2028,
+          "mae_gbp": 148.71731308087112,
+          "rmse_gbp": 679.7638321375758,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 74.4945928971248
+        },
+        "half_seasonal_median": {
+          "observations": 7209,
+          "zero_actuals": 2028,
+          "mae_gbp": 153.34432584269663,
+          "rmse_gbp": 594.8071260254304,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 76.81232863939547
+        }
+      },
+      "selected": "annual_median",
+      "control": {
+        "seasonal_naive": {
+          "observations": 7209,
+          "zero_actuals": 2487,
+          "mae_gbp": 163.6200887779165,
+          "rmse_gbp": 726.0489880436451,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 102.25066418357818
+        },
+        "annual_median": {
+          "observations": 7209,
+          "zero_actuals": 2487,
+          "mae_gbp": 120.59809127479541,
+          "rmse_gbp": 407.59934648296854,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 75.36504242371453
+        }
+      }
+    },
+    "customer": {
+      "cohort_size": 395,
+      "fit_end": "2010-11",
+      "selection_months": [
+        "2010-12",
+        "2011-01",
+        "2011-02"
+      ],
+      "control_months": [
+        "2011-03",
+        "2011-04",
+        "2011-05"
+      ],
+      "selection": {
+        "seasonal_naive": {
+          "observations": 1185,
+          "zero_actuals": 556,
+          "mae_gbp": 676.7308632911393,
+          "rmse_gbp": 2153.231264457588,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 94.55295116765915
+        },
+        "annual_median": {
+          "observations": 1185,
+          "zero_actuals": 556,
+          "mae_gbp": 594.3581603375527,
+          "rmse_gbp": 1876.6111631147792,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 83.04382311926423
+        },
+        "half_seasonal_median": {
+          "observations": 1185,
+          "zero_actuals": 556,
+          "mae_gbp": 604.791452742616,
+          "rmse_gbp": 1839.2356110740882,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 84.5015645062851
+        }
+      },
+      "selected": "annual_median",
+      "control": {
+        "seasonal_naive": {
+          "observations": 1185,
+          "zero_actuals": 571,
+          "mae_gbp": 544.4146928270042,
+          "rmse_gbp": 1460.6193950630836,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 104.53088623952334
+        },
+        "annual_median": {
+          "observations": 1185,
+          "zero_actuals": 571,
+          "mae_gbp": 430.6225071729958,
+          "rmse_gbp": 1265.2186601379854,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual",
+          "wape_percent": 82.68210410658847
+        }
+      }
+    }
+  }
+}

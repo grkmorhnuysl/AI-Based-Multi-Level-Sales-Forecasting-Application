@@ -27,6 +27,8 @@ def evaluate(
     months = future_months(fit["end"], scoring["horizon"])
     if not months or months[0] != scoring["start"] or months[-1] != scoring["end"]:
         raise ValueError("Scoring window must follow fit and match the declared horizon")
+    if any(month not in targets for month in months):
+        raise ValueError("Scoring requires the entire complete-month window")
     if not training or max(training) != fit["end"]:
         raise ValueError("Complete-month training series does not reach the fit boundary")
     results = {}
@@ -44,7 +46,6 @@ def evaluate(
                 "actual_units": targets[month],
             }
             for step, (month, value) in enumerate(zip(months, predicted, strict=True), start=1)
-            if month in targets
         ]
         results[algorithm] = {
             "metrics": metrics(

@@ -7,6 +7,7 @@ import pytest
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import Baseline, future_months, metrics
 from app.model_series import Snapshot, indexed_month, month_index
+from app.seasonal_shrinkage import evaluate_scope
 
 EXPERIMENT = json.loads(
     (Path(__file__).resolve().parents[2] / "docs/contracts/experiment-v1.json").read_text()
@@ -62,3 +63,28 @@ def test_validation_never_feeds_scoring_actuals_back_and_uses_fixed_partitions()
     assert predictions[0]["origin"] == "2011-05"
     assert predictions[-1]["target_month"] == "2011-11"
     assert len(predictions) == 6
+
+
+def test_validation_rejects_partial_scoring_window():
+    months = future_months("2009-11", 24)
+    missing = "2011-03"
+    actuals = dict.fromkeys(months, 10000)
+    complete = frozenset(month for month in months if month != missing)
+    snapshot = Snapshot(complete, frozenset({missing}), {"company": {"company": actuals}})
+    with pytest.raises(ValueError, match="entire complete-month window"):
+        evaluate(snapshot, EXPERIMENT, "validation")
+
+
+def test_shrinkage_selection_never_uses_control_actuals():
+    months = future_months("2009-11", 18)
+    actuals = dict(zip(months, [10000 * (index % 12 + 1) for index in range(18)], strict=True))
+    complete = frozenset(months)
+    original = Snapshot(complete, frozenset(), {"company": {"company": actuals}})
+    changed = Snapshot(
+        complete, frozenset(), {"company": {"company": {**actuals, months[-1]: 1_000_000}}}
+    )
+    first = evaluate_scope(original, EXPERIMENT, "company")
+    second = evaluate_scope(changed, EXPERIMENT, "company")
+    assert first["selection"] == second["selection"]
+    assert first["selected"] == second["selected"] == "seasonal_naive"
+    assert first["control"] != second["control"]
