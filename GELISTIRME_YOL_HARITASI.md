@@ -410,11 +410,11 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F09.09** Validation'da en iyi XGBoost'u seç; baseline'a göre en az %5 MAE azalması ve kötüleşmeyen RMSE şartıyla terfi ettir.
 - [x] **F09.10** Aday ve baseline aynı entity-month kohortunda skorlansın; başarısız tahminleri karşılaştırmadan sessizce çıkarma.
 - [x] **F09.11** Seçim metadata'sını değişmez kaydet; bağımsız testten önce yöntem, encoding, özellikler ve parametreleri kilitle.
-- [ ] **F09.12** Kilitli yöntemi 18 aylık geçmişle refit et; Haziran–Kasım 2011 testini bir kez değerlendir. Baseline karşılaştırmasını da aynı protokolle raporla.
-- [ ] **F09.13** Test başarısız veya baseline'dan kötü çıkarsa dürüstçe raporla; test sonucuna göre eski deneyi tekrar tune etme.
+- [x] **F09.12** Kilitli yöntemi 18 aylık geçmişle refit et; Haziran–Kasım 2011 testini bir kez değerlendir. Baseline karşılaştırmasını da aynı protokolle raporla.
+- [x] **F09.13** Test başarısız veya baseline'dan kötü çıkarsa dürüstçe raporla; test sonucuna göre eski deneyi tekrar tune etme.
 - [ ] **F09.14** Seçili yöntemi 24 tam ayla demo için yeniden fit et; evaluation modelinden ayrı ModelVersion oluştur.
-- [ ] **F09.15** Tahmin satırları, agregasyon metrikleri, coverage, seed, kod revision'ı, kilit dosyası, fit pencereleri ve runtime'ı arşivle.
-- [ ] **F09.16** Aynı ortamda yeniden üretimi dene; sayısal toleransı koşudan önce tanımla ve raporla.
+- [x] **F09.15** Tahmin satırları, agregasyon metrikleri, coverage, seed, kod revision'ı, kilit dosyası, fit pencereleri ve runtime'ı arşivle.
+- [x] **F09.16** Aynı ortamda yeniden üretimi dene; sayısal toleransı koşudan önce tanımla ve raporla.
 - [ ] **F09.17** Hiçbir scope ileri model için uygun değilse FR-07 engelini aç; veri/protokol değişikliğini danışman kararı olmadan sonuç varmış gibi kapatma.
 
 **Kabul:** XGBoost deneyi gerçek veri üzerinde en az bir uygun scope'ta yürütülmüş veya açık bir gereksinim değişikliği alınmış; modelin seçilme/seçilmeme nedeni kayıtlı; leakage testi geçiyor; test sonucu tuning amacıyla kullanılmamış.

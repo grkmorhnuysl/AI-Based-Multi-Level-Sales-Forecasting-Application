@@ -284,5 +284,5 @@ kaydedilir.
 
 ## Sonraki iş
 
-F09 için pooled XGBoost validation, kilitli model seçimi ve bağımsız test akışını tamamla.
+F09.14 için validation seçimine dayalı 24 aylık demo refit ve model yayın akışını tamamla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

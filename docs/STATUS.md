@@ -112,3 +112,9 @@ F09.01–05 tamamlandı. Kasım 2010 cutoff'unda ülke, ürün ve müşteri
 kapsamlarının ciro kohortları ve feature tabloları ayrı üretildi.
 Entity kodları yalnız fit satırlarından öğrenildi. Kanonik veri ve feature
 SHA-256 değerleri sabit manifestlere kaydedildi. F09.06–11 tamamlandı. Dört XGBoost adayı validation ile karşılaştırıldı ve üç kapsamda seasonal naive seçimi bağımsız testten önce kilitlendi. [Feature doğrulaması](evidence/F09.md)
+
+F09.12–13 ve F09.15–16 tamamlandı. Haziran–Kasım 2011 bağımsız testinde
+kilitli seasonal naive yöntemleri değerlendirildi. Validation tekrarında
+çıktılar birebir eşleşti. Demo refit ve iş akışında model yayınlama
+F09.14 kapsamında açık. İleri model fizibilitesi için üç kapsam da
+asgari veri eşiklerini geçtiği için F09.17 koşulu oluşmadı.
