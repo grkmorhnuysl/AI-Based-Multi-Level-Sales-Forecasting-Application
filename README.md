@@ -183,7 +183,18 @@ Dosya sınırı 128 MiB'dir. CSV başlığının altında en az bir satış bulu
 geçerli CSV veya metadata ile kullanılırsa `409 IdempotencyConflict`
 döner. Aynı içerik tekrarında `409 DuplicateImport` mevcut dataset'i gösterir.
 
+## Aylık satış ve uygunluk
+
+`GET /api/v1/datasets/{id}/sales?start=2009-12-01&end=2012-01-01` şirket
+cirosunu ay ve kapsam etiketiyle döndürür. `target=quantity` miktarı seçer.
+Ülke, ürün veya müşteri için `scope` ve `entity_id` parametrelerini kullan.
+Ülke veya müşteri geçmişinde `unknown=true` eksik kimlik grubunu gösterir.
+
+`GET /api/v1/datasets/{id}/eligibility?cutoff=2010-11-01`, Kasım 2010 dahil
+şirket serisinin uygunluğunu ölçer. Eşikler ilk gözlemden sonra en az 12
+tam kapsanan ay ve bunların en az 6'sında pozitif satıştır.
+
 ## Sonraki iş
 
-F04 için aylık satış serisi, ay kapsamı ve tahmine uygunluk kurallarını uygula.
+F04 aylık EDA raporunu, geliştirme cutoff kohortunu ve feature satırı sayımını tamamla.
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

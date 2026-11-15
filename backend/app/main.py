@@ -13,6 +13,7 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
+from app.monthly_sales import SeriesError, month_date, monthly_eligibility, monthly_history
 from app.observability import configure_logging
 
 settings = Settings.from_environment()
@@ -152,3 +153,47 @@ def read_import_attempt(attempt_id: UUID):
     if summary is None:
         raise HTTPException(status_code=404, detail="Import attempt not found")
     return summary
+
+
+@app.get("/api/v1/datasets/{dataset_id}/sales")
+def dataset_sales(
+    request: Request,
+    dataset_id: UUID,
+    start: str,
+    end: str,
+    scope: str = "company",
+    target: str = "revenue",
+    entity_id: str | None = None,
+    unknown: bool = False,
+):
+    try:
+        start_month, end_month = month_date(start), month_date(end)
+        with open_database() as connection:
+            return monthly_history(
+                connection, dataset_id, scope, target, entity_id, unknown, start_month, end_month
+            )
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+@app.get("/api/v1/datasets/{dataset_id}/eligibility")
+def dataset_eligibility(
+    request: Request,
+    dataset_id: UUID,
+    cutoff: str,
+    scope: str = "company",
+    target: str = "revenue",
+    entity_id: str | None = None,
+):
+    try:
+        cutoff_month = month_date(cutoff)
+        with open_database() as connection:
+            return monthly_eligibility(
+                connection, dataset_id, scope, target, entity_id, cutoff_month
+            )
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error

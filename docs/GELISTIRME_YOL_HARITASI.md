@@ -304,18 +304,18 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 
 **Sorumlu:** Görkem; sorgu API'si Koray. **Ön koşul:** F02; DB entegrasyonu için F03. **Çıktı:** Ortak aylık seri servisi ve EDA raporu.
 
-- [ ] **F04.01** Şirket, ülke, ürün ve müşteri için tek aggregation arayüzü yaz; scope'lara göre aynı iş kurallarını kullan.
-- [ ] **F04.02** Aylık toplamı elle hesaplanmış fixture ile denetle; revenue ve quantity'yi karıştırma.
-- [ ] **F04.03** Kaynak takvim ayını koru; tarihleri UTC'ye çevirerek ay sınırından yanlış aya taşıma. Run zamanı UTC olabilir, satış ayı ayrı kavramdır.
-- [ ] **F04.04** Verified coverage içinde sıfır satış ayı ile kapsamı bilinmeyen ayı ayır; bilinmeyeni otomatik sıfırlama.
-- [ ] **F04.05** İlk gözlem öncesini satışsız geçmiş kabul etme; ilk gözlemden cutoff'a kadar uygunluk ölç.
-- [ ] **F04.06** Cutoff'ta en az 12 kapsanan ay ve en az 6 sıfırdan farklı ay kuralını uygula; ret nedenlerini kodla.
-- [ ] **F04.07** Eksik müşteri/ülke için historical unknown bucket üret; named forecast seçiminde bu bucket'ı kapat.
-- [ ] **F04.08** Şirket toplamıyla müşteri toplamı farkının eksik kimliklerden kaynaklanabileceğini coverage alanlarıyla göster.
+- [x] **F04.01** Şirket, ülke, ürün ve müşteri için tek aggregation arayüzü yaz; scope'lara göre aynı iş kurallarını kullan.
+- [x] **F04.02** Aylık toplamı elle hesaplanmış fixture ile denetle; revenue ve quantity'yi karıştırma.
+- [x] **F04.03** Kaynak takvim ayını koru; tarihleri UTC'ye çevirerek ay sınırından yanlış aya taşıma. Run zamanı UTC olabilir, satış ayı ayrı kavramdır.
+- [x] **F04.04** Verified coverage içinde sıfır satış ayı ile kapsamı bilinmeyen ayı ayır; bilinmeyeni otomatik sıfırlama.
+- [x] **F04.05** İlk gözlem öncesini satışsız geçmiş kabul etme; ilk gözlemden cutoff'a kadar uygunluk ölç.
+- [x] **F04.06** Cutoff'ta en az 12 kapsanan ay ve en az 6 sıfırdan farklı ay kuralını uygula; ret nedenlerini kodla.
+- [x] **F04.07** Eksik müşteri/ülke için historical unknown bucket üret; named forecast seçiminde bu bucket'ı kapat.
+- [x] **F04.08** Şirket toplamıyla müşteri toplamı farkının eksik kimliklerden kaynaklanabileceğini coverage alanlarıyla göster.
 - [ ] **F04.09** Kısmi Aralık 2011'i tarihsel görünümde etiketle, eğitim/skor serilerinden çıkar.
 - [ ] **F04.10** Aylık grafik, hareketli ortalama, ay bazında dağılım, sıfır satış oranları ve seri uzunluklarını raporla; iki yıllık kayıttan güçlü mevsimsellik iddiası üretme.
 - [ ] **F04.11** Geliştirme cutoff'unda scope başına uygun entity ve feature satırı sayılarını çıkar; XGBoost yapılabilirliğini erken karara bağla.
-- [ ] **F04.12** Tarihsel sorgu filtreleri, geçersiz aralık, boş sonuç, eksik boyut ve bilinmeyen entity durumlarını API üzerinden ayır.
+- [x] **F04.12** Tarihsel sorgu filtreleri, geçersiz aralık, boş sonuç, eksik boyut ve bilinmeyen entity durumlarını API üzerinden ayır.
 - [ ] **F04.13** Tarihsel analiz ile model için öğrenilen dönüşümleri ayır; tüm dönem EDA'sını test sonucuna göre ayar değiştirme gerekçesi olarak kullanma.
 
 **Kabul:** SQL/API ve bağımsız fixture hesapları aynı aylık toplamı veriyor; uygunluk cutoff sonrası veriden etkilenmiyor; T03 ve ilgili T04 kontrolleri geçiyor.

@@ -4,23 +4,11 @@ from concurrent.futures import ThreadPoolExecutor
 from decimal import Decimal
 from pathlib import Path
 
-import pytest
-from fastapi.testclient import TestClient
-
 from app import dataset_import, main
-from app.migrate import migrate
 
 FIXTURES = Path(__file__).resolve().parents[2] / "data" / "fixtures"
 VALID = (FIXTURES / "valid_small.csv").read_bytes()
 INVALID = (FIXTURES / "invalid_date.csv").read_bytes()
-
-
-@pytest.fixture
-def client(database, connect_to_test_schema, monkeypatch):
-    migrate(database)
-    monkeypatch.setattr(main, "open_database", connect_to_test_schema)
-    with TestClient(main.app) as client:
-        yield client
 
 
 def submit(client, raw, mutate=None, *, key=None):

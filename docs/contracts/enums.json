@@ -20,6 +20,7 @@
   ],
   "error_code": [
     "ValidationFailure",
+    "InvalidFilter",
     "DuplicateImport",
     "IdempotencyConflict",
     "UnsupportedDimension",

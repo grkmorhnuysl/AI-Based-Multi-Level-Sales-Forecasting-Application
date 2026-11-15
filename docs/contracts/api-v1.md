@@ -66,3 +66,24 @@ Geçerli CSV hash'i ve doğrulanmış metadata birlikte anahtara bağlanır.
 Aynı anahtarla farklı geçerli içerik `409 IdempotencyConflict`, aynı içerik
 `409 DuplicateImport` döndürür. Bir yazma işlemi geri alındığında yeni
 anahtar kaydı da geri alınır. Doğrulanamayan yüklemeler anahtarı tüketmez.
+
+### Aylık satış ve uygunluk
+
+`GET /datasets/{id}/sales` için `start` dahil, `end` hariç ay sınırıdır.
+`scope` varsayılan olarak `company`, `target` varsayılan olarak `revenue`.
+Şirket dışındaki kapsamlar `entity_id` alır. Ülke ve müşteri geçmişinde
+`unknown=true` eksik kimlik satırlarını seçer ve `entity_id` ile birlikte
+kullanılmaz. Yanıt `target`, `currency` ve ay sıralı `points` içerir.
+Her noktada `month`, `coverage` ve `actual` vardır. Şirket noktalarında
+eksik kimliklere karşılık gelen `unattributed.country` ve
+`unattributed.customer` alt toplamları da bulunur. Satışsız tam ayda değer
+sıfır, kapsamı kısmi veya bilinmeyen ve satış gözlenmeyen ayda `null` olur.
+Gözlenen değerler kapsam etiketiyle birlikte döner.
+
+`GET /datasets/{id}/eligibility` için `cutoff`, son dahil ayın ilk günüdür.
+İlk gözlem ile cutoff arasındaki tam kapsanan aylar sayılır.
+Sonuç `eligible`, ilk gözlem ayı, gözlenen ve gereken ay sayıları ile
+`reasons` alanlarını içerir. Ret nedenleri `InsufficientCoveredMonths`
+ve `InsufficientNonzeroMonths` olabilir. Uygunluk 12 tam ay ve bunların
+en az 6'sında pozitif değer gerektirir. Bilinmeyen kimlik grubu tarihsel
+sorguya özgüdür.

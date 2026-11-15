@@ -60,3 +60,13 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
   Tam UCI canonical dosyası ile 1.041.670 satışın yazıldığı doğrulandı.
   [Aktarım doğrulaması](evidence/F03.md)
 - F03.10: Aynı CSV hash tekrarı ve istemci idempotency anahtarının farklı içerikle kullanımı 409 ile sonuçlanır. Eşzamanlı istekler ve rollback sonrası tekrar doğrulandı.
+
+## F04 aylık satış ve uygunluk
+
+- F04.01–08 ve F04.12 tamamlandı. Dört satış kapsamı, ciro ve miktar
+  hedefleri, kaynak takvim ayı, sıfır ay, eksik kimlik alt toplamı ve
+  cutoff bazlı uygunluk PostgreSQL ve API üzerinden doğrulandı.
+- F04.09 kapsamında kısmi ay tarihsel yanıtta etiketleniyor ve uygunluk
+  sayımına girmiyor. Eğitim ve skor akışına bağlanması açık.
+- Aylık EDA, geliştirme kohortu ve feature satırı sayımı açık.
+  [F04 doğrulaması](evidence/F04.md)
