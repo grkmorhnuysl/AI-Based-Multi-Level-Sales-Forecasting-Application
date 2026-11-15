@@ -1,12 +1,18 @@
 import { createHash, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { expect, test } from "@playwright/test";
 
 const fixtures = new URL("../../data/fixtures/", import.meta.url);
 const csv = readFileSync(new URL("company_demo.csv", fixtures));
 const metadata = JSON.parse(readFileSync(new URL("company_demo.metadata.json", fixtures), "utf8"));
 
-test("upload, history, training and persisted company forecast", async ({ page }) => {
+test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  async function capture(name: string) {
+    const directory = process.env.WALKTHROUGH_EVIDENCE_DIR;
+    if (directory) await page.screenshot({ path: resolve(directory, name + ".png"), fullPage: true });
+  }
   await page.goto("/upload");
   const upload = async (bytes: Buffer) => {
     await page.getByLabel("Canonical satış CSV").setInputFiles({
@@ -25,11 +31,14 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await upload(Buffer.from(csv.toString().replace("2009-12-01", "2009-99-01")));
   await expect(page.getByRole("alert")).toContainText("CSV dosyasının tamamı reddedildi");
   await expect(page.getByText(/sale_date/)).toBeVisible();
+  await capture("uc-02-validation");
 
   // A unique invoice suffix keeps this test independent of earlier demo runs.
-  await upload(Buffer.from(csv.toString().replace("DEMO2,", `DEMO2-${randomUUID()},`)));
+  const multiScope = csv.toString().replaceAll(/,001,,,1,/g, ",001,DEMO-CUSTOMER,United Kingdom,1,");
+  await upload(Buffer.from(multiScope.replace("DEMO2,", `DEMO2-${randomUUID()},`)));
   const activeDataset = page.getByRole("banner").locator(".active-dataset");
   await expect(activeDataset.getByRole("link")).toHaveAttribute("href", /\/history\?dataset=/);
+  await capture("uc-01-upload");
   await page.getByRole("link", { name: "Satış geçmişini aç" }).click();
   const datasetHistory = page.url();
   const nav = page.getByRole("navigation", { name: "Ana menü" });
@@ -49,6 +58,7 @@ test("upload, history, training and persisted company forecast", async ({ page }
   const quantity = page.getByRole("table", { name: "Aylık ürün satış miktarı · 001" });
   await expect(quantity.locator("tbody tr")).toHaveCount(2);
   await expect(quantity.getByRole("cell", { name: "2011-11" })).toBeVisible();
+  await capture("uc-03-history");
 
   const history = page.url();
   await page.getByRole("link", { name: "Model eğitimine geç" }).click();
@@ -58,11 +68,14 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await expect(plan.getByRole("option", { name: /SARIMA.*36/ })).toBeDisabled();
   await expect(plan.getByRole("option", { name: /XGBoost.*baseline korundu/ })).toBeDisabled();
   await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await expect(page.getByRole("link", { name: "Model değerlendirmesini aç" })).toBeVisible({ timeout: 15_000 });
+  await capture("uc-04-training");
   await page.getByRole("link", { name: "Model değerlendirmesini aç" }).click({ timeout: 15_000 });
   await expect(page.getByRole("heading", { name: "Doğrulama", exact: true })).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "MAE (GBP)" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Bağımsız test" })).toBeVisible();
   await expect(page.getByText("Bu model serisi için sonuç kaydedilmemiş.")).toBeVisible();
+  await capture("uc-11-evaluation");
   await page.goBack();
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
   const actualModel = await page.getByLabel("Model kimliği").inputValue();
@@ -85,6 +98,7 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await expect(rows.filter({ hasText: "2011-12" })).toContainText("Kısmi ay");
   await expect(page.getByText(/Tahmin başlangıcı 2011-12/)).toBeVisible();
   await expect(page.getByText("12 aylık tahmin toplamı")).toBeVisible();
+  await capture("uc-05-10-company-comparison");
   const values = await rows.allTextContents();
   const url = page.url();
 
@@ -96,6 +110,25 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await page.goto(url);
   await expect(rows).toHaveCount(24);
   expect(await rows.allTextContents()).toEqual(values);
+
+  for (const [scope, label, entity, evidence] of [
+    ["country", "Ülke", "United Kingdom", "uc-06-country"],
+    ["customer", "Müşteri", "DEMO-CUSTOMER", "uc-08-customer"],
+  ]) {
+    await page.goto(history);
+    await page.getByRole("link", { name: "Model eğitimine geç" }).click();
+    await page.getByLabel("Tahmin kapsamı").selectOption(scope);
+    await page.getByLabel(label + " kimliği").fill(entity);
+    await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+    await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
+    await expect(page.getByLabel(label + " kimliği")).toHaveValue(entity);
+    await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
+    await page.getByRole("button", { name: "Tahmin oluştur" }).click();
+    const table = page.getByRole("table", { name: new RegExp(`Aylık ${label.toLocaleLowerCase("tr-TR")} gerçekleşen`) });
+    await expect(table.locator("tbody tr")).toHaveCount(24, { timeout: 15_000 });
+    await expect(page.getByText(`${label} · ${entity}`)).toBeVisible();
+    await capture(evidence);
+  }
 
   await page.goto(history);
   await page.getByRole("link", { name: "Model eğitimine geç" }).click();
@@ -114,12 +147,15 @@ test("upload, history, training and persisted company forecast", async ({ page }
   await page.getByRole("button", { name: "Tahmin oluştur" }).click();
   const product = page.getByRole("table", { name: "Aylık ürün gerçekleşen ve tahmini ciro (GBP)" });
   await expect(product.locator("tbody tr")).toHaveCount(24, { timeout: 15_000 });
+  await capture("uc-07-product");
   const productUrl = page.url();
   await page.getByRole("link", { name: "Bu veri kümesinin kayıtlı tahminleri" }).click();
   await expect(page.getByLabel("Dataset filtresi")).toHaveValue(actualDataset);
   await page.getByLabel("Kapsam filtresi").selectOption("product");
   await page.getByRole("button", { name: "Filtrele" }).click();
   const saved = page.getByRole("row").filter({ hasText: "Ürün · 001" }).first();
+  await expect(saved).toBeVisible();
+  await capture("uc-09-saved");
   await saved.getByRole("link", { name: "Aç" }).click();
   expect(page.url()).toBe(productUrl);
   await page.goto("/saved-forecasts");

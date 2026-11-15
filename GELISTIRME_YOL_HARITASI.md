@@ -54,7 +54,7 @@ Bu belge, mevcut analiz ve tasarım dosyalarını çalışan yazılıma dönüş
 | F07 İlk uçtan uca şirket tahmini | Açık | Tüm ekip | CSV → saklanan 12 aylık sonuç → ekran |
 | F08 Dört seviye ve mali yıl | Açık | Görkem + Koray | Seviye/uygunluk/tarih senaryoları |
 | F09 XGBoost ve bağımsız test | Açık | Görkem | Kilitli deney ve karşılaştırma raporu |
-| F10 Arayüzün tamamlanması | Açık | Elif | UC-01–UC-11 yürüyüşü |
+| F10 Arayüzün tamamlanması | Tamamlandı | Elif | UC-01–UC-11 yürüyüşü |
 | F11 Entegrasyon ve dayanıklılık | Açık | Tüm ekip | T01–T12 kanıtları |
 | F12 Paketleme ve demo | Açık | Koray + Tüm ekip | Temiz kurulum ve geri yükleme kaydı |
 | F13 Rapor ve teslim | Açık | Tüm ekip | Kaynak kod, rapor, poster, sunum |
@@ -439,7 +439,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F10.14** Dataset değiştiğinde önceki model/entity seçimlerini geçersiz kıl; dataset'ler arası sonuç karışmasını engelle.
 - [x] **F10.15** Klavye navigasyonu, form label'ları, okunur hata metinleri ve dar ekran davranışını kontrol et.
 - [x] **F10.16** Mock-up'taki P001/C001, örnek puanlar, sabit tarihler ve sahte başarı mesajlarını canlı akıştan çıkar.
-- [ ] **F10.17** Fixture tabanlı UI testlerinden gerçek API ile UC walkthrough'a geç; ekran görüntülerini kanıta bağla.
+- [x] **F10.17** Fixture tabanlı UI testlerinden gerçek API ile UC walkthrough'a geç; ekran görüntülerini kanıta bağla.
 
 **Kabul:** Kullanıcı upload, history, training, evaluation, forecast ve saved-run akışlarını arayüzden tamamlıyor; boş ve hata durumları ayrı; ekran kimlik/tarih/birimleri backend ile tutarlı.
 

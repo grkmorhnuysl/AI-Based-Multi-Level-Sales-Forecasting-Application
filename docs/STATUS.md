@@ -175,3 +175,7 @@ F10.01 kapsamında ortak üst alandaki aktif veri kümesi kimliği satış
 geçmişine bağlanıyor. Yükleme ve çalışma başlatma işlemleri seçimi
 güncelliyor. Menü geçmiş, eğitim, tahmin ve kayıtlı tahmin bağlantılarına
 seçili veri kümesini taşıyor.
+
+F10.17 ve F10 tamamlandı. UC-01–UC-11 yürüyüşü sentetik satış
+verisiyle gerçek API, worker ve PostgreSQL üzerinde geçti. Dokuz
+Chrome testi başarılı. [T09 yürüyüşü ve ekran görüntüleri](evidence/F10.md)

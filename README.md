@@ -284,5 +284,6 @@ kaydedilir.
 
 ## Sonraki iş
 
-F10 ile React arayüzünü gerçek API akışlarıyla tamamla.
+F11 entegrasyon, dayanıklılık ve performans doğrulamasına geç.
+[F10 arayüz yürüyüşü ve ekran görüntüleri](docs/evidence/F10.md)
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.
