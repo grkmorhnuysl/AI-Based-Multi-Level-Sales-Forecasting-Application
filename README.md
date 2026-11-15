@@ -194,6 +194,18 @@ cirosunu ay ve kapsam etiketiyle döndürür. `target=quantity` miktarı seçer.
 şirket serisinin uygunluğunu ölçer. Eşikler ilk gözlemden sonra en az 12
 tam kapsanan ay ve bunların en az 6'sında pozitif satıştır.
 
+## Aylık analiz raporu
+
+Kaynak CSV ve profilini ürettikten sonra proje kökünde çalıştır.
+
+```powershell
+uv run --project backend --locked --extra analysis python -m app.monthly_analysis data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/f04
+```
+
+Komut JSON ve PNG üretir. Betimsel istatistikler tüm tarihsel pencereyi,
+uygun seri ve feature sayımı geliştirme cutoff'una kadar olan kayıtları kullanır.
+[Gerçek veri raporu](docs/evidence/F04.md)
+
 ## Sonraki iş
 
 F04 aylık EDA raporunu, geliştirme cutoff kohortunu ve feature satırı sayımını tamamla.

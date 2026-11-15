@@ -18,6 +18,9 @@ dependencies = [
 data = [
     "openpyxl>=3.1.5",
 ]
+analysis = [
+    "matplotlib>=3.11.2",
+]
 
 [dependency-groups]
 dev = [

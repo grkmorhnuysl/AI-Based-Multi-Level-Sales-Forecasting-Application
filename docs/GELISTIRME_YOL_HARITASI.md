@@ -313,8 +313,8 @@ UCI'nin kaynak sayfası veri dönemini, alanları ve atıf gerektiren CC BY 4.0 
 - [x] **F04.07** Eksik müşteri/ülke için historical unknown bucket üret; named forecast seçiminde bu bucket'ı kapat.
 - [x] **F04.08** Şirket toplamıyla müşteri toplamı farkının eksik kimliklerden kaynaklanabileceğini coverage alanlarıyla göster.
 - [ ] **F04.09** Kısmi Aralık 2011'i tarihsel görünümde etiketle, eğitim/skor serilerinden çıkar.
-- [ ] **F04.10** Aylık grafik, hareketli ortalama, ay bazında dağılım, sıfır satış oranları ve seri uzunluklarını raporla; iki yıllık kayıttan güçlü mevsimsellik iddiası üretme.
-- [ ] **F04.11** Geliştirme cutoff'unda scope başına uygun entity ve feature satırı sayılarını çıkar; XGBoost yapılabilirliğini erken karara bağla.
+- [x] **F04.10** Aylık grafik, hareketli ortalama, ay bazında dağılım, sıfır satış oranları ve seri uzunluklarını raporla; iki yıllık kayıttan güçlü mevsimsellik iddiası üretme.
+- [x] **F04.11** Geliştirme cutoff'unda scope başına uygun entity ve feature satırı sayılarını çıkar; XGBoost yapılabilirliğini erken karara bağla.
 - [x] **F04.12** Tarihsel sorgu filtreleri, geçersiz aralık, boş sonuç, eksik boyut ve bilinmeyen entity durumlarını API üzerinden ayır.
 - [ ] **F04.13** Tarihsel analiz ile model için öğrenilen dönüşümleri ayır; tüm dönem EDA'sını test sonucuna göre ayar değiştirme gerekçesi olarak kullanma.
 

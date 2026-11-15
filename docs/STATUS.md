@@ -68,5 +68,5 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
   cutoff bazlı uygunluk PostgreSQL ve API üzerinden doğrulandı.
 - F04.09 kapsamında kısmi ay tarihsel yanıtta etiketleniyor ve uygunluk
   sayımına girmiyor. Eğitim ve skor akışına bağlanması açık.
-- Aylık EDA, geliştirme kohortu ve feature satırı sayımı açık.
+- F04.10–11 tamamlandı. Aylık grafik, hareketli ortalama, seri uzunluğu ve sıfır oranı raporlandı. Ülke, ürün ve müşteri geliştirme cutoff'unda pooled model asgari eşiklerini geçti.
   [F04 doğrulaması](evidence/F04.md)
