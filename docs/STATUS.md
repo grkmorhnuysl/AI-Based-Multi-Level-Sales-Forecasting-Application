@@ -204,3 +204,8 @@ F12.04–06 ve T12 doğrulandı. Volume'lar normal kapatma ve açmada
 korundu. Eşleşen DB/model yedeği boş Compose projesine geri
 yüklendi. Eski çalışma yanıtı ve aynı modelden yeniden üretilen
 12 nokta ile model checksum'u eşleşti.
+
+F12.01, F12.08 ve F12.10 tamamlandı. Varsayılan yerel Compose
+kurulumu hazır imajlarla ve derlenmiş ön yüzle açıldı. Dokuz
+Chrome testi geçti. Dört kapsam için hazır sentetik demo yedeği
+üretildi ve ayrı boş projede doğrulandı. [Demo kılavuzu](DEMO.md)

@@ -34,7 +34,8 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
   await capture("uc-02-validation");
 
   // A unique invoice suffix keeps this test independent of earlier demo runs.
-  const multiScope = csv.toString().replaceAll(/,001,,,1,/g, ",001,DEMO-CUSTOMER,United Kingdom,1,");
+  const multiScope = csv.toString().replaceAll(/,001,,,1,/g, ",001,DEMO-CUSTOMER,United Kingdom,1,").trimEnd()
+    + "\n2009-12-01,DEMO-SPARSE,001,DEMO-SPARSE,United Kingdom,1,1.0000,1.0000,Company demo,27,Synthetic\n";
   await upload(Buffer.from(multiScope.replace("DEMO2,", `DEMO2-${randomUUID()},`)));
   const activeDataset = page.getByRole("banner").locator(".active-dataset");
   await expect(activeDataset.getByRole("link")).toHaveAttribute("href", /\/history\?dataset=/);
@@ -118,6 +119,12 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
     await page.goto(history);
     await page.getByRole("link", { name: "Model eğitimine geç" }).click();
     await page.getByLabel("Tahmin kapsamı").selectOption(scope);
+    if (scope === "customer") {
+      await page.getByLabel("Müşteri kimliği").fill("DEMO-SPARSE");
+      await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+      await expect(page.getByRole("alert")).toContainText("Series is ineligible");
+      await capture("uc-08-sparse-customer");
+    }
     await page.getByLabel(label + " kimliği").fill(entity);
     await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
     await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });

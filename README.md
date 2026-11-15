@@ -4,7 +4,9 @@ Yapay zekâ tabanlı çok seviyeli satış tahmin sistemi.
 
 ## Mevcut aşama
 
-F00 sözleşmeleri, React arayüzü ve PostgreSQL, API ve worker servis iskeletleri hazır. İlk uygulama hedefi canonical CSV → atomik kayıt → şirket baseline → saklanan 12 aylık sonuçtur.
+React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
+12 aylık tahmin üretilebiliyor. Paketleme ve demo çalışmaları
+[F12 doğrulama kaydında](docs/evidence/F12.md) izleniyor.
 
 ## Klasörler
 
@@ -32,8 +34,12 @@ Invoke-RestMethod http://127.0.0.1:8000/api/v1/health/ready
 
 Arayüz için ayrı bir terminalde `frontend` klasöründe `npm ci` ve `npm run dev` çalıştır.
 Geliştirme adresi varsayılan olarak `http://localhost:5173`. Üretim derlemesi için
-`npm run build` kullan. Worker şu an iş yürütmeden bekler.
-`docker compose down` servisleri durdurur ve veritabanı volume'unu korur.
+`npm run build` kullan. Worker eğitim ve tahmin kuyruğunu işler.
+`docker compose down` servisleri durdurur, veritabanı ve model
+volume'larını korur.
+
+Önceden hazırlanmış imajlarla çalışma, demo yedeği ve sunum sırası için
+[yerel demo kılavuzuna](docs/DEMO.md) bak.
 
 Uygulama istek logları JSON olarak yazılır. `X-Request-ID` yanıt başlığındaki
 kimlikle API logundaki `request_id` alanı eşleştirilebilir. Log seviyesini

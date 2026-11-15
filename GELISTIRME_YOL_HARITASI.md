@@ -464,16 +464,16 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Koray; tüm ekip doğrular. **Ön koşul:** F11. **Çıktı:** Teslime aday sürüm.
 
-- [ ] **F12.01** Compose production/demo profilini hazırla; DB ve worker dışarı açık port yayınlamasın.
+- [x] **F12.01** Compose production/demo profilini hazırla; DB ve worker dışarı açık port yayınlamasın.
 - [x] **F12.02** Uygulama portlarını varsayılan localhost'a bağla; auth olmayan demoyu herkese açık servis olarak sunma.
 - [x] **F12.03** Migration'ı kontrollü tek başlangıç işi olarak çalıştır; API ve worker aynı anda migration yarışı yapmasın.
 - [x] **F12.04** Veri/model volume'larını yeniden başlatmalarda koru; normal başlatma komutu reset/silme yapmasın.
 - [x] **F12.05** DB ve model volume'u için eşleşen backup manifesti üret; snapshot sırasında yazıları durdur veya tutarlılığı sağlayan prosedür uygula.
 - [x] **F12.06** Boş test ortamına geri yükle; eski run, model checksum ve sonuçların korunduğunu göster.
 - [ ] **F12.07** README üzerinden farklı ekip üyesine temiz kurulum yaptır; yerel mutlak yol ve notebook bağımlılıklarını gider.
-- [ ] **F12.08** Veri indirme ve tam eğitim uzun sürerse önceden hazırlanmış demo snapshot'ını ayrı seçenek olarak belgele; bu sonuçların hash/deney kaydını koru.
+- [x] **F12.08** Veri indirme ve tam eğitim uzun sürerse önceden hazırlanmış demo snapshot'ını ayrı seçenek olarak belgele; bu sonuçların hash/deney kaydını koru.
 - [ ] **F12.09** 8–10 dakikalık demo akışını prova et: geçerli yükleme, hatalı yükleme, geçmiş, eğitim durumu, dört scope, sparse müşteri, kayıtlı sonuç.
-- [ ] **F12.10** Ağ gerekmeyen yerel demo hazırlığı, servis kontrol listesi ve hata durumunda geri dönüş adımlarını yaz.
+- [x] **F12.10** Ağ gerekmeyen yerel demo hazırlığı, servis kontrol listesi ve hata durumunda geri dönüş adımlarını yaz.
 - [ ] **F12.11** Release etiketi, kaynak revision'ı, dependency lock ve kanıt dizinini eşleştir.
 
 **Kabul:** Yeni ortamda kurulum ve backup restore çalışıyor; demo veri kaybı olmadan tekrar edilebiliyor; T12 kanıtı hazır.
