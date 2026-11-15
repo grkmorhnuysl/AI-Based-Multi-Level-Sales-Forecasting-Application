@@ -399,11 +399,11 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 
 **Sorumlu:** Görkem; kayıt/worker entegrasyonu Koray. **Ön koşul:** F04, F05; yayın için F06. **Çıktı:** Ölçülmüş model karşılaştırması ve final model sürümleri.
 
-- [ ] **F09.01** Geliştirme cutoff'unda kohortu dondur; en az 20 uygun entity ve en az 100 feature satırı şartını scope başına denetle.
-- [ ] **F09.02** Scope ve target başına ayrı pooled eğitim tablosu üret; şirket/ürün/müşteri toplamlarını aynı tabloya karıştırma.
-- [ ] **F09.03** Entity içinde lag 1/2/3, bir ay kaydırılmış önceki üç ay ortalaması, ay sin/cos özelliklerini üret.
-- [ ] **F09.04** Entity encoding'i yalnızca fit verisinde öğren; bilinmeyen kategori davranışını kaydet; target encoding kullanılıyorsa leakage riski doğurduğu için ayrı protokol olmadan ekleme.
-- [ ] **F09.05** Eksik ilk lag satırlarını at; gelecek bilgiyle doldurma. Aynı seri/tarih için duplicate feature satırı oluşmasın.
+- [x] **F09.01** Geliştirme cutoff'unda kohortu dondur; en az 20 uygun entity ve en az 100 feature satırı şartını scope başına denetle.
+- [x] **F09.02** Scope ve target başına ayrı pooled eğitim tablosu üret; şirket/ürün/müşteri toplamlarını aynı tabloya karıştırma.
+- [x] **F09.03** Entity içinde lag 1/2/3, bir ay kaydırılmış önceki üç ay ortalaması, ay sin/cos özelliklerini üret.
+- [x] **F09.04** Entity encoding'i yalnızca fit verisinde öğren; bilinmeyen kategori davranışını kaydet; target encoding kullanılıyorsa leakage riski doğurduğu için ayrı protokol olmadan ekleme.
+- [x] **F09.05** Eksik ilk lag satırlarını at; gelecek bilgiyle doldurma. Aynı seri/tarih için duplicate feature satırı oluşmasın.
 - [ ] **F09.06** Dört sabit hyperparameter konfigürasyonunu çalıştır; seed ve thread sayısını kaydet.
 - [ ] **F09.07** Çok adımlı tahminde önceki tahmini history'ye ekle; sonraki lag/rolling değerini buradan üret.
 - [ ] **F09.08** Negatif sonuçları sıfıra kırpma kuralını validation, test ve inference'da aynı uygula.

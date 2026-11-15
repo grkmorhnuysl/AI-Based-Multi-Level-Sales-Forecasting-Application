@@ -105,3 +105,11 @@ cutoff'unda uygun entity istiyor. Model eşleşmesi API ve worker'da
 doğrulanıyor. Arayüzde kapsam seçimi ve filtrelenebilir tahmin geçmişi
 açıldı. Gerçek UCI verisinde dört kapsam da 12 mali ay üretti.
 [Doğrulama](evidence/F08.md)
+
+## F09 pooled feature hazırlığı
+
+F09.01–05 tamamlandı. Kasım 2010 cutoff'unda ülke, ürün ve müşteri
+kapsamlarının ciro kohortları ve feature tabloları ayrı üretildi.
+Entity kodları yalnız fit satırlarından öğrenildi. Kanonik veri ve feature
+SHA-256 değerleri sabit manifestlere kaydedildi. Aday modeller ve bağımsız
+test aşamaları açık. [Feature doğrulaması](evidence/F09.md)

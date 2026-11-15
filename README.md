@@ -255,6 +255,17 @@ Varsayılan arayüz `http://127.0.0.1:5173`. Farklı adres
 `PLAYWRIGHT_CHANNEL=chrome` kullanılabilir. Chromium kurulumu için
 `frontend` dizininde `npx playwright install chromium` çalıştır.
 
+## Pooled ciro feature tabloları
+
+```powershell
+uv run --project backend --locked python -m app.pooled_features data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/f09
+```
+
+Komut, Kasım 2010 dahil ülke, ürün ve müşteri için ayrı feature CSV ve
+kohort manifestleri üretir. Gerçek kimlik içerebilen manifestler yerel
+artifact dizinindedir. Aynı dizine tekrar çalıştırıldığında aynı baytlar
+kabul edilir. Yeni veri veya konfigürasyon için yeni çıktı dizini kullan.
+
 ## Sonraki iş
 
 F09 için pooled XGBoost validation, kilitli model seçimi ve bağımsız test akışını tamamla.
