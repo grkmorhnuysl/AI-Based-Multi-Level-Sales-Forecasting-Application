@@ -474,7 +474,7 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F12.08** Veri indirme ve tam eğitim uzun sürerse önceden hazırlanmış demo snapshot'ını ayrı seçenek olarak belgele; bu sonuçların hash/deney kaydını koru.
 - [ ] **F12.09** 8–10 dakikalık demo akışını prova et: geçerli yükleme, hatalı yükleme, geçmiş, eğitim durumu, dört scope, sparse müşteri, kayıtlı sonuç.
 - [x] **F12.10** Ağ gerekmeyen yerel demo hazırlığı, servis kontrol listesi ve hata durumunda geri dönüş adımlarını yaz.
-- [ ] **F12.11** Release etiketi, kaynak revision'ı, dependency lock ve kanıt dizinini eşleştir.
+- [x] **F12.11** Release etiketi, kaynak revision'ı, dependency lock ve kanıt dizinini eşleştir.
 
 **Kabul:** Yeni ortamda kurulum ve backup restore çalışıyor; demo veri kaybı olmadan tekrar edilebiliyor; T12 kanıtı hazır.
 

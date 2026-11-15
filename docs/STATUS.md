@@ -209,3 +209,7 @@ F12.01, F12.08 ve F12.10 tamamlandı. Varsayılan yerel Compose
 kurulumu hazır imajlarla ve derlenmiş ön yüzle açıldı. Dokuz
 Chrome testi geçti. Dört kapsam için hazır sentetik demo yedeği
 üretildi ve ayrı boş projede doğrulandı. [Demo kılavuzu](DEMO.md)
+
+F12.11 kapsamında `v0.1.0-rc.1` aday etiketi, kaynak commit'i,
+bağımlılık kilitleri ve kanıt dizini ile eşleştirildi. F12.07 ve
+F12.09 için ekip üyesiyle kurulum ve süre tutulan canlı prova açık.

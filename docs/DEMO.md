@@ -75,3 +75,18 @@ model SHA-256 değeri yedekten korunur. [Geri yükleme kanıtı](evidence/F12.md
 - Eğitim ilerlemiyorsa `docker compose logs worker` çıktısında çalışma kimliğini arayın. Sunumu hazır tahmine geçerek sürdürebilirsiniz.
 - Model dosyası kayıpsa eşleşen DB/model yedeğini yeni boş bir projede geri yükleyin. Başlamadan önce kaynak projenin portuyla çakışmadığını kontrol edin.
 - Yerel imaj veya derlenmiş ön yüz eksikse bunları bağlantı varken hazırlayın. Demo günü yeniden indirme gerekmemesi için aynı bilgisayarda yukarıdaki başlangıcı önceden deneyin.
+
+## Sürüm adayı doğrulaması
+
+Depo kökünde `node scripts/check-release.mjs HEAD <yedek-dizini>`
+çalıştırın. Komut çalışma ağacındaki değişiklikler yerine verilen Git
+referansındaki dosyaları okur. Demo kaynak commit'ini, çalışma zamanı
+dosyalarını, iki bağımlılık kilidini ve kanıt dizinini doğrular.
+Yedek dizini verilirse dump ve model arşivini de commit'teki manifestle
+karşılaştırır.
+
+Aday etiketi `v0.1.0-rc.1`. Etiketi aynı komutun ilk
+argümanı olarak doğrulayabilirsiniz. Canlı prova ve ekip üyesinin temiz
+kurulum kaydı açık. Hazır yedeğin ait olduğu
+deney ile yeni sürümün uygulama dosyaları ayrışırsa demo kanıtını
+yeniden üretin.
