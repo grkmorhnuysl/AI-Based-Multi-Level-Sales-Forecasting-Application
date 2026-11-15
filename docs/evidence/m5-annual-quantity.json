@@ -1,0 +1,154 @@
+{
+  "dataset": "M5 Forecasting Accuracy",
+  "measure": "units",
+  "level": "item within store",
+  "store": "CA_1",
+  "calendar_sha256": "d12b5914ef03e66649adf5dd9e996e6602251c22b7a6af8f1f7e3aa12f8860f5",
+  "sales_sha256": "c21a519596680feb86f27a9e62f6c8b583f8be60c2c195f080ae8ca2990af2b7",
+  "item_store_series": 3049,
+  "items": 3049,
+  "development_fit": {
+    "start": "2012-12",
+    "end": "2013-11"
+  },
+  "validation": {
+    "start": "2013-12",
+    "end": "2014-11",
+    "horizon": 12
+  },
+  "test_fit": {
+    "start": "2012-12",
+    "end": "2014-11"
+  },
+  "test": {
+    "start": "2014-12",
+    "end": "2015-11",
+    "horizon": 12
+  },
+  "result": {
+    "cohort_size": 1868,
+    "selected_on_validation": "quarter_seasonal_median",
+    "validation": {
+      "seasonal_naive": {
+        "observations": 22416,
+        "zero_actuals": 2194,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 52.24122301874729,
+        "bias_percent": 11.163768376154463,
+        "mae_units": 26.609207708779444,
+        "rmse_units": 74.58035226258794
+      },
+      "median_12": {
+        "observations": 22416,
+        "zero_actuals": 2194,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 45.137747259725074,
+        "bias_percent": 8.93870454953515,
+        "mae_units": 22.991033190578158,
+        "rmse_units": 60.45942615441178
+      },
+      "half_seasonal_median": {
+        "observations": 22416,
+        "zero_actuals": 2194,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 46.10743016294947,
+        "bias_percent": 10.051236462844805,
+        "mae_units": 23.48494379014989,
+        "rmse_units": 61.87010909011128
+      },
+      "quarter_seasonal_median": {
+        "observations": 22416,
+        "zero_actuals": 2194,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 44.88673238363411,
+        "bias_percent": 9.494970506189977,
+        "mae_units": 22.86317808708066,
+        "rmse_units": 59.551721303926456
+      }
+    },
+    "test": {
+      "seasonal_naive": {
+        "observations": 22416,
+        "zero_actuals": 2020,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 51.2503823269318,
+        "bias_percent": 5.505138196747518,
+        "mae_units": 24.74241613133476,
+        "rmse_units": 63.46503432384905
+      },
+      "quarter_seasonal_median": {
+        "observations": 22416,
+        "zero_actuals": 2020,
+        "mape_percent": null,
+        "mape_reason": "ZeroActual",
+        "wape_percent": 45.38962233029535,
+        "bias_percent": 4.70128138430533,
+        "mae_units": 21.912986259814417,
+        "rmse_units": 56.61101550914156
+      }
+    },
+    "test_passed_relative_gate": true
+  },
+  "diagnostics": {
+    "items_by_error_change": {
+      "improved": 1454,
+      "tied": 19,
+      "worsened": 395
+    },
+    "monthly_wape_percent": {
+      "2014-12": {
+        "seasonal_naive": 56.40337513184109,
+        "quarter_seasonal_median": 46.46563342318059
+      },
+      "2015-01": {
+        "seasonal_naive": 52.11875042785752,
+        "quarter_seasonal_median": 40.12918444652352
+      },
+      "2015-02": {
+        "seasonal_naive": 48.459793482168315,
+        "quarter_seasonal_median": 42.01587311425419
+      },
+      "2015-03": {
+        "seasonal_naive": 50.14853696671879,
+        "quarter_seasonal_median": 43.39499106544561
+      },
+      "2015-04": {
+        "seasonal_naive": 51.56304059106483,
+        "quarter_seasonal_median": 43.6983125188335
+      },
+      "2015-05": {
+        "seasonal_naive": 51.939622803441544,
+        "quarter_seasonal_median": 45.60031218486493
+      },
+      "2015-06": {
+        "seasonal_naive": 50.52844298435203,
+        "quarter_seasonal_median": 45.19254668453359
+      },
+      "2015-07": {
+        "seasonal_naive": 51.69274775292042,
+        "quarter_seasonal_median": 44.9041402636991
+      },
+      "2015-08": {
+        "seasonal_naive": 52.89314578961584,
+        "quarter_seasonal_median": 48.11776713552596
+      },
+      "2015-09": {
+        "seasonal_naive": 55.13929764776172,
+        "quarter_seasonal_median": 50.02198999800845
+      },
+      "2015-10": {
+        "seasonal_naive": 45.57434163336407,
+        "quarter_seasonal_median": 43.862204119274516
+      },
+      "2015-11": {
+        "seasonal_naive": 48.672661612417194,
+        "quarter_seasonal_median": 51.18219812020185
+      }
+    }
+  }
+}
