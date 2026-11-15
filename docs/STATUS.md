@@ -77,3 +77,14 @@ Kanıt: [F00 kontrolleri](evidence/F00.md).
 - Gerçek UCI validation penceresinde seasonal naive seçildi. Bağımsız
   test aşaması sentetik veriyle doğrulandı. Gerçek test sonucu üretilmedi.
   [Deney doğrulaması](evidence/F05.md)
+
+## F06 kalıcı işler
+
+- F06.04–05 ve F06.10 için PostgreSQL iş alma, deneme sahipliği ve
+  atomik tahmin kaydı eklendi. Eşzamanlı iki bağlantıdan biri işi aldı.
+- Süresi dolan lease yeniden uzatılamıyor ve eski attempt yazamıyor.
+  Kurtarma işlemi süresi dolan çalışmayı `Failed` olarak işaretliyor.
+- Tahmin noktaları tam 12 aylık mali dönemle eşleştiğinde
+  `Completed` ve tüm noktalar aynı transaction'da yazılıyor.
+- Servis worker'ının bu işlemleri çağırması, job API uçları ve model
+  artifact yayınlama akışı açık. [F06 doğrulaması](evidence/F06.md)
