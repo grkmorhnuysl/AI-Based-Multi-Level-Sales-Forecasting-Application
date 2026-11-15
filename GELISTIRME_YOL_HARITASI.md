@@ -404,12 +404,12 @@ PostgreSQL belgeleri `SKIP LOCKED` kullanımını kuyruk benzeri tablolarda kili
 - [x] **F09.03** Entity içinde lag 1/2/3, bir ay kaydırılmış önceki üç ay ortalaması, ay sin/cos özelliklerini üret.
 - [x] **F09.04** Entity encoding'i yalnızca fit verisinde öğren; bilinmeyen kategori davranışını kaydet; target encoding kullanılıyorsa leakage riski doğurduğu için ayrı protokol olmadan ekleme.
 - [x] **F09.05** Eksik ilk lag satırlarını at; gelecek bilgiyle doldurma. Aynı seri/tarih için duplicate feature satırı oluşmasın.
-- [ ] **F09.06** Dört sabit hyperparameter konfigürasyonunu çalıştır; seed ve thread sayısını kaydet.
-- [ ] **F09.07** Çok adımlı tahminde önceki tahmini history'ye ekle; sonraki lag/rolling değerini buradan üret.
-- [ ] **F09.08** Negatif sonuçları sıfıra kırpma kuralını validation, test ve inference'da aynı uygula.
-- [ ] **F09.09** Validation'da en iyi XGBoost'u seç; baseline'a göre en az %5 MAE azalması ve kötüleşmeyen RMSE şartıyla terfi ettir.
-- [ ] **F09.10** Aday ve baseline aynı entity-month kohortunda skorlansın; başarısız tahminleri karşılaştırmadan sessizce çıkarma.
-- [ ] **F09.11** Seçim metadata'sını değişmez kaydet; bağımsız testten önce yöntem, encoding, özellikler ve parametreleri kilitle.
+- [x] **F09.06** Dört sabit hyperparameter konfigürasyonunu çalıştır; seed ve thread sayısını kaydet.
+- [x] **F09.07** Çok adımlı tahminde önceki tahmini history'ye ekle; sonraki lag/rolling değerini buradan üret.
+- [x] **F09.08** Negatif sonuçları sıfıra kırpma kuralını validation, test ve inference'da aynı uygula.
+- [x] **F09.09** Validation'da en iyi XGBoost'u seç; baseline'a göre en az %5 MAE azalması ve kötüleşmeyen RMSE şartıyla terfi ettir.
+- [x] **F09.10** Aday ve baseline aynı entity-month kohortunda skorlansın; başarısız tahminleri karşılaştırmadan sessizce çıkarma.
+- [x] **F09.11** Seçim metadata'sını değişmez kaydet; bağımsız testten önce yöntem, encoding, özellikler ve parametreleri kilitle.
 - [ ] **F09.12** Kilitli yöntemi 18 aylık geçmişle refit et; Haziran–Kasım 2011 testini bir kez değerlendir. Baseline karşılaştırmasını da aynı protokolle raporla.
 - [ ] **F09.13** Test başarısız veya baseline'dan kötü çıkarsa dürüstçe raporla; test sonucuna göre eski deneyi tekrar tune etme.
 - [ ] **F09.14** Seçili yöntemi 24 tam ayla demo için yeniden fit et; evaluation modelinden ayrı ModelVersion oluştur.

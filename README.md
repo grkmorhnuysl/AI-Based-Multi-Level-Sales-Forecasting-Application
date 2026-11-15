@@ -266,6 +266,22 @@ kohort manifestleri üretir. Gerçek kimlik içerebilen manifestler yerel
 artifact dizinindedir. Aynı dizine tekrar çalıştırıldığında aynı baytlar
 kabul edilir. Yeni veri veya konfigürasyon için yeni çıktı dizini kullan.
 
+## XGBoost karşılaştırması ve bağımsız test
+
+Validation dört XGBoost adayını naive ve seasonal naive ile aynı
+entity-ay çiftlerinde karşılaştırır. Seçim ve validation dosyasının
+SHA-256 değeri `selection.json` içine yazılır. Test aşaması aynı kaynak,
+özellik kodu ve kilitli konfigürasyon ile çalışır.
+
+```powershell
+uv run --project backend --locked --extra forecasting python -m app.pooled_experiment validation data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/f09-experiment
+uv run --project backend --locked --extra forecasting python -m app.pooled_experiment test data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/f09-experiment
+```
+
+Tahmin satırları gerçek kimlik içerebildiği için raporlar yerel, Git'in
+yok saydığı artifact dizinine yazılır. Test sonucu aynı dizinde bir kez
+kaydedilir.
+
 ## Sonraki iş
 
 F09 için pooled XGBoost validation, kilitli model seçimi ve bağımsız test akışını tamamla.

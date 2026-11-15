@@ -22,7 +22,7 @@ class Snapshot:
     series: dict[str, dict[str, Series]]
 
 
-def load_snapshot(csv_path: Path, profile_path: Path) -> Snapshot:
+def load_snapshot(csv_path: Path, profile_path: Path, *, through: str | None = None) -> Snapshot:
     profile = json.loads(profile_path.read_text(encoding="utf-8-sig"))
     by_scope = {scope: defaultdict(Counter) for scope in ("company", *DIMENSIONS)}
     with csv_path.open("rb") as source:
@@ -32,6 +32,8 @@ def load_snapshot(csv_path: Path, profile_path: Path) -> Snapshot:
         with io.TextIOWrapper(source, encoding="utf-8-sig", newline="") as stream:
             for row in csv.DictReader(stream):
                 month = row["sale_date"][:7]
+                if through is not None and month > through:
+                    continue
                 units = money_units(row["revenue"])
                 by_scope["company"]["company"][month] += units
                 for scope, field in DIMENSIONS.items():

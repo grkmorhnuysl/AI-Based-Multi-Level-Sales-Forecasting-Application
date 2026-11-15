@@ -21,6 +21,9 @@ data = [
 analysis = [
     "matplotlib>=3.11.2",
 ]
+forecasting = [
+    "xgboost>=3.4.1",
+]
 
 [dependency-groups]
 dev = [

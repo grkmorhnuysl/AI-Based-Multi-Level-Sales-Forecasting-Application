@@ -111,5 +111,4 @@ açıldı. Gerçek UCI verisinde dört kapsam da 12 mali ay üretti.
 F09.01–05 tamamlandı. Kasım 2010 cutoff'unda ülke, ürün ve müşteri
 kapsamlarının ciro kohortları ve feature tabloları ayrı üretildi.
 Entity kodları yalnız fit satırlarından öğrenildi. Kanonik veri ve feature
-SHA-256 değerleri sabit manifestlere kaydedildi. Aday modeller ve bağımsız
-test aşamaları açık. [Feature doğrulaması](evidence/F09.md)
+SHA-256 değerleri sabit manifestlere kaydedildi. F09.06–11 tamamlandı. Dört XGBoost adayı validation ile karşılaştırıldı ve üç kapsamda seasonal naive seçimi bağımsız testten önce kilitlendi. [Feature doğrulaması](evidence/F09.md)
