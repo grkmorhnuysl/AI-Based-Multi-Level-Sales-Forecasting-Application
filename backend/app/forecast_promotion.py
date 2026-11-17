@@ -6,7 +6,8 @@ import json
 import math
 from pathlib import Path
 
-from app.baselines import Baseline, future_months, metrics
+from app.baselines import Baseline, future_months
+from app.forecast_metrics import ForecastObservation, summarize
 from app.median_model import MEDIAN_12, fit_median
 from app.model_series import covered_series, indexed_month, load_snapshot, month_index
 from app.pooled_features import prepare_pooled_features
@@ -68,6 +69,7 @@ def score_partition(snapshot, scope, entities, fit, scoring, methods):
     ):
         raise ValueError("Expected a complete scoring window immediately after fit")
     actuals = []
+    observation_keys = []
     forecasts = {method: [] for method in methods}
     expected_months = month_index(fit["end"]) - month_index(fit["start"]) + 1
     for entity in entities:
@@ -76,17 +78,39 @@ def score_partition(snapshot, scope, entities, fit, scoring, methods):
         if len(training) != expected_months:
             raise ValueError("Incomplete training window for a frozen cohort member")
         actuals.extend(source.get(month, 0) for month in months)
+        observation_keys.extend((entity, month, step) for step, month in enumerate(months, start=1))
         predicted = predict_candidates(training, len(months))
         for method in methods:
             forecasts[method].extend(predicted[method])
-    volume = sum(actuals)
     results = {}
     for method, predicted in forecasts.items():
-        result = metrics(actuals, predicted)
-        absolute_error = sum(abs(a - p) for a, p in zip(actuals, predicted, strict=True))
-        result["wape_percent"] = 100 * absolute_error / volume if volume else None
-        result["bias_percent"] = 100 * (sum(predicted) - volume) / volume if volume else None
-        results[method] = result
+        measured = summarize(
+            ForecastObservation(
+                "revenue-comparison",
+                scoring["start"],
+                scope,
+                entity,
+                fit["end"],
+                month,
+                step,
+                actual / 10_000,
+                forecast / 10_000,
+                "GBP",
+            )
+            for (entity, month, step), actual, forecast in zip(
+                observation_keys, actuals, predicted, strict=True
+            )
+        )
+        results[method] = {
+            "observations": measured["observations"],
+            "zero_actuals": measured["zero_actuals"],
+            "mae_gbp": measured["mae"],
+            "rmse_gbp": measured["rmse"],
+            "mape_percent": measured["mape_percent"],
+            "mape_reason": measured["mape_reason"],
+            "wape_percent": measured["wape_percent"],
+            "bias_percent": measured["bias_percent"],
+        }
     return results
 
 
