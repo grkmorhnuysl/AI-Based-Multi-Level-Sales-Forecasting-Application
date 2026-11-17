@@ -1,0 +1,19 @@
+{
+  "version": "2",
+  "periods": [
+    {
+      "source_id": "online-retail-ii",
+      "start": "2009-12",
+      "end": "2011-11",
+      "reason": "Training, repeated exploration and historical test; D00 inventory",
+      "evidence": "docs/evidence/D00-inventory.md"
+    },
+    {
+      "source_id": "m5",
+      "start": "2012-12",
+      "end": "2015-11",
+      "reason": "Annual quantity experiments already inspected; D00 inventory",
+      "evidence": "docs/evidence/m5-annual-quantity.md"
+    }
+  ]
+}

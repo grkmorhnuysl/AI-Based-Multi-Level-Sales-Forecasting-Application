@@ -326,6 +326,9 @@ kaydedilir.
 
 ## Sonraki iş
 
-Ekip üyesiyle temiz kurulum ve canlı demo provası kayıtlarını tamamla.
+Yeni geliştirmeleri [Tahmin Doğruluğu Yol Haritası](docs/TAHMIN_DOGRULUGU_YOL_HARITASI.md)
+üzerinden takip et. İlk adım D00 başlangıç ve deney envanteri; ardından
+deney v2, bağımsız veri ve ortak backtest çalışmalarıdır.
+Ekip üyesiyle temiz kurulum ve canlı demo provası kayıtları da yeni planın D09 aşamasında izlenir.
 [Teslim belgeleri](docs/delivery/README.md) · [Demo kılavuzu](docs/DEMO.md)
 Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

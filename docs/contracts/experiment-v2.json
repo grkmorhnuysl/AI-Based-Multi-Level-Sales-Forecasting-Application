@@ -1,0 +1,142 @@
+{
+  "version": "2",
+  "status": "draft",
+  "experiments": [
+    {
+      "experiment_id": "revenue-annual-v2",
+      "mode": "fixed_origin",
+      "horizon": 12,
+      "target": "revenue",
+      "unit": "GBP",
+      "scope": "product",
+      "data": {
+        "source_id": null,
+        "canonical_sha256": null,
+        "profile_sha256": null,
+        "complete_months": [],
+        "partial_months": [],
+        "test_unseen_attestation": null
+      },
+      "windows": {
+        "train": null,
+        "validation": null,
+        "test": null
+      },
+      "origins": {
+        "validation": [],
+        "test": []
+      },
+      "cohort": {
+        "cutoff": null,
+        "sha256": null,
+        "freeze": true,
+        "cold_start": "separate_report",
+        "minimum_complete_months": 12,
+        "minimum_nonzero_months": 6
+      },
+      "feature_version": "baselines-v2.1",
+      "candidates": [
+        "seasonal_naive",
+        "median_12",
+        "half_seasonal_median",
+        "quarter_seasonal_median"
+      ],
+      "candidate_budget": 4,
+      "reference": "seasonal_naive",
+      "incumbent": "seasonal_naive",
+      "seed": 42,
+      "metrics": [
+        "mae",
+        "rmse",
+        "wape_percent",
+        "bias_percent",
+        "by_entity",
+        "by_horizon",
+        "origin_totals",
+        "coverage"
+      ],
+      "acceptance": {
+        "selection_partition": "validation",
+        "minimum_relative_mae_improvement": 0.05,
+        "stretch_relative_mae_improvement": 0.1,
+        "require_rmse_no_worse": true,
+        "zero_reference_mae": "block_promotion",
+        "max_wape_percent": 30,
+        "max_absolute_bias_percent": 10,
+        "segment_max_relative_mae_degradation": {
+          "high_volume": 0.05,
+          "sparse": 0.1
+        },
+        "business_decision": "docs/decisions/D01-evaluation-policy.md#proje-kabul-sınırları--17-kasım-2026"
+      }
+    },
+    {
+      "experiment_id": "revenue-monthly-v2",
+      "mode": "rolling_origin",
+      "horizon": 1,
+      "target": "revenue",
+      "unit": "GBP",
+      "scope": "product",
+      "data": {
+        "source_id": null,
+        "canonical_sha256": null,
+        "profile_sha256": null,
+        "complete_months": [],
+        "partial_months": [],
+        "test_unseen_attestation": null
+      },
+      "windows": {
+        "train": null,
+        "validation": null,
+        "test": null
+      },
+      "origins": {
+        "validation": [],
+        "test": []
+      },
+      "cohort": {
+        "cutoff": null,
+        "sha256": null,
+        "freeze": true,
+        "cold_start": "separate_report",
+        "minimum_complete_months": 12,
+        "minimum_nonzero_months": 6
+      },
+      "feature_version": "baselines-v2.1",
+      "candidates": [
+        "seasonal_naive",
+        "median_12",
+        "half_seasonal_median",
+        "quarter_seasonal_median"
+      ],
+      "candidate_budget": 4,
+      "reference": "seasonal_naive",
+      "incumbent": "seasonal_naive",
+      "seed": 42,
+      "metrics": [
+        "mae",
+        "rmse",
+        "wape_percent",
+        "bias_percent",
+        "by_entity",
+        "by_horizon",
+        "origin_totals",
+        "coverage"
+      ],
+      "acceptance": {
+        "selection_partition": "validation",
+        "minimum_relative_mae_improvement": 0.05,
+        "stretch_relative_mae_improvement": 0.1,
+        "require_rmse_no_worse": true,
+        "zero_reference_mae": "block_promotion",
+        "max_wape_percent": 25,
+        "max_absolute_bias_percent": 5,
+        "segment_max_relative_mae_degradation": {
+          "high_volume": 0.05,
+          "sparse": 0.1
+        },
+        "business_decision": "docs/decisions/D01-evaluation-policy.md#proje-kabul-sınırları--17-kasım-2026"
+      }
+    }
+  ]
+}
