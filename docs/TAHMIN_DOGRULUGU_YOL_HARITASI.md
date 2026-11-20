@@ -109,7 +109,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 - [x] **D02.02** Ciro hedefini mevcut pozitif satış politikasıyla sürdür. Net ciro/iade dahil hedef gerekiyorsa ayrı veri sözleşmesi ve model hedefi aç; negatif değerleri mevcut metriklere sessizce sokma.
 - [ ] **D02.03** Aynı işletme ve hedef için en az **36 ardışık tam ay**, tercihen **48–60 ay** temin et. Kaynak, lisans/izin, zaman kapsamı, anonimleştirme ve hash manifesti oluştur. 36 ay mevcut yıllık aracın 12+12+12 minimumudur; çok origin ve lag-12 öğrenimi için daha uzun geçmiş tercih edilir.
 - [ ] **D02.04** Yeni veride mevcut dört boyutun hangilerinin gerçekten bulunduğunu kaydet. M5'i adet araştırması olarak koru; müşteri kimliği veya ciro varmış gibi dönüştürme. İlişkisiz veri kümelerini uzun geçmiş elde etmek için birleştirme.
-- [ ] **D02.05** Stok, promosyon, fiyat planı ve ürün yaşam döngüsü verisi varsa hangi tarihte bilinebildiğini kaydet. Stok bilgisi yokken sıfır satışın kesin sıfır talep olduğu varsayımını kanıt sayma.
+- [x] **D02.05** Stok, promosyon, fiyat planı ve ürün yaşam döngüsü verisi varsa hangi tarihte bilinebildiğini kaydet. Stok bilgisi yokken sıfır satışın kesin sıfır talep olduğu varsayımını kanıt sayma.
 
 **Çıktı:** `docs/evidence/D02-data-quality.md`, yerel veri manifesti. **Kabul:** Tam ay ve toplam kontrolleri geçer; bağımsız test pencere kaydı vardır.
 
@@ -222,4 +222,7 @@ Toplam tutarlılığı planında hiyerarşik ve çapraz grupları ayırmak için
 
 
 | 21 Kasım 2026 | D02.02 | Pozitif satış politikası ve net ciro reddi regresyonları; 22 test geçti. | [D02](evidence/D02-data-quality.md) | D02.03 bağımsız veri; D02.04 boyutlar |
+
+
+| 21 Kasım 2026 | D02.05 | Mevcut kaynakta dışsal alanlar ve bilinebilirlik sınırı hash bağlı kayda alındı; stok/promosyon/planlanan fiyat/yaşam döngüsü yok. | [D02](evidence/D02-data-quality.md) | D02.03/04 yeni veri; D03 ortak motor |
 

@@ -1,0 +1,25 @@
+{
+  "version": "1",
+  "source_id": "online-retail-ii",
+  "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
+  "evidence": ["backend/app/retail_workbook.py:ALIASES", "backend/app/canonical_csv.py:COLUMNS"],
+  "status": "retrospective_research_only",
+  "features": {
+    "inventory": {"present": false, "known_at": null, "future_use_allowed": false},
+    "promotion": {"present": false, "known_at": null, "future_use_allowed": false},
+    "planned_price": {"present": false, "known_at": null, "future_use_allowed": false},
+    "product_lifecycle": {"present": false, "known_at": null, "future_use_allowed": false},
+    "transaction_unit_price": {
+      "present": true,
+      "source_column": "Price/UnitPrice",
+      "canonical_column": "unit_price",
+      "event_date_column": "sale_date",
+      "known_at": null,
+      "availability_limitation": "Transaction date exists; ingestion/publication timestamp is not recorded.",
+      "research_use": "Only transactions strictly before origin; assumes historical data available at origin.",
+      "future_use_allowed": false
+    }
+  },
+  "zero_sales_interpretation": "Observed sales only; stockouts and zero demand cannot be distinguished.",
+  "new_source_requirement": "Record source, effective date and known-at timestamp before using external features."
+}

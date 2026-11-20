@@ -1,5 +1,22 @@
 # D02 veri kalitesi — 21 Kasım 2026
 
+## D02.05 — Özelliklerin bilinebilirliği
+
+[Özellik bulunabilirlik kaydı](../contracts/feature-availability-v1.json)
+mevcut dosyanın hash'ine bağlıdır. Kaynak adapter sütunları ve canonical
+sözleşme incelendi: stok, promosyon, planlanan fiyat ve ürün yaşam döngüsü
+alanları yok. İşlem fiyatı var; gelecek fiyat planı değildir. Satış tarihi
+var ancak sisteme geliş/yayın zamanı yok. Origin öncesi işlemlerin o anda
+bilindiği varsayımı yalnız geriye dönük araştırmada açıkça belirtilmelidir.
+Gelecek actual fiyatı özellik olarak kullanılamaz. Stoksuzluk ve sıfır talep
+ayrılamaz. Bu kayıt yeni veri geldiğinde yeniden yapılmalıdır.
+
+D02.03 halen ENGELLİ: aynı işletmede görülmemiş en az 36 tam aylık ciro
+verisi yok / Görkem / izinli kaynak ve hash manifesti temin edilecek.
+D02.04 yeni veri üzerinde açık: mevcut Online Retail II şirket, ülke,
+ürün ve kısmen müşteri boyutunu taşır; M5 yalnız ayrı adet araştırmasıdır,
+müşteri/GBP verisi veya uzatılmış Online Retail geçmişi olarak kullanılamaz.
+
 ## D02.01
 
 `backend/app/data_quality.py` kaynak profilinin canonical SHA-256 değerini,
