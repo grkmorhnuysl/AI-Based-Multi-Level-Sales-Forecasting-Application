@@ -1,0 +1,167 @@
+{
+  "schema_version": "data-quality-v1",
+  "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
+  "policy_version": "positive-sales-gbp-v1",
+  "currency": "GBP",
+  "currency_evidence": "source policy; canonical rows have no currency column",
+  "rows": 1041670,
+  "revenue_gbp": "20972594.5680",
+  "source_exclusions": {
+    "cancelled_invoice": 19494,
+    "nonpositive_price": 2750,
+    "nonpositive_quantity": 3457
+  },
+  "issues": {},
+  "duplicate_content_suspicions": 33759,
+  "duplicate_action": "retain; no proven business transaction key",
+  "unknown_identifiers": {
+    "invoice_no": {
+      "rows": 0,
+      "row_share": 0.0,
+      "revenue_share": 0.0
+    },
+    "product_id": {
+      "rows": 0,
+      "row_share": 0.0,
+      "revenue_share": 0.0
+    },
+    "customer_id": {
+      "rows": 236121,
+      "row_share": 0.22667543463860915,
+      "revenue_share": 0.15397071542722057
+    },
+    "country": {
+      "rows": 0,
+      "row_share": 0.0,
+      "revenue_share": 0.0
+    }
+  },
+  "months": {
+    "2009-12": {
+      "rows": 43957,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-01": {
+      "rows": 30638,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-02": {
+      "rows": 28281,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-03": {
+      "rows": 40364,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-04": {
+      "rows": 33268,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-05": {
+      "rows": 33795,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-06": {
+      "rows": 38900,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-07": {
+      "rows": 32503,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-08": {
+      "rows": 32473,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-09": {
+      "rows": 41109,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-10": {
+      "rows": 57797,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-11": {
+      "rows": 76464,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2010-12": {
+      "rows": 63496,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-01": {
+      "rows": 34306,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-02": {
+      "rows": 27105,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-03": {
+      "rows": 35803,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-04": {
+      "rows": 29096,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-05": {
+      "rows": 36164,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-06": {
+      "rows": 35977,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-07": {
+      "rows": 38645,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-08": {
+      "rows": 34483,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-09": {
+      "rows": 49261,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-10": {
+      "rows": 59304,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-11": {
+      "rows": 83369,
+      "status": "complete",
+      "zero_sales": false
+    },
+    "2011-12": {
+      "rows": 25112,
+      "status": "partial",
+      "zero_sales": null
+    }
+  },
+  "demand_caveat": "Zero sales do not establish zero demand without stock evidence"
+}

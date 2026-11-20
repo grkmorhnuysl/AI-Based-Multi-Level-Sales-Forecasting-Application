@@ -69,7 +69,7 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 |---|---|---|---|---|---|
 | D00 Mevcut sürümü ve deney envanterini sabitle | P0 | Yok | Tüm ekip | 1–2 gün | Tamamlandı — [kanıt](evidence/D00-inventory.md) |
 | D01 Deney v2 ve kabul protokolü | P0 | D00 | Görkem + Koray | 2–3 gün | DEVAM — [protokol ve eşikler hazır](evidence/D01-protocol.md); gerçek veri/seçim kilidi açık |
-| D02 Veri kalitesi ve bağımsız veri | P0 | D01 | Görkem | 3–5 gün + temin | Açık |
+| D02 Veri kalitesi ve bağımsız veri | P0 | D01 | Görkem | 3–5 gün + temin | DEVAM — [kalite kanıtı](evidence/D02-data-quality.md); bağımsız veri açık |
 | D03 Ortak backtest ve hata analizi | P0 | D01; kesin koşu için D02 | Görkem + Koray | 3–5 gün | Açık |
 | D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | Açık |
 | D05 Özellik ve gelişmiş model deneyleri | P1 | D03–D04 | Görkem | 4–7 gün | Açık |
@@ -105,7 +105,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 ### D02 — Doğruluğun temel girdisi: veri
 
-- [ ] **D02.01** Eksik ay/sıfır satış ayrımı, kısmi ay, fiyat-miktar-tutar uyumu, mükerrer şüphesi, para birimi, iptal/iade ve bilinmeyen kimlik paylarını raporla. Aynı görünen işlem satırını iş anahtarı kanıtı olmadan silme.
+- [x] **D02.01** Eksik ay/sıfır satış ayrımı, kısmi ay, fiyat-miktar-tutar uyumu, mükerrer şüphesi, para birimi, iptal/iade ve bilinmeyen kimlik paylarını raporla. Aynı görünen işlem satırını iş anahtarı kanıtı olmadan silme.
 - [ ] **D02.02** Ciro hedefini mevcut pozitif satış politikasıyla sürdür. Net ciro/iade dahil hedef gerekiyorsa ayrı veri sözleşmesi ve model hedefi aç; negatif değerleri mevcut metriklere sessizce sokma.
 - [ ] **D02.03** Aynı işletme ve hedef için en az **36 ardışık tam ay**, tercihen **48–60 ay** temin et. Kaynak, lisans/izin, zaman kapsamı, anonimleştirme ve hash manifesti oluştur. 36 ay mevcut yıllık aracın 12+12+12 minimumudur; çok origin ve lag-12 öğrenimi için daha uzun geçmiş tercih edilir.
 - [ ] **D02.04** Yeni veride mevcut dört boyutun hangilerinin gerçekten bulunduğunu kaydet. M5'i adet araştırması olarak koru; müşteri kimliği veya ciro varmış gibi dönüştürme. İlişkisiz veri kümelerini uzun geçmiş elde etmek için birleştirme.
@@ -217,3 +217,6 @@ Proje bulgularının kaynağı bölüm 1'deki yerel kanıtlar ile `backend/app/p
 Zaman sıralı değerlendirme, çok adımlı ufuk ve metriklerin farklı amaçlarını ayırma yaklaşımı [Forecasting: Principles and Practice, bölüm 5](https://otexts.com/fpp3/toolbox.html) ile uyumludur. D01'deki sayısal kapılar ve iş paketleri bu proje için öneridir; kaynaktan alınmış evrensel başarı eşikleri değildir.
 
 Toplam tutarlılığı planında hiyerarşik ve çapraz grupları ayırmak için [Forecasting: Principles and Practice, bölüm 11](https://otexts.com/fpp3/hierarchical-forecasting.html) temel alınmıştır. Buradaki dört kapsamın nasıl eşleneceği D06'da proje verisiyle doğrulanacaktır. Dış kaynaklar 17 Kasım 2026 tarihinde kontrol edildi.
+
+| 21 Kasım 2026 | D02.01 | Salt okunur kalite aracı; mevcut veride hash, toplam, eksik kimlik ve mükerrer şüphesi raporu. 15 test geçti. | [D02](evidence/D02-data-quality.md) | D02.02 pozitif satış politikası |
+
