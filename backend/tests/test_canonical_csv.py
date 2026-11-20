@@ -1,8 +1,27 @@
 from pathlib import Path
 
+import pytest
+
 from app.canonical_csv import MAX_REPORTED_ISSUES, validate_canonical_csv
 
 FIXTURES = Path(__file__).resolve().parents[2] / "data" / "fixtures"
+
+
+@pytest.mark.parametrize(
+    "invoice,quantity,price,revenue",
+    [
+        ("C1", "1", "2", "2"),
+        ("c1", "1", "2", "2"),
+        ("I1", "-1", "2", "-2"),
+        ("I1", "1", "0", "0"),
+        ("I1", "1", "-2", "-2"),
+        ("I1", "1", "2", "1.99"),
+    ],
+)
+def test_positive_sales_policy_rejects_net_or_inconsistent_rows(invoice, quantity, price, revenue):
+    header = (FIXTURES / "valid_small.csv").read_bytes().splitlines()[0]
+    row = f"2020-01-01,{invoice},p,,,{quantity},{price},{revenue},sheet,2,item".encode()
+    assert not validate_canonical_csv(header + b"\n" + row).accepted
 
 
 def test_canonical_fixtures():

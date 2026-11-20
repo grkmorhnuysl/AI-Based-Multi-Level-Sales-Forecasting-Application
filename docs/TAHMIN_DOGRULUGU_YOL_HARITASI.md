@@ -106,7 +106,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 ### D02 — Doğruluğun temel girdisi: veri
 
 - [x] **D02.01** Eksik ay/sıfır satış ayrımı, kısmi ay, fiyat-miktar-tutar uyumu, mükerrer şüphesi, para birimi, iptal/iade ve bilinmeyen kimlik paylarını raporla. Aynı görünen işlem satırını iş anahtarı kanıtı olmadan silme.
-- [ ] **D02.02** Ciro hedefini mevcut pozitif satış politikasıyla sürdür. Net ciro/iade dahil hedef gerekiyorsa ayrı veri sözleşmesi ve model hedefi aç; negatif değerleri mevcut metriklere sessizce sokma.
+- [x] **D02.02** Ciro hedefini mevcut pozitif satış politikasıyla sürdür. Net ciro/iade dahil hedef gerekiyorsa ayrı veri sözleşmesi ve model hedefi aç; negatif değerleri mevcut metriklere sessizce sokma.
 - [ ] **D02.03** Aynı işletme ve hedef için en az **36 ardışık tam ay**, tercihen **48–60 ay** temin et. Kaynak, lisans/izin, zaman kapsamı, anonimleştirme ve hash manifesti oluştur. 36 ay mevcut yıllık aracın 12+12+12 minimumudur; çok origin ve lag-12 öğrenimi için daha uzun geçmiş tercih edilir.
 - [ ] **D02.04** Yeni veride mevcut dört boyutun hangilerinin gerçekten bulunduğunu kaydet. M5'i adet araştırması olarak koru; müşteri kimliği veya ciro varmış gibi dönüştürme. İlişkisiz veri kümelerini uzun geçmiş elde etmek için birleştirme.
 - [ ] **D02.05** Stok, promosyon, fiyat planı ve ürün yaşam döngüsü verisi varsa hangi tarihte bilinebildiğini kaydet. Stok bilgisi yokken sıfır satışın kesin sıfır talep olduğu varsayımını kanıt sayma.
@@ -219,4 +219,7 @@ Zaman sıralı değerlendirme, çok adımlı ufuk ve metriklerin farklı amaçla
 Toplam tutarlılığı planında hiyerarşik ve çapraz grupları ayırmak için [Forecasting: Principles and Practice, bölüm 11](https://otexts.com/fpp3/hierarchical-forecasting.html) temel alınmıştır. Buradaki dört kapsamın nasıl eşleneceği D06'da proje verisiyle doğrulanacaktır. Dış kaynaklar 17 Kasım 2026 tarihinde kontrol edildi.
 
 | 21 Kasım 2026 | D02.01 | Salt okunur kalite aracı; mevcut veride hash, toplam, eksik kimlik ve mükerrer şüphesi raporu. 15 test geçti. | [D02](evidence/D02-data-quality.md) | D02.02 pozitif satış politikası |
+
+
+| 21 Kasım 2026 | D02.02 | Pozitif satış politikası ve net ciro reddi regresyonları; 22 test geçti. | [D02](evidence/D02-data-quality.md) | D02.03 bağımsız veri; D02.04 boyutlar |
 

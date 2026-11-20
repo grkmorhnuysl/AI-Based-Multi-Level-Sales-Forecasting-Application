@@ -11,6 +11,8 @@ from app.canonical_csv import COLUMNS, money_units, parse_date, positive_integer
 
 
 def audit(path, profile):
+    if profile["policy_version"] != "positive-sales-gbp-v1":
+        raise ValueError("Quality audit requires positive-sales-gbp-v1; net revenue is separate")
     with path.open("rb") as stream:
         digest = hashlib.file_digest(stream, "sha256").hexdigest()
     if digest != profile["canonical_sha256"]:

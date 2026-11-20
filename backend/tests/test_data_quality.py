@@ -47,7 +47,7 @@ def test_quality_preserves_duplicates_and_distinguishes_missing_months(tmp_path)
     assert result["issues"] == {}
 
 
-@pytest.mark.parametrize("change", ["hash", "count", "exclusion", "coverage"])
+@pytest.mark.parametrize("change", ["hash", "count", "exclusion", "coverage", "policy"])
 def test_quality_rejects_untrusted_profile(tmp_path, change):
     path, profile = fixture(tmp_path)
     if change == "hash":
@@ -56,6 +56,8 @@ def test_quality_rejects_untrusted_profile(tmp_path, change):
         profile["canonical_rows"] = 3
     elif change == "exclusion":
         profile["raw_rows"] = 4
+    elif change == "policy":
+        profile["policy_version"] = "net-revenue-v1"
     else:
         profile["coverage"]["unknown_months"] = ["2020-01"]
     with pytest.raises(ValueError):

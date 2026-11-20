@@ -30,3 +30,7 @@ Tekrar üretim (backend dizini):
 15 test geçti; Ruff kontrolü ve format geçti. `uv` önbellek yazımı ortam
 izni nedeniyle başarısız oldu; kurulu `.venv` araçlarıyla doğrulandı.
 Yeni bağımsız veri/test yok; D02.03 ve D01.03 açık kalır.
+
+## D02.02
+
+Pozitif brüt satış hedefi korunuyor. Kalite aracı farklı/net ciro politikasını reddeder; GBP alanlarına farklı hedef yazamaz. İptal faturası, negatif miktar/fiyat/tutar, sıfır fiyat ve tutar çarpımı uyumsuzluğu regresyonları eklendi. 22 test ve Ruff geçti. Net ciro istenirse ayrı sözleşme/model hedefi gereklidir; bu çalışmada açılmadı.
