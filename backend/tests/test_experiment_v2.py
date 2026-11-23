@@ -255,6 +255,7 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     provenance.write_text(json.dumps(seal(experiment)["payload"]["provenance"]))
     output = tmp_path / "output"
     args = [str(path) for path in (plan, registry, csv, profile, output, provenance)]
+    args += ["--ledger", str(tmp_path / "ledger")]
     monkeypatch.setattr(sys, "argv", ["sealed_backtest", "select", *args])
     main()
     assert not (output / "test.json").exists()
@@ -315,3 +316,28 @@ def test_experimental_refit_roundtrip_rejects_cross_dataset_and_failed_test(expe
     report["checks"]["bias"] = False
     with pytest.raises(ValueError, match="accepted test"):
         build_artifact(experiment, REGISTRY, selection, report, training)
+
+
+def test_plan_uses_latest_window_and_ledger_rejects_another_mode(experiment, tmp_path):
+    from app.model_series import Snapshot
+    from app.prepare_experiment_v2 import make_plan
+    from app.sealed_backtest import claim_test_period
+
+    months = experiment["data"]["complete_months"]
+    cutoff = months[-25]
+    series = {month: 10_000 for month in months if month <= cutoff}
+    snapshot = Snapshot(frozenset(months), frozenset(), {"product": {"p": series}})
+    plan = make_plan(
+        experiment,
+        snapshot,
+        {"canonical_sha256": "a" * 64},
+        "b" * 64,
+        "synthetic-plan",
+        "fixture",
+    )
+    assert readiness(plan, REGISTRY) == []
+    assert plan["windows"]["test"] == {"start": months[-12], "end": months[-1]}
+    assert plan["cohort"]["cutoff"] == cutoff
+    claim_test_period(tmp_path, plan, "a" * 64)
+    with pytest.raises(FileExistsError, match="overlaps"):
+        claim_test_period(tmp_path, {**plan, "experiment_id": "monthly"}, "b" * 64)

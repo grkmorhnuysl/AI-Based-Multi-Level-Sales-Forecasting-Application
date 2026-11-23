@@ -14,6 +14,13 @@
       "end": "2015-11",
       "reason": "Annual quantity experiments already inspected; D00 inventory",
       "evidence": "docs/evidence/m5-annual-quantity.md"
+    },
+    {
+      "source_id": "dominicks-ccount",
+      "start": "1990-07",
+      "end": "1993-06",
+      "reason": "USD grocery development and consumed holdout",
+      "evidence": "docs/evidence/dominicks-usd-holdout.md"
     }
   ]
 }

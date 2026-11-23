@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D01.03, D07.02 | Ürün/GBP plan hazırlama ve örtüşen test aylarını engelleyen ortak yerel defter eklendi; Dominick’s kullanılan dönemleri sicile işlendi. | [Hazırlık ve kilit](evidence/D07-release-decision.md) | İzinli ürün/GBP snapshot |
 | 23 Kasım 2026 | D02.03/04, D07.01/02 (ayrı USD araştırması) | Dominick’s günlük market satışlarında 36 tam ay doğrulandı; 12 aylık seçim öncesi ayrılan test ilk kez skorlandı. Ürün/GBP yayın koşulu ayrı. | [USD deneyi](evidence/dominicks-usd-holdout.md) | Ürün/GBP veya eşdeğer kapsam için ayrı veri kararı |
 | 23 Kasım 2026 | D03.05, D04.05, D05.04/06, D06.03, D07.03 | 2.403 üründe gerçek tarihsel deneyler ve kayıtlı sözleşmeye bağlı worker. Beş kabul koşulu doğrulandı. | [Tarihsel deney](evidence/historical-accuracy.md) | Bağımsız veri ve v2 yayın artifact doğrulaması |
 | 23 Kasım 2026 | D01.02, D03.05, D04.05, D05.04/06, D06.03, D07.01–03, D08.04 | Aylık mühürlü test, hata ve aralık raporu, validation kapıları, doğrudan/recursive adaylar, özellik çıkarımı, sürümlü sözleşme ve inceleme kaydı. | [D05](evidence/D05-model-comparison.md), [D07](evidence/D07-release-decision.md), [D08](evidence/D08-evaluation-monitoring.md) | Gerçek veri ve v2 worker entegrasyonu |

@@ -133,11 +133,44 @@ def _write(path, data):
         stream.write("\n")
 
 
+def claim_test_period(ledger, experiment, selection_sha256):
+    """Reject overlapping test windows for the same source in the shared ledger."""
+    source = experiment["data"]["source_id"]
+    source_key = hashlib.sha256(source.encode()).hexdigest()
+    source_ledger = ledger / source_key
+    source_ledger.mkdir(parents=True, exist_ok=True)
+    lock = source_ledger / ".claim-lock"
+    lock.mkdir()
+    try:
+        period = experiment["windows"]["test"]
+        for entry in source_ledger.glob("*.json"):
+            existing = json.loads(entry.read_bytes())
+            if period["start"] <= existing["end"] and existing["start"] <= period["end"]:
+                raise FileExistsError("Test period overlaps a previous claim for this source")
+        _write(
+            source_ledger / f"{selection_sha256}.json",
+            {
+                **period,
+                "source_id": source,
+                "selection_sha256": selection_sha256,
+                "experiment_id": experiment["experiment_id"],
+            },
+        )
+    finally:
+        lock.rmdir()
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("select", "test"))
     for name in ("experiment", "registry", "csv", "profile", "directory", "provenance"):
         parser.add_argument(name, type=Path)
+    parser.add_argument(
+        "--ledger",
+        type=Path,
+        default=Path("artifacts/evaluations/v2/.test-ledger"),
+        help="Shared test-claim directory for all experiments on this host",
+    )
     args = parser.parse_args()
 
     def read(path):
@@ -166,6 +199,7 @@ def main():
             dict.fromkeys((experiment["reference"], experiment["incumbent"], payload["selected"]))
         )
         # Claim before loading test actuals. Failures leave a receipt for audit.
+        claim_test_period(args.ledger, experiment, seal["sha256"])
         _write(receipt, {"experiment_id": experiment["experiment_id"], "seal": seal["sha256"]})
     else:
         args.directory.mkdir(parents=True)

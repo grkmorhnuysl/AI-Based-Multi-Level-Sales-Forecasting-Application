@@ -39,3 +39,17 @@ GBP aramasında [ONS perakende satışları](https://www.ons.gov.uk/businessindu
 sektör toplamı, [Nasdaq UK Merchant Sales](https://data.nasdaq.com/databases/UKMS)
 premium erişim gerektirir ve ürün boyutu doğrulanmadı. Bu kaynakların
 hiçbiri izinli ürün/GBP test girdisi olarak kabul edilmedi.
+
+Ürün/GBP plan hazırlığı:
+`python -m app.prepare_experiment_v2 CSV PROFILE TEMPLATES SEEN OUTPUT --mode fixed_origin --source-id ID --attestation EVIDENCE`.
+Son 12 tam ay test, önceki 12 ay doğrulama, daha eski ardışık tam
+aylar eğitim olur. Kohort için yalnız eğitim kesimine kadar olan ciro
+değerleri okunur. CSV'nin tamamının hash'i doğrulanır.
+Kaynak kimliği ve görülmemiş dönem kanıtı veri sağlayandan gelir.
+
+Test açılmadan önce aynı kaynak kimliğinin tarih aralığı ortak yerel
+deftere kaydedilir. Başka koşu dizini veya deney modu aynı veya örtüşen
+ayları tekrar açamaz. Varsayılan defter repo kökündeki
+`artifacts/evaluations/v2/.test-ledger` dizinidir. Aynı kaynak için
+tek defter tutulmalı ve defter yedeklenmelidir. Gerçek ürün/GBP testinin
+açılması için uygun veri ve görülmemiş dönem kaydı hâlâ gerekli.
