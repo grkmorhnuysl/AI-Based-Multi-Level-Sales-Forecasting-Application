@@ -16,4 +16,13 @@ tanımlanır. Boş segment veya sıfır referans hatası otomatik geçişi engel
 Rapor model yayınlamaz.
 
 Sentetik 36 aylık fixture seçimi, testi ve tekrar koşu reddini doğruladı.
-Gerçek veri, aylık rolling yürütücüsü ve worker/API model yayın bağlantısı açık.
+Gerçek veri ve worker/API model yayın bağlantısı açık.
+
+23 Kasım güncellemesi. Aynı CLI artık rolling origin planını da destekler.
+Yıllık koşuda tek origin, aylık koşuda her kapanışta h=1 kullanılır.
+Validation seçimi MAE/RMSE/WAPE/bias kapısını geçemeyen adayları eler.
+Kilitli test raporu seçilen model için ufuk bazlı aralık kapsamasını ve
+mutlak hatanın ay bazında dağılımını içerir. Aralık kalibrasyonu validation
+artıklarından gelir; gerçek testten parametre öğrenilmez.
+Üretim API'si sürümlü sözleşme kayıt defterinden okur. Kayıt defterinde
+yalnız v1 yayında; v2 model artifact ve worker desteği açık.

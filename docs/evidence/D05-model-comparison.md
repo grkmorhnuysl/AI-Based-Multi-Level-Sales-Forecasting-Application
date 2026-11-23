@@ -9,3 +9,11 @@ Günlük recency adayının 7/14/28/56 günlük pencereleri origin sonuna
 sabitlendi. Yıllık özellik araştırması aynı yordamı origin için çağırabilir.
 Sentetik regresyon hedef ayda eklenen aktivitenin feature değerlerini
 değiştirmediğini doğruladı. Mevcut recency skorları yeni deney kanıtı değildir.
+
+23 Kasım güncellemesi. `app.backtest_strategies.compare_strategies`
+aynı fold ve aday kapsamıyla seasonal naive, recursive ve doğrudan
+tahmini karşılaştırır. Doğrudan modellerin hedefleri origin'i aşmaz.
+Recursive adımlar önceki tahmini kullanır. Adaylar lag, seviye, dağılım
+ve seyreklik gruplarından birini çıkararak tekrar skorlanır. Test bir
+sabit estimator arayüzüyle zaman sınırını ve aday eşleşmesini doğrular.
+XGBoost gerçek veri koşusu ve log dönüşümü sapma deneyi açık.

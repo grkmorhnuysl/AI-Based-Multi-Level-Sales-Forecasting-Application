@@ -28,7 +28,11 @@ def monitor(
     max_absolute_bias,
     max_new_series_percent,
     known_entities=None,
+    previous_new_series_percent=None,
+    max_new_series_increase=None,
 ):
+    if max_new_series_increase is not None and known_entities is None:
+        raise ValueError("Monitoring new-series growth requires the original known cohort")
     points = tuple(points)
     closed_index = month_index(closed_through)
     if not points or len({(p.entity, p.month) for p in points}) != len(points):
@@ -71,6 +75,19 @@ def monitor(
         new_count = len(realized.keys() - known)
         share = 100 * new_count / len(realized) if realized else 0
         new_series.append({"month": month, "series": new_count, "percent": share})
+        if (
+            max_new_series_increase is not None
+            and previous_new_series_percent is not None
+            and share - previous_new_series_percent > max_new_series_increase
+        ):
+            reviews.append(
+                {
+                    "kind": "new_series_share_increase",
+                    "month": month,
+                    "percentage_points": share - previous_new_series_percent,
+                }
+            )
+        previous_new_series_percent = share
         if share > max_new_series_percent:
             kind = "uncovered_series_share" if known_entities is None else "new_series_share"
             reviews.append({"kind": kind, "month": month, "percent": share})

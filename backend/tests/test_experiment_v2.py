@@ -209,12 +209,21 @@ def test_project_thresholds_and_missing_business_decision(experiment):
         readiness(experiment, REGISTRY)
 
 
-def test_sealed_runner_keeps_test_separate_and_consumes_receipt(experiment, tmp_path, monkeypatch):
+@pytest.mark.parametrize("mode", ["fixed_origin", "rolling_origin"])
+def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
+    experiment, tmp_path, monkeypatch, mode
+):
     import hashlib
     import sys
 
     from app.sealed_backtest import main
 
+    if mode == "rolling_origin":
+        experiment.update(mode=mode, horizon=1, experiment_id="monthly-fixture")
+        experiment["origins"] = {
+            "validation": future_months("2020-10", 12),
+            "test": future_months("2021-10", 12),
+        }
     months = experiment["data"]["complete_months"]
     csv = tmp_path / "canonical.csv"
     payload = "sale_date,revenue,country,product_id,customer_id\n" + "".join(
@@ -254,5 +263,7 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(experiment, tmp_
     result = json.loads((output / "test.json").read_bytes())
     assert set(result["comparison"]) == {"seasonal_naive"}
     assert result["promotion"].startswith("blocked")
+    assert len(result["largest_errors_by_month"]) == 12
+    assert "1" in result["intervals"]
     with pytest.raises(FileExistsError):
         main()

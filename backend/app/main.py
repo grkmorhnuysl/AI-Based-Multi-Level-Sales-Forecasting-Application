@@ -15,8 +15,8 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
+from app.experiment_contracts import load_contract
 from app.forecast_jobs import (
-    EXPERIMENT,
     enqueue_forecast,
     enqueue_training,
     list_forecasts,
@@ -239,9 +239,12 @@ class ForecastRequest(BaseModel):
     fiscal_start: str
 
 
-@app.get("/api/v1/experiments/1")
-def experiment_contract():
-    return EXPERIMENT
+@app.get("/api/v1/experiments/{version}")
+def experiment_contract(version: str):
+    try:
+        return load_contract(version)
+    except ValueError as error:
+        raise HTTPException(status_code=404, detail=str(error)) from error
 
 
 @app.post("/api/v1/training-runs", status_code=202)
@@ -249,7 +252,13 @@ def create_training_run(request: Request, body: TrainingRequest):
     try:
         with open_database() as connection:
             result = enqueue_training(
-                connection, body.dataset_id, body.scope, body.target, body.entity_id, body.method
+                connection,
+                body.dataset_id,
+                body.scope,
+                body.target,
+                body.entity_id,
+                body.method,
+                experiment_version=body.experiment_version,
             )
         return result
     except SeriesError as error:

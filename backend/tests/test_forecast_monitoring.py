@@ -47,3 +47,26 @@ def test_monitoring_accepts_original_saved_forecast_api_export():
     )
     assert points == [SavedPoint("company", "2024-02", 80)]
     assert identity == {"run_id": "saved", "origin": "2024-01", "scope": "company", "unit": "GBP"}
+
+
+def test_review_distinguishes_new_series_growth_from_uncovered_known_series():
+    report = monitor(
+        [SavedPoint("forecasted", "2024-02", 1)],
+        run_id="run",
+        origin="2024-01",
+        scope="product",
+        unit="GBP",
+        actuals={"2024-02": {"forecasted": 1, "known": 1, "new": 1}},
+        snapshot_sha256="a" * 64,
+        complete_months={"2024-02"},
+        closed_through="2024-02",
+        max_wape=10,
+        max_absolute_bias=10,
+        max_new_series_percent=50,
+        known_entities={"forecasted", "known"},
+        previous_new_series_percent=10,
+        max_new_series_increase=20,
+    )
+    assert report["uncovered_entity_months"] == 2
+    assert report["new_series_by_month"][0]["series"] == 1
+    assert [review["kind"] for review in report["reviews"]] == ["new_series_share_increase"]

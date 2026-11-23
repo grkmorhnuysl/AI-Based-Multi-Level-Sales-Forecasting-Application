@@ -22,3 +22,8 @@ Veritabanından otomatik snapshot üretimi ve periyodik tetikleyici açık.
 Run identity and forecast values come from that export; the input contains
 only actuals, snapshot and review parameters. Run the command after month
 close with a new output file for each actuals revision.
+
+`known_entities`, `previous_new_series_percent` ve
+`max_new_series_increase` yeni seri payı artışı için inceleme kaydı
+üretir. Eşik yüzde puanı cinsindendir. Ardışık kapanmış aylarda önceki
+ölçüm taşınır. Bu işlem eğitim veya terfi başlatmaz.

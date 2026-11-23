@@ -15,6 +15,7 @@ from psycopg.types.json import Jsonb
 
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
+from app.experiment_contracts import contract_bytes, load_contract
 from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
 from app.model_series import Snapshot, covered_series, month_index
 from app.monthly_sales import (
@@ -27,8 +28,8 @@ from app.monthly_sales import (
 )
 from app.run_queue import OWNED, Claim, Queue, complete_forecast
 
-EXPERIMENT_BYTES = files("app").joinpath("experiment-v1.json").read_bytes()
-EXPERIMENT = json.loads(EXPERIMENT_BYTES)
+EXPERIMENT_BYTES = contract_bytes("1")
+EXPERIMENT = load_contract("1")
 F09_SELECTION = json.loads(files("app").joinpath("f09-selection.json").read_bytes())
 F09_EVALUATION = json.loads(files("app").joinpath("f09-evaluation.json").read_bytes())
 RETURNED_HORIZON = EXPERIMENT["fiscal_year"]["returned_horizon"]
@@ -38,9 +39,14 @@ class ArtifactError(ValueError):
     pass
 
 
-def enqueue_training(connection, dataset_id, scope, target, entity_id, method=None):
+def enqueue_training(
+    connection, dataset_id, scope, target, entity_id, method=None, *, experiment_version="1"
+):
     validate_selection(scope, target, entity_id)
-    experiment = EXPERIMENT
+    try:
+        experiment = load_contract(experiment_version)
+    except ValueError as error:
+        raise SeriesError(422, "UnsupportedExperiment", str(error)) from error
     if method == MEDIAN_12:
         dataset = connection.execute(
             "SELECT canonical_sha256 FROM dataset WHERE id = %s", (dataset_id,)
@@ -48,16 +54,16 @@ def enqueue_training(connection, dataset_id, scope, target, entity_id, method=No
         if dataset is None:
             raise SeriesError(404, "NotFound", "Dataset not found")
         if scope not in MEDIAN_SCOPES or not locked_selection(
-            dataset[0], EXPERIMENT, scope, target
+            dataset[0], experiment, scope, target
         ):
             raise SeriesError(
                 422,
                 "ExperimentalMethodUnavailable",
                 "12-month median requires the evaluated Online Retail II product or customer data",
             )
-        experiment = {**EXPERIMENT, "requested_method": method}
+        experiment = {**experiment, "requested_method": method}
     if scope != "company":
-        cutoff = month_date(EXPERIMENT["eligibility"]["cohort_cutoff"] + "-01")
+        cutoff = month_date(experiment["eligibility"]["cohort_cutoff"] + "-01")
         eligibility = monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff)
         if not eligibility["eligible"]:
             raise SeriesError(

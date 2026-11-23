@@ -1,13 +1,18 @@
-"""Run sealed fixed-origin baseline research on an attested v2 snapshot."""
+"""Run sealed annual and monthly baseline research on an attested v2 snapshot."""
 
 import argparse
 import hashlib
 import json
+from collections import defaultdict
+from dataclasses import replace
+from math import fsum
 from pathlib import Path
 
 from app.backtest import fixed_origin_rows
 from app.backtest_cohort import cold_start_report, freeze_cohort
 from app.backtest_diagnostics import training_segments
+from app.backtest_intervals import evaluate_intervals
+from app.baselines import future_months
 from app.experiment_v2 import readiness, seal_selection, verify_selection, write_selection
 from app.forecast_metrics import compare
 from app.forecast_promotion import CANDIDATES, predict_candidates
@@ -15,12 +20,11 @@ from app.model_series import load_snapshot
 
 
 def _verified_snapshot(experiment, csv, profile, *, through):
-    if (experiment["mode"], experiment["target"], experiment["feature_version"]) != (
-        "fixed_origin",
+    if (experiment["target"], experiment["feature_version"]) != (
         "revenue",
         "baselines-v2.1",
     ) or not set(experiment["candidates"]) <= set(CANDIDATES):
-        raise ValueError("This runner supports the registered fixed-origin revenue baselines")
+        raise ValueError("This runner supports the registered revenue baselines")
     data = experiment["data"]
     profile_bytes = profile.read_bytes()
     if hashlib.sha256(profile_bytes).hexdigest() != data["profile_sha256"]:
@@ -41,26 +45,33 @@ def _verified_snapshot(experiment, csv, profile, *, through):
     return snapshot, manifest
 
 
-def _score(snapshot, manifest, experiment, partition, methods, *, selected=None):
-    period = experiment["windows"][partition]
-    fit = {
-        "start": experiment["windows"]["train"]["start"],
-        "end": experiment["origins"][partition][0],
-    }
+def _rows(snapshot, manifest, experiment, partition, methods):
+    rows = {method: [] for method in methods}
 
     def predict(training, horizon):
         predictions = predict_candidates(training, horizon)
         return {method: predictions[method] for method in methods}
 
-    rows = fixed_origin_rows(
-        snapshot,
-        experiment["scope"],
-        manifest["entities"],
-        fit,
-        {**period, "horizon": 12},
-        predict,
-        experiment_id=experiment["experiment_id"],
-    )
+    for origin in experiment["origins"][partition]:
+        months = future_months(origin, experiment["horizon"])
+        fold = fixed_origin_rows(
+            snapshot,
+            experiment["scope"],
+            manifest["entities"],
+            {"start": experiment["windows"]["train"]["start"], "end": origin},
+            {"start": months[0], "end": months[-1], "horizon": len(months)},
+            predict,
+            experiment_id=experiment["experiment_id"],
+        )
+        # Metrics group partitions while each observation retains its own origin.
+        for method, observations in fold.items():
+            rows[method].extend(replace(row, fold=partition) for row in observations)
+    return rows
+
+
+def _score(snapshot, manifest, experiment, partition, methods, *, selected=None):
+    period = experiment["windows"][partition]
+    rows = _rows(snapshot, manifest, experiment, partition, methods)
     incumbent = experiment["incumbent"]
     result = {
         "comparison": {method: compare(rows[incumbent], values) for method, values in rows.items()},
@@ -74,6 +85,9 @@ def _score(snapshot, manifest, experiment, partition, methods, *, selected=None)
             "high_volume": {entity for entity, band in bands.items() if band["volume"] == "upper"},
             "sparse": {entity for entity, band in bands.items() if band["zero_share"] == "upper"},
         }
+        calibration = _rows(snapshot, manifest, experiment, "validation", (selected,))
+        result["intervals"] = evaluate_intervals([calibration[selected]], rows[selected])
+        result["largest_errors_by_month"] = _error_months(rows[selected])
         result["critical_segments"] = {
             segment: compare(
                 (row for row in rows[incumbent] if row.entity in members),
@@ -84,6 +98,33 @@ def _score(snapshot, manifest, experiment, partition, methods, *, selected=None)
             for segment, members in segment_entities.items()
         }
     return result
+
+
+def _error_months(rows):
+    grouped = defaultdict(float)
+    for row in rows:
+        grouped[row.target_month] += abs(row.actual - row.prediction)
+    total = fsum(grouped.values())
+    return [
+        {
+            "month": month,
+            "absolute_error": error,
+            "share_percent": 100 * error / total if total else None,
+        }
+        for month, error in sorted(grouped.items(), key=lambda item: (-item[1], item[0]))
+    ]
+
+
+def _checks(comparison, policy):
+    score = comparison["candidate"]
+    gain = comparison["relative_mae_improvement"]
+    wape, bias = score["wape_percent"], score["bias_percent"]
+    return {
+        "mae": gain is not None and gain >= policy["minimum_relative_mae_improvement"],
+        "rmse": comparison["rmse_no_worse"],
+        "wape": wape is not None and wape <= policy["max_wape_percent"],
+        "bias": bias is not None and abs(bias) <= policy["max_absolute_bias_percent"],
+    }
 
 
 def _write(path, data):
@@ -143,9 +184,18 @@ def main():
     )
     if args.stage == "select":
         incumbent = experiment["incumbent"]
+        report["checks"] = {
+            method: _checks(score, experiment["acceptance"])
+            for method, score in report["comparison"].items()
+        }
         winner = min(
-            methods,
-            key=lambda name: (report["comparison"][name]["candidate"]["mae"], name != incumbent),
+            (
+                name
+                for name in methods
+                if name != incumbent and all(report["checks"][name].values())
+            ),
+            key=lambda name: (report["comparison"][name]["candidate"]["mae"], name),
+            default=incumbent,
         )
         _write(validation, report)
         write_selection(
@@ -161,16 +211,7 @@ def main():
         )
     else:
         policy = experiment["acceptance"]
-        overall = report["comparison"][payload["selected"]]
-        score = overall["candidate"]
-        gain = overall["relative_mae_improvement"]
-        wape, bias = score["wape_percent"], score["bias_percent"]
-        checks = {
-            "mae": gain is not None and gain >= policy["minimum_relative_mae_improvement"],
-            "rmse": overall["rmse_no_worse"],
-            "wape": wape is not None and wape <= policy["max_wape_percent"],
-            "bias": bias is not None and abs(bias) <= policy["max_absolute_bias_percent"],
-        }
+        checks = _checks(report["comparison"][payload["selected"]], policy)
         for name, segment in report["critical_segments"].items():
             improvement = segment["relative_mae_improvement"] if segment else None
             checks[name] = improvement is not None and (
