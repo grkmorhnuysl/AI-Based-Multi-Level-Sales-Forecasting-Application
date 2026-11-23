@@ -76,7 +76,7 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 | D06 Toplam tutarlılığı ve belirsizlik | P2 | D03–D05, yeterli veri | Görkem + Koray | 3–5 gün | DEVAM — [aralık prototipi](evidence/D06-coherence-intervals.md) |
 | D07 Kilitli test ve uygulamaya alma | P1 | D02, D04/D05; seçildiyse D06 | Koray + Görkem | 3–5 gün | Açık |
 | D08 Değerlendirme ekranı ve izleme | P1 | D03; yayın için D07 | Elif + Koray | 3–4 gün | Açık |
-| D09 Regresyon, ekip provası ve teslim | P0 kapanış | D07–D08 veya belgeli baseline kararı | Tüm ekip | 2–3 gün | Açık |
+| D09 Regresyon, ekip provası ve teslim | P0 kapanış | D07–D08 veya belgeli baseline kararı | Tüm ekip | 2–3 gün | DEVAM — [regresyon ve restore geçti](evidence/D09-regression.md) |
 
 Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. D05 araştırma bütçesiyle sınırlıdır. D06 yetişmezse ertelenebilir; zorunlu teslimin önüne geçmez.
 
@@ -176,7 +176,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 ### D09 — Kapanış ve teslim
 
-- [ ] **D09.01** Değişen modüllerin birim/entegrasyon testleri, backend kontrolleri, frontend build ve ilgili uçtan uca akışlarını çalıştır. Eski tahmin okuma, hata yolları ve restore davranışını doğrula.
+- [x] **D09.01** Değişen modüllerin birim/entegrasyon testleri, backend kontrolleri, frontend build ve ilgili uçtan uca akışlarını çalıştır. Eski tahmin okuma, hata yolları ve restore davranışını doğrula.
 - [ ] **D09.02** Başka ekip üyesiyle temiz kurulum ve süre tutulan demo yap; eski F12.07/F12.09 açıklarını kanıtla kapat.
 - [ ] **D09.03** Rapor/sunumda başlangıç–sonuç, görülmüş dönemler, bağımsız test, başarısız adaylar ve veri kısıtlarını açıkla. RAD/SDD'de değişen model, metrik ve sürüm sözleşmelerini güncelle.
 - [ ] **D09.04** Resmi teslim tarihi/RAD sürümü teyidini ve ekip anlatım provasını tamamla; kaynak sürümü ve kuruma teslim kaydını ilişkilendir.
@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D09.01 | PostgreSQL dahil 98 backend testi, 6 sözleşme testi ve 9 tarayıcı testi geçti. Derleme başarılı; restore sonrası kayıtlı tahmin aynı. | [D09](evidence/D09-regression.md) | Ekip provası ve teslim teyidi |
 | 23 Kasım 2026 | D03.01/02, D04.02–04, D05.01/02, D06.01/02 | Ortak origin doğrulaması, adaylar, validation politikaları, özellikler ve şirket–ülke uzlaştırması. | [D03](evidence/D03-error-analysis.md), [D04](evidence/D04-baseline-comparison.md), [D05](evidence/D05-model-comparison.md), [D06](evidence/D06-coherence-intervals.md) | Gerçek veri koşusu ve kalan ortak metrik uyarlaması |
 | 23 Kasım 2026 | D03.03–05, D04.05, D06.03 | Yerel çıktı, eğitim segmentleri, hata yoğunlaşması, validation kapısı ve ufuk aralıkları. 72 test geçti; 22 DB testi atlandı. | [D03](evidence/D03-error-analysis.md), [D04](evidence/D04-baseline-comparison.md), [D06](evidence/D06-coherence-intervals.md) | Gerçek veri koşusu ve kalibrasyon |
 | 23 Kasım 2026 | D04.01 | Sekiz basit aday ortak fold üzerinde karşılaştırılabiliyor. 69 backend testi geçti, 22 DB testi atlandı. | [D04](evidence/D04-baseline-comparison.md) | Gerçek veri ve aday sıralaması |
