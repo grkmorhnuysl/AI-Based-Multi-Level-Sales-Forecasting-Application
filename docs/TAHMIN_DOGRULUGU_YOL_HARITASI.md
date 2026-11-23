@@ -71,7 +71,7 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 | D01 Deney v2 ve kabul protokolü | P0 | D00 | Görkem + Koray | 2–3 gün | DEVAM — [protokol ve eşikler hazır](evidence/D01-protocol.md); gerçek veri/seçim kilidi açık |
 | D02 Veri kalitesi ve bağımsız veri | P0 | D01 | Görkem | 3–5 gün + temin | DEVAM — [kalite kanıtı](evidence/D02-data-quality.md); bağımsız veri açık |
 | D03 Ortak backtest ve hata analizi | P0 | D01; kesin koşu için D02 | Görkem + Koray | 3–5 gün | DEVAM — [sabit origin altyapısı](evidence/D03-error-analysis.md) |
-| D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | Açık |
+| D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | DEVAM — [ortak adaylar](evidence/D04-baseline-comparison.md) |
 | D05 Özellik ve gelişmiş model deneyleri | P1 | D03–D04 | Görkem | 4–7 gün | Açık |
 | D06 Toplam tutarlılığı ve belirsizlik | P2 | D03–D05, yeterli veri | Görkem + Koray | 3–5 gün | Açık |
 | D07 Kilitli test ve uygulamaya alma | P1 | D02, D04/D05; seçildiyse D06 | Koray + Görkem | 3–5 gün | Açık |
@@ -128,7 +128,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 ### D04 — Önce güçlü basit modeller ve toplam sapması
 
-- [ ] **D04.01** Mevcut naive, seasonal naive, medyan-12, %25/%75 ve %50/%50 karışımlarını ortak motora al. Son 3/6 ay ortalaması ve mevcut TSB'yi ayrı adaylar olarak kaydet.
+- [x] **D04.01** Mevcut naive, seasonal naive, medyan-12, %25/%75 ve %50/%50 karışımlarını ortak motora al. Son 3/6 ay ortalaması ve mevcut TSB'yi ayrı adaylar olarak kaydet.
 - [ ] **D04.02** Düzenli şirket/ülke serileri için yeterli geçmişte sönümlü trendli ETS; seyrek ürünler için SBA/TSB karşılaştırmasını küçük ve önceden belirlenmiş aday listesiyle yap. Denenmiş TSB sonucunu yeni bulgu diye sunma.
 - [ ] **D04.03** Ürün/müşteri bazında serbest model seçmek yerine yeterli örnekli segmentlerde model seçimini dene. Küçük segmentler genel modele dönsün; değerlendirme kapsamı bütün adaylarda aynı kalsın.
 - [ ] **D04.04** Medyanın eksik tahmin eğilimini, validation üzerinden öğrenilen sınırlı ölçek düzeltmesi veya ortalama/medyan karışımıyla karşılaştır. Kalibrasyonu ayrı validation bölümü ya da zaman sıralı dış-fold tahminleriyle öğren; testte çarpan ayarlama.
@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D04.01 | Sekiz basit aday ortak fold üzerinde karşılaştırılabiliyor. 69 backend testi geçti, 22 DB testi atlandı. | [D04](evidence/D04-baseline-comparison.md) | Gerçek veri ve aday sıralaması |
 | 23 Kasım 2026 | D03.01–03 altyapı, D03.06 | Sabit origin satır üretimi, terfi entegrasyonu ve sentetik regresyonlar. 7 hedefli test geçti. | [D03](evidence/D03-error-analysis.md) | Ortak adaylar ve diğer deneylerin entegrasyonu |
 | 17 Kasım 2026 | D01.01/04/05; D01.02 altyapı | V2 sözleşmesi, görülmüş dönem kaydı, protokol doğrulayıcı ve seçim mührü eklendi. Kullanıcı yetkisiyle ürün yıllık/aylık kabul sınırları belirlendi. 25 test geçti; DB ortak fixture yüklemesi Windows DLL politikası nedeniyle atlandı. | [D01 kanıtı](evidence/D01-protocol.md) | D02 kalite/bağımsız veri; D03 ortak değerlendirme |
 | 17 Kasım 2026 | D00.01–04 | Başlangıç commit/çalışma ağacı ve 78 dosya hash envanteri alındı; deneyler, görülmüş dönemler ve açık teslim işleri kaydedildi. Envanter kontrolleri ve Ruff geçti; model eğitilmedi. | [D00 envanteri](evidence/D00-inventory.md) | D01 v2 sözleşmesi ve kabul politikası |

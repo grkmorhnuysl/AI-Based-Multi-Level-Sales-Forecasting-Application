@@ -7,6 +7,7 @@ from app.baselines import future_months
 from app.forecast_metrics import compare
 from app.forecast_promotion import predict_candidates
 from app.model_series import Snapshot
+from app.simple_backtest import SIMPLE_METHODS, evaluate_simple_fold
 
 FIT = {"start": "2023-01", "end": "2023-12"}
 SCORING = {"start": "2024-01", "end": "2024-12", "horizon": 12}
@@ -50,3 +51,17 @@ def test_fixed_origin_pairs_and_never_feeds_back_actuals(tmp_path):
 def test_rejects_partial_training_or_scoring(month):
     with pytest.raises(ValueError, match="[Cc]omplete"):
         evaluate(20_000, [month])
+
+
+def test_simple_candidates_share_cohort_and_report_twelve_month_totals():
+    source = dict(zip(MONTHS, [10_000] * 24, strict=True))
+    snapshot = Snapshot(frozenset(MONTHS), frozenset(), {"product": {"example": source}})
+    report = evaluate_simple_fold(
+        snapshot, "product", ["example"], FIT, SCORING, experiment_id="fixture"
+    )
+    assert tuple(report) == SIMPLE_METHODS
+    assert len(report) == 8
+    for result in report.values():
+        assert result["comparison"]["candidate"]["observations"] == 12
+        assert result["comparison"]["candidate"]["mae"] == 0
+        assert result["diagnostics"]["origin_totals"]["mae"] == 0
