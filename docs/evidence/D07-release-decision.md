@@ -26,3 +26,16 @@ mutlak hatanın ay bazında dağılımını içerir. Aralık kalibrasyonu valida
 artıklarından gelir; gerçek testten parametre öğrenilmez.
 Üretim API'si sürümlü sözleşme kayıt defterinden okur. Kayıt defterinde
 yalnız v1 yayında; v2 model artifact ve worker desteği açık.
+
+V2 artifact hazırlığı: mühürlü test çıktısı seçim hash'ini taşır.
+Deneysel artifact üreticisi aynı mühür ve altı kabul kontrolünün tamamını
+doğrular; refit bitişi kilitli test sonuyla eşleşir. Artifact kimliği
+deney, seçim, veri hash'i, kapsam, hedef ve birimi içerir. Worker'ın
+checksum yolunda v2 decoder hazır. Sentetik round-trip testi tahmin
+eşitliğini, başka veri kümesi ve başarısız bias kapısının reddini
+doğruladı. V2 üretim kayıt defterine alınmadı.
+
+GBP aramasında [ONS perakende satışları](https://www.ons.gov.uk/businessindustryandtrade/retailindustry/datasets/poundsdatatotalretailsales)
+sektör toplamı, [Nasdaq UK Merchant Sales](https://data.nasdaq.com/databases/UKMS)
+premium erişim gerektirir ve ürün boyutu doğrulanmadı. Bu kaynakların
+hiçbiri izinli ürün/GBP test girdisi olarak kabul edilmedi.

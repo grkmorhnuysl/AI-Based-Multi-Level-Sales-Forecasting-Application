@@ -217,6 +217,7 @@ def main():
             checks[name] = improvement is not None and (
                 -improvement <= policy["segment_max_relative_mae_degradation"][name]
             )
+        report["selection_sha256"] = seal["sha256"]
         report["checks"] = checks
         report["promotion"] = (
             "blocked_pending_release_review" if all(checks.values()) else "blocked_by_metrics"

@@ -16,6 +16,7 @@ from psycopg.types.json import Jsonb
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
 from app.experiment_contracts import contract_bytes, fiscal_policy, load_contract
+from app.experimental_artifact import decode_artifact
 from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
 from app.model_series import Snapshot, covered_series, month_index
 from app.monthly_sales import (
@@ -183,13 +184,20 @@ def _publish_artifact(root: Path, claim: Claim, model: Baseline, validation: dic
     return filename, digest, predictions
 
 
-def load_artifact(root: Path, filename, digest, algorithm, fit_end):
+def load_artifact(root: Path, filename, digest, algorithm, fit_end, *, experimental_identity=None):
     try:
         if filename != f"{UUID(Path(filename).stem)}.json":
             raise ValueError("Invalid artifact filename")
         payload = (root / filename).read_bytes()
         if hashlib.sha256(payload).hexdigest() != digest:
             raise ValueError("Artifact checksum mismatch")
+        if experimental_identity is not None:
+            return decode_artifact(
+                payload,
+                expected_identity=experimental_identity,
+                algorithm=algorithm,
+                fit_end=fit_end.isoformat()[:7],
+            )
         model = decode_median(payload) if algorithm == MEDIAN_12 else Baseline.decode(payload)
         if model.algorithm != algorithm or model.fit_end != fit_end.isoformat()[:7]:
             raise ValueError("Artifact metadata mismatch")
@@ -411,7 +419,14 @@ def forecast(connect, claim: Claim, root: Path):
         returned_horizon = fiscal_policy(version, split)["returned_horizon"]
     except ValueError as error:
         raise ArtifactError("Model experiment contract is incompatible") from error
-    model = load_artifact(root, path, digest, algorithm, fit_end)
+    model = load_artifact(
+        root,
+        path,
+        digest,
+        algorithm,
+        fit_end,
+        experimental_identity=split.get("artifact_identity") if version == "2" else None,
+    )
     months = future_months(model.fit_end, horizon)[-returned_horizon:]
     values = model.forecast(horizon)[-returned_horizon:]
     if months[0] + "-01" != fiscal_start.isoformat():

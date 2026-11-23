@@ -267,3 +267,51 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     assert "1" in result["intervals"]
     with pytest.raises(FileExistsError):
         main()
+
+
+def test_experimental_refit_roundtrip_rejects_cross_dataset_and_failed_test(experiment, tmp_path):
+    import hashlib
+    from datetime import date
+    from uuid import uuid4
+
+    from app.experimental_artifact import CHECKS, build_artifact, decode_artifact, model_identity
+    from app.forecast_jobs import ArtifactError, load_artifact
+    from app.forecast_promotion import predict_candidates
+
+    selection = seal(experiment)
+    report = {
+        "promotion": "blocked_pending_release_review",
+        "selection_sha256": selection["sha256"],
+        "checks": dict.fromkeys(CHECKS, True),
+    }
+    months = experiment["data"]["complete_months"]
+    training = {month: 10_000 + index for index, month in enumerate(months)}
+    artifact = build_artifact(experiment, REGISTRY, selection, report, training)
+    identity = model_identity(experiment, selection)
+    model = decode_artifact(
+        json.dumps(artifact), expected_identity=identity, algorithm="median_12", fit_end=months[-1]
+    )
+    assert model.forecast(12) == predict_candidates(training, 12)["median_12"]
+    filename = f"{uuid4()}.json"
+    encoded = json.dumps(artifact).encode()
+    (tmp_path / filename).write_bytes(encoded)
+    checksum = hashlib.sha256(encoded).hexdigest()
+    fit_end = date.fromisoformat(months[-1] + "-01")
+    reconstructed = load_artifact(
+        tmp_path, filename, checksum, "median_12", fit_end, experimental_identity=identity
+    )
+    assert reconstructed == model
+    with pytest.raises(ArtifactError):
+        load_artifact(
+            tmp_path, filename, "0" * 64, "median_12", fit_end, experimental_identity=identity
+        )
+    with pytest.raises(ValueError, match="incompatible"):
+        decode_artifact(
+            json.dumps(artifact),
+            expected_identity={**identity, "dataset_sha256": "0" * 64},
+            algorithm="median_12",
+            fit_end=months[-1],
+        )
+    report["checks"]["bias"] = False
+    with pytest.raises(ValueError, match="accepted test"):
+        build_artifact(experiment, REGISTRY, selection, report, training)
