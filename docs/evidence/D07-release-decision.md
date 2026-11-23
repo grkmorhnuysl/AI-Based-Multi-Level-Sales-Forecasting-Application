@@ -53,3 +53,12 @@ ayları tekrar açamaz. Varsayılan defter repo kökündeki
 `artifacts/evaluations/v2/.test-ledger` dizinidir. Aynı kaynak için
 tek defter tutulmalı ve defter yedeklenmelidir. Gerçek ürün/GBP testinin
 açılması için uygun veri ve görülmemiş dönem kaydı hâlâ gerekli.
+
+Kabul edilmiş v2 testten sonra yerel model paketi hazırlanabilir:
+`python -m app.refit_experiment_v2 PLAN SEEN CSV PROFILE RUN OUTPUT`.
+Komut seçim mührünü, test talep makbuzunu ve test raporunun hash'ini
+doğrular. Sadece mühürlü kohort yeniden eğitilir. Manifestte her
+model dosyasının SHA-256 değeri vardır. Paket yeni dizine yazılır
+ve üretim kaydı oluşturmaz. Sentetik test, sonradan gelen ürünün
+dışarıda kaldığını ve worker okuyucusunun tahmini tekrar ürettiğini
+doğruladı. Gerçek ürün/GBP test sonucu bekleniyor.

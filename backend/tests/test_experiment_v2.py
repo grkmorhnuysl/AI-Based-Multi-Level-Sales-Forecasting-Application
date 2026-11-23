@@ -266,6 +266,12 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     assert result["promotion"].startswith("blocked")
     assert len(result["largest_errors_by_month"]) == 12
     assert "1" in result["intervals"]
+    result_receipt = json.loads((output / "test-result-receipt.json").read_bytes())
+    assert (
+        result_receipt["report_sha256"]
+        == hashlib.sha256((output / "test.json").read_bytes()).hexdigest()
+    )
+
     with pytest.raises(FileExistsError):
         main()
 
@@ -341,3 +347,48 @@ def test_plan_uses_latest_window_and_ledger_rejects_another_mode(experiment, tmp
     claim_test_period(tmp_path, plan, "a" * 64)
     with pytest.raises(FileExistsError, match="overlaps"):
         claim_test_period(tmp_path, {**plan, "experiment_id": "monthly"}, "b" * 64)
+
+
+def test_refit_bundle_writes_verified_models_once(experiment, tmp_path):
+    import hashlib
+    from datetime import date
+
+    from app.experimental_artifact import CHECKS, model_identity
+    from app.forecast_jobs import load_artifact
+    from app.model_series import Snapshot
+    from app.refit_experiment_v2 import refit_bundle
+
+    experiment["cohort"]["sha256"] = digest(
+        {"entities": ["p"], "scope": "product", "cutoff": experiment["cohort"]["cutoff"]}
+    )
+    locked = seal(experiment)
+    report = {
+        "promotion": "blocked_pending_release_review",
+        "selection_sha256": locked["sha256"],
+        "checks": dict.fromkeys(CHECKS, True),
+    }
+    months = experiment["data"]["complete_months"]
+    snapshot = Snapshot(
+        frozenset(months),
+        frozenset(),
+        {
+            "product": {"p": dict.fromkeys(months, 10_000), "new": {months[-1]: 20_000}},
+        },
+    )
+    output = tmp_path / "bundle"
+    refit_bundle(experiment, REGISTRY, locked, report, snapshot, output)
+    manifest = json.loads((output / "manifest.json").read_bytes())
+    assert list(manifest["models"]) == ["p"]
+    model = manifest["models"]["p"]
+    assert model["sha256"] == hashlib.sha256((output / model["file"]).read_bytes()).hexdigest()
+    decoded = load_artifact(
+        output,
+        model["file"],
+        model["sha256"],
+        manifest["algorithm"],
+        date.fromisoformat(months[-1] + "-01"),
+        experimental_identity=model_identity(experiment, locked),
+    )
+    assert decoded.forecast(12) == [10_000] * 12
+    with pytest.raises(FileExistsError):
+        refit_bundle(experiment, REGISTRY, locked, report, snapshot, output)

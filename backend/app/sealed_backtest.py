@@ -256,7 +256,15 @@ def main():
         report["promotion"] = (
             "blocked_pending_release_review" if all(checks.values()) else "blocked_by_metrics"
         )
-        _write(args.directory / "test.json", report)
+        result_path = args.directory / "test.json"
+        _write(result_path, report)
+        _write(
+            args.directory / "test-result-receipt.json",
+            {
+                "selection_sha256": seal["sha256"],
+                "report_sha256": hashlib.sha256(result_path.read_bytes()).hexdigest(),
+            },
+        )
 
 
 if __name__ == "__main__":
