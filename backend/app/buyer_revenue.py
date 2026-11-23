@@ -5,6 +5,7 @@ import calendar
 import csv
 import json
 import math
+import re
 from collections import defaultdict
 from pathlib import Path
 
@@ -13,14 +14,22 @@ import xgboost as xgb
 
 from app.baselines import future_months
 from app.canonical_csv import money_units
+from app.catalog_revenue import catalog_adjustment, catalog_neighbors
 from app.daily_revenue_activity import activity_features, load_daily_activity
+from app.invoice_components import (
+    basket_forecast,
+    buyer_baskets,
+    invoice_components,
+    repeat_buyer_signals,
+    split_forecast,
+)
 from app.model_series import load_snapshot
 from app.pooled_features import prepare_pooled_features
 from app.weekly_windows import WeeklyWindows
 
 
 def activity(path, entities, end):
-    grouped = defaultdict(lambda: [set(), set(), 0, 0])
+    grouped = defaultdict(lambda: [set(), set(), 0, 0, 0])
     with path.open(encoding="utf-8-sig", newline="") as stream:
         for row in csv.DictReader(stream):
             entity = row["product_id"]
@@ -35,9 +44,10 @@ def activity(path, entities, end):
             value = money_units(row["revenue"])
             record[2] = max(record[2], value)
             record[3] += value
+            record[4] += int(row["quantity"])
     return {
-        key: (len(buyers), len(orders), largest / max(1, total))
-        for key, (buyers, orders, largest, total) in grouped.items()
+        key: (len(buyers), len(orders), largest / max(1, total), quantity)
+        for key, (buyers, orders, largest, total, quantity) in grouped.items()
     }
 
 
@@ -116,10 +126,164 @@ def forecasts(series, signals, months, cutoff, steps):
     return result
 
 
+def seasonal_shares(history, baseline, prior_months):
+    """Shrink year-ago product shares toward recent shares before reconciliation."""
+    annual = history[:, -12:]
+    # Compare shares within each month so cohort-wide growth is handled only once.
+    shares = annual / np.maximum(1, annual.sum(axis=0))
+    reference = shares[:, -3:].mean(axis=1)
+    typical = shares.mean(axis=1)
+    target = shares[:, :2].mean(axis=1)
+    # A prior worth several months dampens isolated large historical orders.
+    ratio = (2 * target + prior_months * typical) / np.maximum(
+        1e-12, 2 * reference + prior_months * typical
+    )
+    weighted = baseline * np.clip(ratio[:, None], 0.25, 4)
+    return np.rint(weighted * baseline.sum() / max(1, weighted.sum()))
+
+
+def family_seasonality(history, baseline, groups):
+    """Estimate each product family's seasonal change relative to the whole cohort."""
+    totals = np.zeros((groups.max() + 1, 12))
+    np.add.at(totals, groups, history[:, -12:])
+    shares = totals / np.maximum(1, totals.sum(axis=0))
+    typical = shares.mean(axis=1)
+    expected = shares[:, :2].mean(axis=1)
+    recent = shares[:, -3:].mean(axis=1)
+    factor = (expected + typical) / np.maximum(1e-12, recent + typical)
+    weighted = baseline * np.clip(factor[groups, None], 0.5, 2)
+    return np.rint(weighted * baseline.sum() / max(1, weighted.sum()))
+
+
+def quantity_revenue(history, quantities):
+    """Fit pooled unit demand and convert it at recent volume-weighted product prices."""
+    inputs, labels, weights = [], [], []
+    for end in range(6, history.shape[1] + 1):
+        units = quantities[:, end - 6 : end]
+        money = history[:, end - 6 : end]
+        scale = np.maximum(1, units.mean(axis=1))
+        long_price = money.sum(axis=1) / np.maximum(1, units.sum(axis=1))
+        short_price = money[:, -2:].sum(axis=1) / np.maximum(1, units[:, -2:].sum(axis=1))
+        price = np.where(short_price > 0, (short_price + long_price) / 2, long_price)
+        row = np.column_stack(
+            (
+                units / scale[:, None],
+                np.log1p(scale),
+                np.log1p(price),
+                short_price / np.maximum(1, long_price),
+                (units > 0).sum(axis=1),
+                money[:, -1] / np.maximum(1, money.mean(axis=1)),
+            )
+        )
+        if end < history.shape[1]:
+            inputs.append(row)
+            labels.append(np.log1p(quantities[:, end] / scale))
+            weights.append(np.maximum(1, money.mean(axis=1) / 10000))
+    training = xgb.DMatrix(
+        np.concatenate(inputs),
+        label=np.concatenate(labels),
+        weight=np.concatenate(weights),
+        nthread=1,
+    )
+    model = xgb.train(
+        dict(
+            objective="reg:squarederror",
+            tree_method="hist",
+            seed=42,
+            nthread=1,
+            eta=0.06,
+            max_depth=3,
+        ),
+        training,
+        num_boost_round=100,
+    )
+    output = np.expm1(model.predict(xgb.DMatrix(row, nthread=1))) * scale * price
+    return np.rint(np.maximum(0, output))[:, None]
+
+
+def product_bias_adjustment(current, past_predictions, past_actuals, *, strength=0.5):
+    """Shrink recent product-level forecast bias toward a neutral adjustment."""
+    if not past_predictions:
+        return current.copy()
+    forecasts = np.column_stack(past_predictions)
+    # Express old predictions and targets in shares to isolate product-level bias.
+    projected = forecasts / np.maximum(1, forecasts.sum(axis=0))
+    realized = past_actuals / np.maximum(1, past_actuals.sum(axis=0))
+    expected = projected.sum(axis=1)
+    actual = realized.sum(axis=1)
+    prior = 3 * current.ravel() / max(1, current.sum()) + 1 / (10 * len(current))
+    correction = np.clip((actual + prior) / (expected + prior), 0.5, 2)
+    revised = current * correction[:, None] ** strength
+    return np.rint(revised * current.sum() / max(1, revised.sum()))
+
+
+def persistent_bias_adjustment(current, past_predictions, past_actuals, *, decay):
+    """Learn a persistent share error while damping isolated order spikes."""
+    if not past_predictions:
+        return current.copy()
+    past = np.column_stack(past_predictions)
+    projected = past / np.maximum(1, past.sum(axis=0))
+    actual = past_actuals / np.maximum(1, past_actuals.sum(axis=0))
+    prior = current / max(1, current.sum()) + 0.1 / len(current)
+    log_errors = np.clip(np.log((actual + prior) / (projected + prior)), -1.5, 1.5)
+    weights = decay ** np.arange(past.shape[1] - 1, -1, -1)
+    direction = np.average(np.sign(log_errors), axis=1, weights=weights)
+    level = np.average(log_errors, axis=1, weights=weights)
+    confidence = weights.sum() / (1 + weights.sum())
+    shift = confidence * (0.5 + abs(direction)) * level
+    revised = current * np.exp(shift[:, None])
+    return np.rint(revised * current.sum() / max(1, revised.sum()))
+
+
+def additive_bias_adjustment(current, past_predictions, past_actuals):
+    """Correct a missed revenue share even when the original forecast was near zero."""
+    if not past_predictions:
+        return current.copy()
+    past = np.column_stack(past_predictions)
+    actual = past_actuals / np.maximum(1, past_actuals.sum(axis=0))
+    predicted = past / np.maximum(1, past.sum(axis=0))
+    errors = actual - predicted
+    # A median limits the effect of one unusually large order; sparse histories get less weight.
+    correction = np.median(errors, axis=1, keepdims=True)
+    reliability = len(past_predictions) / (3 + len(past_predictions))
+    revised = np.maximum(0, current + reliability * current.sum() * correction)
+    return np.rint(revised * current.sum() / max(1, revised.sum()))
+
+
+def volume_bias_adjustment(current, past_forecasts, past_actuals):
+    """Estimate absolute-error-minimizing multipliers for predicted-volume bands."""
+    if not past_forecasts:
+        return current.copy()
+
+    def bands(values):
+        boundaries = np.quantile(values, [0.5, 0.8, 0.95])
+        return np.searchsorted(boundaries, values, side="right")
+
+    past = np.column_stack(past_forecasts)
+    old_bands = np.column_stack([bands(column) for column in past.T])
+    new_bands = bands(current.ravel())
+    updated = current.astype(float, copy=True)
+    for group in range(4):
+        mask = (old_bands == group) & (past > 0)
+        costs = past[mask]
+        if not costs.size:
+            continue
+        ratios = past_actuals[mask] / costs
+        order = np.argsort(ratios)
+        midpoint = np.searchsorted(costs[order].cumsum(), costs.sum() / 2)
+        multiplier = np.clip(ratios[order[midpoint]], 0.25, 2)
+        updated[new_bands == group] *= np.sqrt(multiplier)
+    return np.rint(updated * current.sum() / max(1, updated.sum()))
+
+
 def run(csv_path, profile, config, rolling):
     snapshot = load_snapshot(csv_path, profile)
     cohort = prepare_pooled_features(snapshot, config, "product")
     entities = cohort.eligible_entities
+    # Letter suffixes distinguish variants sold under the same numeric stock code.
+    _, families = np.unique(
+        [re.sub(r"(?<=\d)[A-Za-z]+$", "", e) for e in entities], return_inverse=True
+    )
     months = sorted(m for m in snapshot.complete if cohort.fit_start <= m <= config["test"]["end"])
     if months != [months[0], *future_months(months[0], len(months) - 1)]:
         raise ValueError("Expected consecutive complete months")
@@ -129,10 +293,19 @@ def run(csv_path, profile, config, rolling):
     series = np.asarray(
         [[snapshot.series["product"][e].get(m, 0) for m in months] for e in entities]
     )
-    signal_matrix = np.asarray([[signals.get((e, m), (0, 0, 0)) for m in months] for e in entities])
+    signal_matrix = np.asarray(
+        [[signals.get((e, m), (0, 0, 0, 0)) for m in months] for e in entities]
+    )
+    quantities = signal_matrix[:, :, 3]
+    signal_matrix = signal_matrix[:, :, :3]
     daily = load_daily_activity(csv_path, {"product": set(entities)}, config["test"]["end"])[
         "product"
     ]
+    neighbors = catalog_neighbors(csv_path, entities, cohort.cutoff) if rolling else None
+    components = invoice_components(csv_path, entities, months[:-1]) if rolling else None
+    baskets = buyer_baskets(csv_path, entities, months[:-1]) if rolling else None
+    cutoff_volume = series[:, : months.index(cohort.cutoff) + 1].sum(axis=1)
+    high_volume = cutoff_volume >= np.quantile(cutoff_volume, 0.8)
     weekly = WeeklyWindows(daily, entities, months[0], months[-1]) if rolling else None
     # Features for historical training rows end at the same month boundary as for forecasts.
     lagged_daily = np.asarray(
@@ -147,6 +320,11 @@ def run(csv_path, profile, config, rolling):
         ]
     )
     signal_matrix = np.concatenate([signal_matrix[:, :-1], lagged_daily], axis=2)
+    buyer_signals = (
+        np.concatenate([repeat_buyer_signals(baskets), lagged_daily], axis=2) if rolling else None
+    )
+    recent_predictions = []
+    recent_adjusted = []
     selected = None
     scaling = {}
     for partition, origin in (("validation", cohort.cutoff), ("test", config["test_fit"]["end"])):
@@ -198,6 +376,120 @@ def run(csv_path, profile, config, rolling):
                 predictions[f"reconciled_log_{strength}"] = np.rint(
                     bottom_up * adjustment**strength
                 )
+            if rolling:
+                predictions["family_seasonality"] = family_seasonality(
+                    history, predictions["reconciled_log_0.5"], families
+                )
+                predictions["catalog_seasonality"] = catalog_adjustment(
+                    history, predictions["reconciled_log_0.5"], neighbors
+                )
+                calendar_factor = weekly.weekday_mix(months[origin_index + 1], days[0])
+                predictions["weekday_mix"] = np.rint(
+                    predictions["reconciled_log_0.5"] * calendar_factor
+                )
+                robust = weekly.recent_weekly_level(months[origin_index + 1], days[0])
+                # Blend the within-month sales pattern with the pooled model at a common total.
+                cohort_total = predictions["reconciled_log_0.5"].sum()
+                # Fit only to completed invoice months; the cohort was frozen at development cutoff.
+                stop = origin_index + 1
+                base = predictions["reconciled_log_0.5"]
+                order_estimates = (
+                    ("invoice_top_blend", split_forecast(components[:, :stop]), 0.5),
+                    (
+                        "repeat_top_blend",
+                        split_forecast(components[:, :stop], buyer_signals[:, :stop]),
+                        0.5,
+                    ),
+                    ("basket_top_blend", basket_forecast(baskets[:stop]), 0.25),
+                )
+                for name, estimate, share in order_estimates:
+                    blend = base.copy()
+                    total = estimate[high_volume].sum()
+                    if total > 0:
+                        normalized_high = estimate[high_volume] * base[high_volume].sum() / total
+                        blend[high_volume] = np.rint(
+                            (1 - share) * base[high_volume] + share * normalized_high
+                        )
+                    predictions[name] = blend
+                normalized = robust * cohort_total / max(1, robust.sum())
+                unit_estimate = quantity_revenue(history, quantities[:, : origin_index + 1])
+                unit_estimate = unit_estimate * cohort_total / max(1, unit_estimate.sum())
+                predictions["quantity_blend"] = np.rint(
+                    (predictions["reconciled_log_0.5"] + unit_estimate) / 2
+                )
+                relative = weekly.predict(months[origin_index + 1], days[0], relative=True)
+                relative = relative * cohort_total / max(1, relative.sum())
+                predictions["weekly_share_blend"] = np.rint(
+                    (predictions["reconciled_log_0.5"] + relative) / 2
+                )
+                for share in (0.25, 0.5):
+                    predictions[f"weekly_level_blend_{share}"] = np.rint(
+                        (1 - share) * predictions["reconciled_log_0.5"] + share * normalized
+                    )
+                for prior_months in (1, 4):
+                    predictions[f"seasonal_shares_{prior_months}"] = seasonal_shares(
+                        history, predictions["reconciled_log_0.5"], prior_months
+                    )
+                predictions["seasonal_shares_weekday"] = np.rint(
+                    predictions["seasonal_shares_4"] * calendar_factor
+                )
+                anchor = predictions["seasonal_shares_weekday"]
+                gap, momentum = weekly.activity_change(months[origin_index + 1])
+                for name, factor in (
+                    ("trading_gap", gap),
+                    ("trading_frequency", momentum),
+                    ("gap_frequency", gap * momentum),
+                ):
+                    adjusted = anchor * np.sqrt(factor)
+                    predictions[name] = np.rint(adjusted * anchor.sum() / max(1, adjusted.sum()))
+                level = weekly.active_day_value_change(months[origin_index + 1])
+                for name, prior in (
+                    ("active_day_value", anchor),
+                    ("activity_and_value", predictions["gap_frequency"]),
+                ):
+                    adjusted = prior * level
+                    predictions[name] = np.rint(adjusted * anchor.sum() / max(1, adjusted.sum()))
+                predictions["activity_rebound"] = weekly.rebound_forecast(
+                    months[origin_index + 1], days[0], predictions["gap_frequency"]
+                )
+                past_actuals = history[:, history.shape[1] - len(recent_predictions) :]
+                predictions["gap_bias_adjusted"] = product_bias_adjustment(
+                    predictions["trading_gap"], recent_predictions[-3:], past_actuals[:, -3:]
+                )
+                for name, decay in (("persistent_bias", 1.0), ("recent_persistent_bias", 0.75)):
+                    predictions[name] = persistent_bias_adjustment(
+                        predictions["trading_gap"], recent_predictions, past_actuals, decay=decay
+                    )
+                # Estimate a cohort-wide drift from earlier months only. The ratio of
+                # recent to longer-run errors is independent of the final calibration scale.
+                cohort_factor = 1.0
+                if len(recent_predictions) >= 3:
+                    sums = np.column_stack(recent_predictions).sum(axis=0)
+                    ratios = past_actuals.sum(axis=0) / np.maximum(1, sums)
+                    ratios = np.clip(ratios, 0.4, 2.5)
+                    cohort_factor = np.sqrt(np.mean(ratios[-2:]) / np.median(ratios))
+                predictions["persistent_cohort_drift"] = np.rint(
+                    predictions["recent_persistent_bias"] * cohort_factor
+                )
+                for window in (3, 6):
+                    predictions[f"full_bias_{window}"] = product_bias_adjustment(
+                        predictions["trading_gap"],
+                        recent_predictions[-window:],
+                        past_actuals[:, -window:],
+                        strength=1.0,
+                    )
+                additive = additive_bias_adjustment(
+                    predictions["trading_gap"], recent_predictions[-3:], past_actuals[:, -3:]
+                )
+                predictions["additive_bias"] = additive
+                predictions["combined_bias"] = np.rint(
+                    (additive + predictions["gap_bias_adjusted"]) / 2
+                )
+                predictions["volume_bias"] = volume_bias_adjustment(
+                    predictions["gap_bias_adjusted"], recent_adjusted, past_actuals[:, -3:]
+                )
+                recent_adjusted = [*recent_adjusted, predictions["gap_bias_adjusted"]][-3:]
+                recent_predictions = [*recent_predictions, predictions["trading_gap"]][-6:]
             for name, values in predictions.items():
                 blocks[name].append(values)
         candidates = {name: np.concatenate(values, axis=1) for name, values in blocks.items()}
@@ -216,6 +508,56 @@ def run(csv_path, profile, config, rolling):
             selected = min(scores, key=lambda name: (abs(scores[name][1]) > 5, scores[name][0]))
             print(partition, json.dumps(scores), "selected", selected, flush=True)
         else:
+            incumbent = "reconciled_log_0.5_calibrated"
+            if rolling:
+                for name in (
+                    "invoice_top_blend",
+                    "repeat_top_blend",
+                    "basket_top_blend",
+                    "catalog_seasonality",
+                    "weekday_mix",
+                    "seasonal_shares_weekday",
+                    "trading_gap",
+                    "trading_frequency",
+                    "gap_frequency",
+                    "active_day_value",
+                    "activity_and_value",
+                    "activity_rebound",
+                    "gap_bias_adjusted",
+                    "persistent_bias",
+                    "recent_persistent_bias",
+                    "persistent_cohort_drift",
+                    "additive_bias",
+                    "combined_bias",
+                    "full_bias_3",
+                    "full_bias_6",
+                    "volume_bias",
+                ):
+                    calibrated = name + "_calibrated"
+                    error = candidates[calibrated][high_volume] - actuals[high_volume]
+                    print(
+                        calibrated,
+                        scores[calibrated],
+                        "top volume WAPE",
+                        100 * abs(error).sum() / actuals[high_volume].sum(),
+                    )
+            for group, mask in (("top_volume", high_volume), ("other", ~high_volume)):
+                errors = abs(candidates[incumbent][mask] - actuals[mask]).sum()
+                print(
+                    group,
+                    "incumbent WAPE",
+                    100 * errors / actuals[mask].sum(),
+                    "share of absolute error",
+                    errors / abs(candidates[incumbent] - actuals).sum(),
+                )
+            if rolling:
+                for idx, month in enumerate(months[cutoff + 1 : cutoff + 7]):
+                    previous = candidates["gap_bias_adjusted_calibrated"][:, idx]
+                    current = candidates[selected][:, idx]
+                    actual = actuals[:, idx]
+                    difference = np.abs(current - actual).sum() - np.abs(previous - actual).sum()
+                    print(month, "selected WAPE change (points)", 100 * difference / actual.sum())
+            print("incumbent", scores[incumbent])
             print(
                 partition, selected, scores[selected], "median_12", scores["median_12"], flush=True
             )
