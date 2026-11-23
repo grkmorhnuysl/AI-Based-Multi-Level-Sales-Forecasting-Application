@@ -17,6 +17,7 @@ from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
 from app.experiment_contracts import contract_bytes, fiscal_policy, load_contract
 from app.experimental_artifact import decode_artifact
+from app.forecast_promotion import passes_gate
 from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
 from app.model_series import Snapshot, covered_series, month_index
 from app.monthly_sales import (
@@ -47,7 +48,7 @@ def enqueue_training(
         experiment = load_contract(experiment_version)
     except ValueError as error:
         raise SeriesError(422, "UnsupportedExperiment", str(error)) from error
-    if method == MEDIAN_12:
+    if method in (MEDIAN_12, "adaptive_median"):
         dataset = connection.execute(
             "SELECT canonical_sha256 FROM dataset WHERE id = %s", (dataset_id,)
         ).fetchone()
@@ -327,13 +328,24 @@ def train(connect, claim: Claim, root: Path):
     )
     snapshot = Snapshot(complete, frozenset(), {scope: {entity_id or "company": observations}})
     requested = experiment.get("requested_method")
-    algorithms = (*ALGORITHMS, MEDIAN_12) if requested == MEDIAN_12 else ALGORITHMS
+    algorithms = (
+        (*ALGORITHMS, MEDIAN_12) if requested in (MEDIAN_12, "adaptive_median") else ALGORITHMS
+    )
     validation = evaluate(
         snapshot, experiment, "validation", algorithms, scope=scope, entity_id=entity_id
     )
     locked = locked_selection(dataset_hash, experiment, scope, target)
     selected = requested or (locked["method"] if locked else choose_baseline(validation))
     selection_reason = "historical_median_preview" if requested == MEDIAN_12 else "validation_mae"
+    if requested == "adaptive_median":
+        reference = validation["results"]["seasonal_naive"]["metrics"]
+        candidate = validation["results"][MEDIAN_12]["metrics"]
+        selected = (
+            MEDIAN_12
+            if passes_gate(reference, candidate, experiment["selection"])
+            else "seasonal_naive"
+        )
+        selection_reason = "entity_validation_gate"
     if locked:
         selection_reason = locked["reason"]
         validation["pooled_selection"] = {

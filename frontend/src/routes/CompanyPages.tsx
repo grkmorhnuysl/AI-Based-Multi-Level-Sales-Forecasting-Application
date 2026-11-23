@@ -260,6 +260,7 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
     <label>Eğitim yöntemi
       <select name="method">
         <option value="">Otomatik baseline seçimi ({experiment.company_models.join(", ")})</option>
+        <option value="adaptive_median">Seriye göre mevsimsel tahmin veya medyan · Online Retail II ürün ve müşteri</option>
         <option value="median_12">Deneysel 12 aylık medyan · Online Retail II ürün ve müşteri</option>
         <option disabled>SARIMA · {experiment.sarima.required_complete_training_months} tam eğitim ayı gerekir</option>
         <option disabled>XGBoost · F09 doğrulamasında baseline korundu</option>
@@ -293,7 +294,7 @@ export function Training() {
     const method = fields.get("method");
     const created = await action.execute(() => post<Run>("/training-runs", {
       ...series, experiment_version: experiment.version,
-      ...(method === "median_12" ? { method } : {}),
+      ...((method === "median_12" || method === "adaptive_median") ? { method } : {}),
     }));
     if (created) {
       active.selectDataset(series.dataset_id);
