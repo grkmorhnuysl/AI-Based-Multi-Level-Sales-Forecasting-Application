@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
-from app.experiment_contracts import contract_bytes, load_contract
+from app.experiment_contracts import contract_bytes, fiscal_policy, load_contract
 from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
 from app.model_series import Snapshot, covered_series, month_index
 from app.monthly_sales import (
@@ -32,7 +32,6 @@ EXPERIMENT_BYTES = contract_bytes("1")
 EXPERIMENT = load_contract("1")
 F09_SELECTION = json.loads(files("app").joinpath("f09-selection.json").read_bytes())
 F09_EVALUATION = json.loads(files("app").joinpath("f09-evaluation.json").read_bytes())
-RETURNED_HORIZON = EXPERIMENT["fiscal_year"]["returned_horizon"]
 
 
 class ArtifactError(ValueError):
@@ -92,7 +91,8 @@ def enqueue_forecast(
         raise SeriesError(400, "InvalidFiscalStart", str(error)) from error
     model = connection.execute(
         """
-        SELECT m.dataset_id, m.scope, m.target, m.entity_id, m.fit_end
+        SELECT m.dataset_id, m.scope, m.target, m.entity_id, m.fit_end,
+               t.experiment_version, t.split
         FROM model_version m JOIN training_run t ON m.training_run_id = t.id
         WHERE m.id = %s AND t.status = 'Completed'
         """,
@@ -106,10 +106,14 @@ def enqueue_forecast(
     if model[3] != entity_id:
         require_entity(connection, dataset_id, scope, entity_id)
         raise SeriesError(409, "IncompatibleModel", "Model does not match the requested entity")
+    try:
+        fiscal = fiscal_policy(model[5], model[6])
+    except ValueError as error:
+        raise SeriesError(409, "IncompatibleModel", str(error)) from error
     gap = month_index(fiscal_start[:7]) - month_index(fit_end.isoformat()[:7]) - 1
-    if start.month != EXPERIMENT["fiscal_year"]["start_month"] or gap < 0 or start.year == 9999:
+    if start.month != fiscal["start_month"] or gap < 0 or start.year == 9999:
         raise SeriesError(400, "InvalidFiscalStart", "Expected a December after the fit month")
-    horizon = gap + RETURNED_HORIZON
+    horizon = gap + fiscal["returned_horizon"]
     if horizon > max_horizon:
         raise SeriesError(
             400, "InvalidFiscalStart", f"Forecast exceeds the configured {max_horizon}-month limit"
@@ -389,7 +393,7 @@ def forecast(connect, claim: Claim, root: Path):
         row = connection.execute(
             """
             SELECT m.artifact_path, m.artifact_sha256, m.algorithm,
-                   f.fit_end, f.fiscal_start, f.total_horizon
+                   f.fit_end, f.fiscal_start, f.total_horizon, t.experiment_version, t.split
             FROM forecast_run f JOIN model_version m ON m.id = f.model_id
             JOIN training_run t ON t.id = m.training_run_id
             WHERE f.id = %s AND t.status = 'Completed'
@@ -402,10 +406,14 @@ def forecast(connect, claim: Claim, root: Path):
         ).fetchone()
     if row is None:
         raise ArtifactError("Forecast run and model are incompatible")
-    path, digest, algorithm, fit_end, fiscal_start, horizon = row
+    path, digest, algorithm, fit_end, fiscal_start, horizon, version, split = row
+    try:
+        returned_horizon = fiscal_policy(version, split)["returned_horizon"]
+    except ValueError as error:
+        raise ArtifactError("Model experiment contract is incompatible") from error
     model = load_artifact(root, path, digest, algorithm, fit_end)
-    months = future_months(model.fit_end, horizon)[-RETURNED_HORIZON:]
-    values = model.forecast(horizon)[-RETURNED_HORIZON:]
+    months = future_months(model.fit_end, horizon)[-returned_horizon:]
+    values = model.forecast(horizon)[-returned_horizon:]
     if months[0] + "-01" != fiscal_start.isoformat():
         raise ArtifactError("Forecast horizon does not match the fiscal window")
     points = {

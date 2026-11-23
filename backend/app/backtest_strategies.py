@@ -59,22 +59,28 @@ def fit_strategies(training, cutoff, horizon, fit, *, minimum_rows=20, omit=None
     if sizes[1] < minimum_rows:
         return {"training_rows": sizes, "reason": "InsufficientTraining", "predictions": {}}
 
+    def predict_many(model, features):
+        prepared = [without_group(row, omit) for row in features]
+        batch = getattr(model, "predict_many", None)
+        values = batch(prepared) if batch is not None else map(model, prepared)
+        return [max(0, round(value)) for value in values]
+
     first = fit(rows[1])
     recursive = defaultdict(list)
     for step in range(1, horizon + 1):
         target = indexed_month(origin_index + step)
-        for entity, history in histories.items():
-            value = max(0, round(first(without_group(monthly_features(history, target), omit))))
+        values = predict_many(
+            first, [monthly_features(history, target) for history in histories.values()]
+        )
+        for (entity, history), value in zip(histories.items(), values, strict=True):
             history[target] = value
             recursive[entity].append(value)
     predictions = {"recursive": dict(recursive)}
     reason = "InsufficientDirectTraining"
     if all(size >= minimum_rows for size in sizes.values()):
         predictors = [first, *(fit(rows[step]) for step in range(2, horizon + 1))]
-        predictions["direct"] = {
-            entity: [max(0, round(model(without_group(features, omit)))) for model in predictors]
-            for entity, features in inputs.items()
-        }
+        direct = [predict_many(model, inputs.values()) for model in predictors]
+        predictions["direct"] = dict(zip(inputs, map(list, zip(*direct, strict=True)), strict=True))
         reason = None
     return {"training_rows": sizes, "reason": reason, "predictions": predictions}
 
