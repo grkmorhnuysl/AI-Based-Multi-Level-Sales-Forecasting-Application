@@ -39,3 +39,9 @@ için yeni run ID gerekir. Segment sınırları eğitim penceresinden çıkarıl
 seri yaşı origin'e kadar görülen ilk kayıttan hesaplanır. En büyük hatalar
 tutar ve toplam mutlak hata payıyla raporlanır. İşlem düzeyinde neden
 analizi için gerçek sipariş ve fiyat kayıtları gerekir.
+
+23 Kasım ikinci oturumu. Terfi, rolling, recency ve pooled yolları aynı
+eğitim-kohortu doğrulayıcısını kullanıyor. Kısmi aylar eğitim ve skor
+pencerelerinden çıkarılır. Rolling/recency her origin'de yalnız o ana
+kadar bitmiş ayları alır. Eski rapor alanları korunur. D03.01 için ortak
+metrik ve ham satır arayüzüne kalan uyarlamalar devam ediyor.

@@ -6,8 +6,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from statistics import median
 
+from app.backtest import complete_training_cohort
 from app.baselines import future_months
-from app.model_series import covered_series, load_snapshot
+from app.model_series import load_snapshot
 from app.pooled_features import prepare_pooled_features
 from app.revenue_exploration import METHODS, SCOPES, predict, summarize
 
@@ -53,13 +54,12 @@ def evaluate(snapshot, config, scope):
     window = config["validation"]
     if (months[0], months[-1]) != (window["start"], window["end"]) or window["horizon"] != 6:
         raise ValueError("Expected six validation months after the cohort cutoff")
-    if not frozen.eligible_entities or not set(months) <= snapshot.complete:
+    if not frozen.eligible_entities or not set(months) <= snapshot.complete - snapshot.partial:
         raise ValueError("Expected a complete validation window and nonempty cohort")
     source = snapshot.series[scope]
-    training = {
-        key: covered_series(source[key], snapshot.complete, frozen.fit_start, frozen.cutoff)
-        for key in frozen.eligible_entities
-    }
+    training = complete_training_cohort(
+        snapshot, scope, frozen.eligible_entities, frozen.fit_start, frozen.cutoff
+    )
     ordered = sorted(training, key=lambda key: (-sum(training[key].values()), key))
     top = set(ordered[: (len(ordered) + 4) // 5])
     segments = {
@@ -74,10 +74,7 @@ def evaluate(snapshot, config, scope):
     for step, month in enumerate(months):
         origin = frozen.cutoff if step == 0 else months[step - 1]
         stage = "select" if step < 3 else "check"
-        available = {
-            key: covered_series(source[key], snapshot.complete, frozen.fit_start, origin)
-            for key in training
-        }
+        available = complete_training_cohort(snapshot, scope, training, frozen.fit_start, origin)
         aggregate = Counter()
         for series in available.values():
             aggregate.update(series)

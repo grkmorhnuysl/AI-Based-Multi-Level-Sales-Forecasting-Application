@@ -8,6 +8,16 @@ from app.forecast_metrics import ForecastObservation
 from app.model_series import covered_series, month_index
 
 
+def complete_training_cohort(snapshot, scope, entities, start, end):
+    complete = snapshot.complete - snapshot.partial
+    expected = month_index(end) - month_index(start) + 1
+    source = snapshot.series[scope]
+    cohort = {entity: covered_series(source[entity], complete, start, end) for entity in entities}
+    if any(not series or len(series) != expected for series in cohort.values()):
+        raise ValueError("Incomplete training window for a frozen cohort member")
+    return cohort
+
+
 def fixed_origin_rows(snapshot, scope, entities, fit, scoring, predict, *, experiment_id):
     months = future_months(fit["end"], scoring["horizon"])
     if not months or (months[0], months[-1]) != (scoring["start"], scoring["end"]):
@@ -16,14 +26,11 @@ def fixed_origin_rows(snapshot, scope, entities, fit, scoring, predict, *, exper
     if not set(months) <= complete:
         raise ValueError("Expected a complete scoring window immediately after fit")
 
-    expected = month_index(fit["end"]) - month_index(fit["start"]) + 1
     rows = {}
     methods = None
-    for entity in entities:
+    cohort = complete_training_cohort(snapshot, scope, entities, fit["start"], fit["end"])
+    for entity, training in cohort.items():
         source = snapshot.series[scope][entity]
-        training = covered_series(source, complete, fit["start"], fit["end"])
-        if not training or len(training) != expected:
-            raise ValueError("Incomplete training window for a frozen cohort member")
         forecasts = predict(training, len(months))
         if not forecasts or (methods is not None and forecasts.keys() != methods):
             raise ValueError("Every entity must have the same forecast methods")

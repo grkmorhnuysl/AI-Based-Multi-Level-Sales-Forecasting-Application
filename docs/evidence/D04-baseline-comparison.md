@@ -18,3 +18,15 @@ ve `max_absolute_bias: 10`. Bu değerler yalnız ürün/yıllık validation
 örneğidir. Aday tüm sayısal kontrolleri geçmezse yürürlükteki yöntem
 seçilir. Bu seçim bir yayın kararı değildir. Gerçek doğrulama ve segment
 toleranslarının yayın kapısına bağlanması açık.
+
+23 Kasım ikinci oturumu. `compare_scope_candidates` aynı fold üzerinde
+seasonal naive'a karşı şirket/ülke için sabit katsayılı sönümlü Holt ve
+ürün için SBA ile mevcut TSB'yi skorlar. Yeni katsayı taraması yapılmadı.
+
+`fold.json` içinde isteğe bağlı `later_comparison` nesnesine sonraki
+`fit` ve `scoring` pencereleri, ayrıca `minimum_entities` verilebilir.
+CLI hacim/seyreklik segmentlerini ilk eğitimde sabitler. Validation'da
+global ve segment yöntemleri ile [0.5, 1.5] aralığında tek ölçek öğrenilir.
+Küçük segment global yöntemi kullanır. Sonraki sonuçlarda yöntem ve ölçek
+ayarlanmaz. Sentetik testte zaman ayrımı, küçük segment fallback'i ve
+çarpan sınırı doğrulandı. Gerçek aday karşılaştırması açık.

@@ -7,9 +7,11 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import median
 
+from app.backtest import complete_training_cohort
+from app.backtest_features import origin_activity
 from app.baselines import future_months
-from app.daily_revenue_activity import activity_features, load_daily_activity
-from app.model_series import covered_series, load_snapshot, month_index
+from app.daily_revenue_activity import load_daily_activity
+from app.model_series import indexed_month, load_snapshot, month_index
 from app.pooled_features import prepare_pooled_features
 from app.revenue_exploration import SCOPES, summarize
 from app.rolling_revenue import candidates, fit_scale
@@ -38,7 +40,8 @@ def describe_history(history, month):
 def describe_entity(history, month, activity):
     features, scale = describe_history(history, month)
     if activity is not None:
-        features.extend(activity_features(activity, month, scale))
+        origin = indexed_month(month_index(month) - 1)
+        features.extend(origin_activity(activity, origin, scale))
     return features, scale
 
 
@@ -151,7 +154,7 @@ def fit_hurdle(rows, inputs):
 def evaluate(snapshot, experiment, scope, activity=None):
     cohort = prepare_pooled_features(snapshot, experiment, scope)
     months = future_months(cohort.cutoff, 6)
-    if not cohort.eligible_entities or not set(months) <= snapshot.complete:
+    if not cohort.eligible_entities or not set(months) <= snapshot.complete - snapshot.partial:
         raise ValueError("Expected a nonempty cohort and a complete validation window")
     if (months[0], months[-1]) != (
         experiment["validation"]["start"],
@@ -162,12 +165,9 @@ def evaluate(snapshot, experiment, scope, activity=None):
     totals = defaultdict(lambda: defaultdict(list))
     for step, month in enumerate(months):
         origin = cohort.cutoff if step == 0 else months[step - 1]
-        series = {
-            entity: covered_series(source[entity], snapshot.complete, cohort.fit_start, origin)
-            for entity in cohort.eligible_entities
-        }
-        if any(len(values) != 12 + step for values in series.values()):
-            raise ValueError("Rolling fit requires consecutive covered months")
+        series = complete_training_cohort(
+            snapshot, scope, cohort.eligible_entities, cohort.fit_start, origin
+        )
         actuals = [source[entity].get(month, 0) for entity in series]
         stage = "selection" if step < 3 else "check"
         output = {

@@ -9,8 +9,9 @@ from importlib.metadata import version
 from pathlib import Path
 from time import perf_counter
 
+from app.backtest import complete_training_cohort
 from app.baselines import ALGORITHMS, Baseline, future_months, metrics
-from app.model_series import covered_series, lag_windows, load_snapshot, month_index
+from app.model_series import lag_windows, load_snapshot, month_index
 from app.pooled_features import FeatureRow, _write_frozen, prepare_pooled_features
 
 FEATURE_TYPES = ("c", "q", "q", "q", "q", "q", "q")
@@ -125,14 +126,10 @@ def partition_data(snapshot, scope, codes, fit, scoring):
     months = future_months(fit["end"], scoring["horizon"])
     if not months or (months[0], months[-1]) != (scoring["start"], scoring["end"]):
         raise ValueError("Scoring window must directly follow training")
-    expected_size = month_index(fit["end"]) - month_index(fit["start"]) + 1
-    training = {
-        entity: covered_series(source[entity], snapshot.complete, fit["start"], fit["end"])
-        for entity in codes
-    }
-    if not codes or any(len(series) != expected_size for series in training.values()):
-        raise ValueError("A frozen cohort member is missing required fit months")
-    if any(month not in snapshot.complete for month in months):
+    if not codes:
+        raise ValueError("Expected a nonempty frozen cohort")
+    training = complete_training_cohort(snapshot, scope, codes, fit["start"], fit["end"])
+    if not set(months) <= snapshot.complete - snapshot.partial:
         raise ValueError("Scoring includes a month without complete coverage")
     actuals = {entity: [source[entity].get(month, 0) for month in months] for entity in codes}
     return training, months, actuals

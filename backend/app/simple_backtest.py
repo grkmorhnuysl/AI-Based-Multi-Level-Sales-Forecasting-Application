@@ -6,6 +6,7 @@ from pathlib import Path
 
 from app.backtest import fixed_origin_rows, write_observations
 from app.backtest_diagnostics import error_concentration, segment_metrics, training_segments
+from app.backtest_policies import validation_policies
 from app.baselines import Baseline
 from app.forecast_metrics import compare, diagnostics
 from app.forecast_promotion import CANDIDATES, REFERENCE, predict_candidates
@@ -79,6 +80,30 @@ def select_validation_method(report, *, incumbent, min_mae_gain, max_wape, max_a
     return {"selected": selected, "checks": decisions}
 
 
+def compare_later_fold(snapshot, scope, entities, fit, scoring, later, *, experiment_id):
+    """Run candidate policy research with groups fixed before validation."""
+    entities = tuple(sorted(entities))
+    validation = fixed_origin_rows(
+        snapshot, scope, entities, fit, scoring, simple_predictions, experiment_id=experiment_id
+    )
+    _, bands = training_segments(snapshot, scope, entities, fit)
+    segments = {
+        entity: f"{profile['volume']}/{profile['zero_share']}" for entity, profile in bands.items()
+    }
+    scored = fixed_origin_rows(
+        snapshot,
+        scope,
+        entities,
+        later["fit"],
+        later["scoring"],
+        simple_predictions,
+        experiment_id=experiment_id,
+    )
+    return validation_policies(
+        validation, scored, REFERENCE, segments, minimum_entities=later.get("minimum_entities", 5)
+    )
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("csv", type=Path)
@@ -93,8 +118,9 @@ def main():
     fold = json.loads(args.fold.read_text(encoding="utf-8-sig"))
     directory = Path("artifacts/evaluations/v2") / args.experiment_id / args.run_id
     directory.mkdir(parents=True)
+    snapshot = load_snapshot(args.csv, args.profile)
     report = evaluate_simple_fold(
-        load_snapshot(args.csv, args.profile),
+        snapshot,
         fold["scope"],
         fold["entities"],
         fold["fit"],
@@ -106,6 +132,16 @@ def main():
     output = {"experiment_id": args.experiment_id, "methods": report}
     if policy is not None:
         output["validation_selection"] = select_validation_method(report, **policy)
+    if later := fold.get("later_comparison"):
+        output["later_comparison"] = compare_later_fold(
+            snapshot,
+            fold["scope"],
+            fold["entities"],
+            fold["fit"],
+            fold["scoring"],
+            later,
+            experiment_id=args.experiment_id,
+        )
     (directory / "report.json").write_text(
         json.dumps(output, indent=2, allow_nan=False) + "\n", encoding="utf-8"
     )
