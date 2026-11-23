@@ -6,10 +6,11 @@ import json
 import math
 from pathlib import Path
 
-from app.baselines import Baseline, future_months
-from app.forecast_metrics import ForecastObservation, summarize
+from app.backtest import fixed_origin_rows
+from app.baselines import Baseline
+from app.forecast_metrics import summarize
 from app.median_model import MEDIAN_12, fit_median
-from app.model_series import covered_series, indexed_month, load_snapshot, month_index
+from app.model_series import indexed_month, load_snapshot, month_index
 from app.pooled_features import prepare_pooled_features
 
 REFERENCE = "seasonal_naive"
@@ -61,46 +62,18 @@ def predict_candidates(training, horizon):
 
 
 def score_partition(snapshot, scope, entities, fit, scoring, methods):
-    months = future_months(fit["end"], scoring["horizon"])
-    if (
-        not months
-        or (months[0], months[-1]) != (scoring["start"], scoring["end"])
-        or not set(months) <= snapshot.complete
-    ):
-        raise ValueError("Expected a complete scoring window immediately after fit")
-    actuals = []
-    observation_keys = []
-    forecasts = {method: [] for method in methods}
-    expected_months = month_index(fit["end"]) - month_index(fit["start"]) + 1
-    for entity in entities:
-        source = snapshot.series[scope][entity]
-        training = covered_series(source, snapshot.complete, fit["start"], fit["end"])
-        if len(training) != expected_months:
-            raise ValueError("Incomplete training window for a frozen cohort member")
-        actuals.extend(source.get(month, 0) for month in months)
-        observation_keys.extend((entity, month, step) for step, month in enumerate(months, start=1))
-        predicted = predict_candidates(training, len(months))
-        for method in methods:
-            forecasts[method].extend(predicted[method])
+    rows = fixed_origin_rows(
+        snapshot,
+        scope,
+        entities,
+        fit,
+        scoring,
+        predict_candidates,
+        experiment_id="revenue-comparison",
+    )
     results = {}
-    for method, predicted in forecasts.items():
-        measured = summarize(
-            ForecastObservation(
-                "revenue-comparison",
-                scoring["start"],
-                scope,
-                entity,
-                fit["end"],
-                month,
-                step,
-                actual / 10_000,
-                forecast / 10_000,
-                "GBP",
-            )
-            for (entity, month, step), actual, forecast in zip(
-                observation_keys, actuals, predicted, strict=True
-            )
-        )
+    for method in methods:
+        measured = summarize(rows.get(method, ()))
         results[method] = {
             "observations": measured["observations"],
             "zero_actuals": measured["zero_actuals"],

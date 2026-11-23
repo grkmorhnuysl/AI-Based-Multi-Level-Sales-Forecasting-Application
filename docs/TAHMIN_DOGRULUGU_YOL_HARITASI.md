@@ -70,7 +70,7 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 | D00 Mevcut sürümü ve deney envanterini sabitle | P0 | Yok | Tüm ekip | 1–2 gün | Tamamlandı — [kanıt](evidence/D00-inventory.md) |
 | D01 Deney v2 ve kabul protokolü | P0 | D00 | Görkem + Koray | 2–3 gün | DEVAM — [protokol ve eşikler hazır](evidence/D01-protocol.md); gerçek veri/seçim kilidi açık |
 | D02 Veri kalitesi ve bağımsız veri | P0 | D01 | Görkem | 3–5 gün + temin | DEVAM — [kalite kanıtı](evidence/D02-data-quality.md); bağımsız veri açık |
-| D03 Ortak backtest ve hata analizi | P0 | D01; kesin koşu için D02 | Görkem + Koray | 3–5 gün | Açık |
+| D03 Ortak backtest ve hata analizi | P0 | D01; kesin koşu için D02 | Görkem + Koray | 3–5 gün | DEVAM — [sabit origin altyapısı](evidence/D03-error-analysis.md) |
 | D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | Açık |
 | D05 Özellik ve gelişmiş model deneyleri | P1 | D03–D04 | Görkem | 4–7 gün | Açık |
 | D06 Toplam tutarlılığı ve belirsizlik | P2 | D03–D05, yeterli veri | Görkem + Koray | 3–5 gün | Açık |
@@ -122,7 +122,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 - [ ] **D03.03** Ham tahmin satırlarını `experiment_id / fold / scope / entity / origin / target_month / horizon / actual / prediction / unit` ile sakla; kişisel kimlik içeren dosyaları Git'e koyma.
 - [ ] **D03.04** Şirket, ülke, ürün, müşteri; hacim, sıfır oranı, satış sıklığı, seri yaşı ve son satış zamanı dilimlerinde hata raporu üret. Segment sınırlarını eğitimden öğren.
 - [ ] **D03.05** Toplam mutlak hatanın en büyük bölümünü getiren seri/ayları incele; tek seferlik sipariş, pasifleşme ve fiyat değişimi hipotezlerini veriye bağla. Testte gördüğün hipotezi aynı testte doğrulanmış sayma.
-- [ ] **D03.06** Gelecek satırları değiştirmek eğitim özelliklerini değiştirmiyor; eksik/kısmi ay reddediliyor; sıfır payda gerekçeli dönüyor; h=12 içinde actual geri beslenmiyor testlerini ekle.
+- [x] **D03.06** Gelecek satırları değiştirmek eğitim özelliklerini değiştirmiyor; eksik/kısmi ay reddediliyor; sıfır payda gerekçeli dönüyor; h=12 içinde actual geri beslenmiyor testlerini ekle.
 
 **Çıktı:** Ortak değerlendirme modülü, `docs/evidence/D03-error-analysis.md`. **Kabul:** En az iki yöntem aynı satırlarda çalışır; elle hesaplanan küçük örnekle metrikler eşleşir; aynı manifest aynı sonuçları üretir.
 
@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D03.01–03 altyapı, D03.06 | Sabit origin satır üretimi, terfi entegrasyonu ve sentetik regresyonlar. 7 hedefli test geçti. | [D03](evidence/D03-error-analysis.md) | Ortak adaylar ve diğer deneylerin entegrasyonu |
 | 17 Kasım 2026 | D01.01/04/05; D01.02 altyapı | V2 sözleşmesi, görülmüş dönem kaydı, protokol doğrulayıcı ve seçim mührü eklendi. Kullanıcı yetkisiyle ürün yıllık/aylık kabul sınırları belirlendi. 25 test geçti; DB ortak fixture yüklemesi Windows DLL politikası nedeniyle atlandı. | [D01 kanıtı](evidence/D01-protocol.md) | D02 kalite/bağımsız veri; D03 ortak değerlendirme |
 | 17 Kasım 2026 | D00.01–04 | Başlangıç commit/çalışma ağacı ve 78 dosya hash envanteri alındı; deneyler, görülmüş dönemler ve açık teslim işleri kaydedildi. Envanter kontrolleri ve Ruff geçti; model eğitilmedi. | [D00 envanteri](evidence/D00-inventory.md) | D01 v2 sözleşmesi ve kabul politikası |
 | 17 Kasım 2026 | Plan 2.0 | Eski plan, kaynak kodu ve F09 sonrası deneyler incelendi; yeni takip planı oluşturuldu | Bu belge ve aşağıdaki kaynaklar | D00.01 ile başlangıç envanteri |
