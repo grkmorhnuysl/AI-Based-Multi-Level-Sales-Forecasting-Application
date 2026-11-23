@@ -11,3 +11,10 @@ sıfır hatayı verdi. Backend paketinde 69 test geçti. PostgreSQL bağlantıs�
 gerektiren 22 test atlandı. Değişen Python dosyalarında Ruff geçti.
 
 Gerçek veri aday sıralaması, segment seçimi ve kalibrasyon açık.
+
+`validation_policy` isteğe bağlı bir fold alanıdır. Örnek anahtarlar
+`incumbent: "seasonal_naive"`, `min_mae_gain: 0.05`, `max_wape: 30`
+ve `max_absolute_bias: 10`. Bu değerler yalnız ürün/yıllık validation
+örneğidir. Aday tüm sayısal kontrolleri geçmezse yürürlükteki yöntem
+seçilir. Bu seçim bir yayın kararı değildir. Gerçek doğrulama ve segment
+toleranslarının yayın kapısına bağlanması açık.
