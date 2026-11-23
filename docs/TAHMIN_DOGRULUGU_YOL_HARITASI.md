@@ -71,7 +71,7 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 | D01 Deney v2 ve kabul protokolü | P0 | D00 | Görkem + Koray | 2–3 gün | DEVAM — [protokol ve eşikler hazır](evidence/D01-protocol.md); gerçek veri/seçim kilidi açık |
 | D02 Veri kalitesi ve bağımsız veri | P0 | D01 | Görkem | 3–5 gün + temin | DEVAM — [kalite kanıtı](evidence/D02-data-quality.md); bağımsız veri açık |
 | D03 Ortak backtest ve hata analizi | P0 | D01; kesin koşu için D02 | Görkem + Koray | 3–5 gün | DEVAM — [sabit origin altyapısı](evidence/D03-error-analysis.md) |
-| D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | DEVAM — [ortak adaylar](evidence/D04-baseline-comparison.md) |
+| D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | Tamamlandı — [tarihsel aday karşılaştırması](evidence/D04-baseline-comparison.md) |
 | D05 Özellik ve gelişmiş model deneyleri | P1 | D03–D04 | Görkem | 4–7 gün | DEVAM — [origin özellikleri](evidence/D05-model-comparison.md) |
 | D06 Toplam tutarlılığı ve belirsizlik | P2 | D03–D05, yeterli veri | Görkem + Koray | 3–5 gün | DEVAM — [aralık prototipi](evidence/D06-coherence-intervals.md) |
 | D07 Kilitli test ve uygulamaya alma | P1 | D02, D04/D05; seçildiyse D06 | Koray + Görkem | 3–5 gün | DEVAM — [mühürlü yıllık koşu](evidence/D07-release-decision.md) |
@@ -129,9 +129,9 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 ### D04 — Önce güçlü basit modeller ve toplam sapması
 
 - [x] **D04.01** Mevcut naive, seasonal naive, medyan-12, %25/%75 ve %50/%50 karışımlarını ortak motora al. Son 3/6 ay ortalaması ve mevcut TSB'yi ayrı adaylar olarak kaydet.
-- [ ] **D04.02** Düzenli şirket/ülke serileri için yeterli geçmişte sönümlü trendli ETS; seyrek ürünler için SBA/TSB karşılaştırmasını küçük ve önceden belirlenmiş aday listesiyle yap. Denenmiş TSB sonucunu yeni bulgu diye sunma. **DEVAM — Sönümlü trend ve SBA/TSB adayları çalışıyor; gerçek karşılaştırma açık.**
-- [ ] **D04.03** Ürün/müşteri bazında serbest model seçmek yerine yeterli örnekli segmentlerde model seçimini dene. Küçük segmentler genel modele dönsün; değerlendirme kapsamı bütün adaylarda aynı kalsın. **DEVAM — Segment seçimi ve küçük segment fallback hazır; gerçek koşu açık.**
-- [ ] **D04.04** Medyanın eksik tahmin eğilimini, validation üzerinden öğrenilen sınırlı ölçek düzeltmesi veya ortalama/medyan karışımıyla karşılaştır. Kalibrasyonu ayrı validation bölümü ya da zaman sıralı dış-fold tahminleriyle öğren; testte çarpan ayarlama. **DEVAM — Validation ölçeği ve sonraki fold karşılaştırması hazır; gerçek koşu açık.**
+- [x] **D04.02** Düzenli şirket/ülke serileri için yeterli geçmişte sönümlü trendli ETS; seyrek ürünler için SBA/TSB karşılaştırmasını küçük ve önceden belirlenmiş aday listesiyle yap. Denenmiş TSB sonucunu yeni bulgu diye sunma. [Kanıt](evidence/D04-baseline-comparison.md).
+- [x] **D04.03** Ürün/müşteri bazında serbest model seçmek yerine yeterli örnekli segmentlerde model seçimini dene. Küçük segmentler genel modele dönsün; değerlendirme kapsamı bütün adaylarda aynı kalsın. [Kanıt](evidence/D04-baseline-comparison.md).
+- [x] **D04.04** Medyanın eksik tahmin eğilimini, validation üzerinden öğrenilen sınırlı ölçek düzeltmesi veya ortalama/medyan karışımıyla karşılaştır. Kalibrasyonu ayrı validation bölümü ya da zaman sıralı dış-fold tahminleriyle öğren; testte çarpan ayarlama. [Kanıt](evidence/D04-baseline-comparison.md).
 - [x] **D04.05** Her aday için MAE–RMSE–bias dengesini raporla; MAE iyileşirken bias kapısını geçen aday yoksa baseline'ı koru. **Gerçek adayların kapı sonucu raporlandı; mevcut yöntem korundu.** [Kanıt](evidence/historical-accuracy.md).
 
 **Çıktı:** `docs/evidence/D04-baseline-comparison.md`, kilitli aday listesi. **Kabul:** En iyi aday kadar başarısız adaylar ve gerekçeleri de kayıtlı; terfi kararı henüz test açılmadan verilmez.
@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D04.02–04 | Gerçek tarihsel aday, segment ve medyan kalibrasyonu karşılaştırmaları tamamlandı. | [D04](evidence/D04-baseline-comparison.md) | Varsayılan yöntem korundu |
 | 23 Kasım 2026 | D07.03/04 | Başarılı test makbuzu doğrulaması ve mühürlü kohorttan yerel v2 refit paketi eklendi. | [D07](evidence/D07-release-decision.md) | Gerçek test ve üretim kaydı |
 | 23 Kasım 2026 | D01.03, D07.02 | Ürün/GBP plan hazırlama ve örtüşen test aylarını engelleyen ortak yerel defter eklendi; Dominick’s kullanılan dönemleri sicile işlendi. | [Hazırlık ve kilit](evidence/D07-release-decision.md) | İzinli ürün/GBP snapshot |
 | 23 Kasım 2026 | D02.03/04, D07.01/02 (ayrı USD araştırması) | Dominick’s günlük market satışlarında 36 tam ay doğrulandı; 12 aylık seçim öncesi ayrılan test ilk kez skorlandı. Ürün/GBP yayın koşulu ayrı. | [USD deneyi](evidence/dominicks-usd-holdout.md) | Ürün/GBP veya eşdeğer kapsam için ayrı veri kararı |

@@ -100,7 +100,12 @@ def compare_later_fold(snapshot, scope, entities, fit, scoring, later, *, experi
         experiment_id=experiment_id,
     )
     return validation_policies(
-        validation, scored, REFERENCE, segments, minimum_entities=later.get("minimum_entities", 5)
+        validation,
+        scored,
+        REFERENCE,
+        segments,
+        minimum_entities=later.get("minimum_entities", 5),
+        calibration_method=later.get("calibration_method"),
     )
 
 
