@@ -74,8 +74,8 @@ Roller önceki plana göre öneridir; kişisel iş yükü taahhüdü değildir. 
 | D04 Güçlü basit modeller ve sapma düzeltme | P1 | D03 | Görkem | 3–4 gün | DEVAM — [ortak adaylar](evidence/D04-baseline-comparison.md) |
 | D05 Özellik ve gelişmiş model deneyleri | P1 | D03–D04 | Görkem | 4–7 gün | DEVAM — [origin özellikleri](evidence/D05-model-comparison.md) |
 | D06 Toplam tutarlılığı ve belirsizlik | P2 | D03–D05, yeterli veri | Görkem + Koray | 3–5 gün | DEVAM — [aralık prototipi](evidence/D06-coherence-intervals.md) |
-| D07 Kilitli test ve uygulamaya alma | P1 | D02, D04/D05; seçildiyse D06 | Koray + Görkem | 3–5 gün | Açık |
-| D08 Değerlendirme ekranı ve izleme | P1 | D03; yayın için D07 | Elif + Koray | 3–4 gün | Açık |
+| D07 Kilitli test ve uygulamaya alma | P1 | D02, D04/D05; seçildiyse D06 | Koray + Görkem | 3–5 gün | DEVAM — [mühürlü yıllık koşu](evidence/D07-release-decision.md) |
+| D08 Değerlendirme ekranı ve izleme | P1 | D03; yayın için D07 | Elif + Koray | 3–4 gün | DEVAM — [ekran ve izleme](evidence/D08-evaluation-monitoring.md) |
 | D09 Regresyon, ekip provası ve teslim | P0 kapanış | D07–D08 veya belgeli baseline kararı | Tüm ekip | 2–3 gün | DEVAM — [regresyon ve restore geçti](evidence/D09-regression.md) |
 
 Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. D05 araştırma bütçesiyle sınırlıdır. D06 yetişmezse ertelenebilir; zorunlu teslimin önüne geçmez.
@@ -94,8 +94,8 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 ### D01 — Deney v2: aynı ölçüm, dürüst karşılaştırma
 
 - [x] **D01.01** Yeni `docs/contracts/experiment-v2.json` şemasını tanımla: hedef/birim, veri kimliği, tam aylar, train/validation/test, origin'ler, ufuklar, kohort ve özellik sürümü, aday bütçesi, metrikler, kabul eşikleri.
-- [ ] **D01.02** Yıllık sabit origin ile aylık güncellenen tahmini ayrı deney kimliklerine ayır. Validation'da seçilen model ve tüm kalibrasyon/ensemble ağırlıklarını testten önce hash ile kilitle.
-- [ ] **D01.03** Son 12 tam ayı hiç kullanılmamış test olarak ayır. Kohortu geliştirme cutoff'unda sabitle; yeni veya geçmişi kısa serileri ayrı cold-start raporuna al. Yeni serileri sessizce atarak başarıyı yükseltme.
+- [ ] **D01.02** Yıllık sabit origin ile aylık güncellenen tahmini ayrı deney kimliklerine ayır. Validation'da seçilen model ve tüm kalibrasyon/ensemble ağırlıklarını testten önce hash ile kilitle. **DEVAM — Yıllık sabit origin akışı mühürlü; gerçek validation seçimi ve aylık koşu açık.**
+- [ ] **D01.03** Son 12 tam ayı hiç kullanılmamış test olarak ayır. Kohortu geliştirme cutoff'unda sabitle; yeni veya geçmişi kısa serileri ayrı cold-start raporuna al. Yeni serileri sessizce atarak başarıyı yükseltme. **DEVAM — Kohort hash ve cold-start raporu hazır; bağımsız 12 ay için D02.03 gerekiyor.**
 - [x] **D01.04** WAPE, bias ve kritik segment toleranslarını kullanım amacıyla birlikte ekip kararına bağla. Araştırma hedefi olarak %5 asgari, %10 ve üzeri göreli MAE azalmasını ek hedef yaz; garanti olarak sunma.
 - [x] **D01.05** V1 ile v2 protokollerini ayrı tut; eski model ve sonuçların yeniden okunabilirliğini koruyacak sürümleme tasarımını yaz.
 
@@ -107,8 +107,8 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 - [x] **D02.01** Eksik ay/sıfır satış ayrımı, kısmi ay, fiyat-miktar-tutar uyumu, mükerrer şüphesi, para birimi, iptal/iade ve bilinmeyen kimlik paylarını raporla. Aynı görünen işlem satırını iş anahtarı kanıtı olmadan silme.
 - [x] **D02.02** Ciro hedefini mevcut pozitif satış politikasıyla sürdür. Net ciro/iade dahil hedef gerekiyorsa ayrı veri sözleşmesi ve model hedefi aç; negatif değerleri mevcut metriklere sessizce sokma.
-- [ ] **D02.03** Aynı işletme ve hedef için en az **36 ardışık tam ay**, tercihen **48–60 ay** temin et. Kaynak, lisans/izin, zaman kapsamı, anonimleştirme ve hash manifesti oluştur. 36 ay mevcut yıllık aracın 12+12+12 minimumudur; çok origin ve lag-12 öğrenimi için daha uzun geçmiş tercih edilir.
-- [ ] **D02.04** Yeni veride mevcut dört boyutun hangilerinin gerçekten bulunduğunu kaydet. M5'i adet araştırması olarak koru; müşteri kimliği veya ciro varmış gibi dönüştürme. İlişkisiz veri kümelerini uzun geçmiş elde etmek için birleştirme.
+- [ ] **D02.03** Aynı işletme ve hedef için en az **36 ardışık tam ay**, tercihen **48–60 ay** temin et. Kaynak, lisans/izin, zaman kapsamı, anonimleştirme ve hash manifesti oluştur. 36 ay mevcut yıllık aracın 12+12+12 minimumudur; çok origin ve lag-12 öğrenimi için daha uzun geçmiş tercih edilir. **ENGELLİ — izinli ve kullanılmamış 36+ tam aylık aynı işletme ciro verisi gerekli.**
+- [ ] **D02.04** Yeni veride mevcut dört boyutun hangilerinin gerçekten bulunduğunu kaydet. M5'i adet araştırması olarak koru; müşteri kimliği veya ciro varmış gibi dönüştürme. İlişkisiz veri kümelerini uzun geçmiş elde etmek için birleştirme. **ENGELLİ — yeni veri manifesti olmadan boyutlar teyit edilemiyor.**
 - [x] **D02.05** Stok, promosyon, fiyat planı ve ürün yaşam döngüsü verisi varsa hangi tarihte bilinebildiğini kaydet. Stok bilgisi yokken sıfır satışın kesin sıfır talep olduğu varsayımını kanıt sayma.
 
 **Çıktı:** `docs/evidence/D02-data-quality.md`, yerel veri manifesti. **Kabul:** Tam ay ve toplam kontrolleri geçer; bağımsız test pencere kaydı vardır.
@@ -142,7 +142,7 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 - [x] **D05.02** Mevcut günlük 7/14/28/56 gün sinyallerini kısa ufuk adayına taşı. Yıllık ufukta gelecekteki gerçek günlük aktiviteyi kullanma; origin'de bilinen sinyal veya ayrı tahmin gerektiren değişken olarak ele al.
 - [ ] **D05.03** Pooled XGBoost'u zengin özelliklerle yeniden karşılaştır. İlk turda en çok 12 önceden kaydedilmiş ayar kullan; erken durdurma iç zaman validation'ında olsun. Bütçe aşımını yeni deney sürümüyle gerekçelendir.
 - [ ] **D05.04** Recursive ile doğrudan h=1…12 tahminini karşılaştır; direct model eğitim satırında hedef tarihin fold eğitim sınırını geçmediğini doğrula. Yeterli örnek yoksa direct yöntemi uygun değil olarak kaydet.
-- [ ] **D05.05** Seyrek satışlarda mevcut iki aşamalı yaklaşımın `P(satış) × beklenen pozitif tutar` sürümünü, olasılık eşikli sürümüyle karşılaştır. Eşikle sıfırlamanın toplamı düşürme etkisini ölç; olasılık kalibrasyonunu geliştirme verisiyle sınırla.
+- [ ] **D05.05** Seyrek satışlarda mevcut iki aşamalı yaklaşımın `P(satış) × beklenen pozitif tutar` sürümünü, olasılık eşikli sürümüyle karşılaştır. Eşikle sıfırlamanın toplamı düşürme etkisini ölç; olasılık kalibrasyonunu geliştirme verisiyle sınırla. **DEVAM — Beklenen pozitif tutar adayı ve eşik etkisi raporu hazır; gerçek koşu açık.**
 - [ ] **D05.06** Özellik gruplarını tek tek çıkararak katkıyı ölç. Fiyat/promosyon yalnız origin'de biliniyorsa kullanılabilir. `log1p` gibi dönüşümlerde geri dönüş sapmasını ayrıca ölç.
 
 **Çıktı:** `docs/evidence/D05-model-comparison.md`, özellik ve model sürümleri. **Kabul:** Aday D04 kazananına karşı ek fayda gösterir; süre/bellek ölçümü ve leakage testleri vardır. İyileşme yoksa model karmaşıklığı eklenmez.
@@ -157,8 +157,8 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 ### D07 — Tek seferlik test ve sürümlü yayın
 
-- [ ] **D07.01** Validation kazananını, özellikleri, kalibrasyonu, kod/veri hash'ini ve eşikleri ayrı seçim artifact'ına kilitle. Mevcut `forecast_promotion.py` değerlendirmesini bu iki aşamalı iş akışına genişlet; v1 çıktılarının üzerine yazma.
-- [ ] **D07.02** Yeni 12 aylık testte yalnız kilitli aday ve referansları skorla. Başarısızlıkta nedenini yaz ve modeli terfi ettirme; yeni geliştirme döngüsü yeni görülmemiş test gerektirir.
+- [ ] **D07.01** Validation kazananını, özellikleri, kalibrasyonu, kod/veri hash'ini ve eşikleri ayrı seçim artifact'ına kilitle. Mevcut `forecast_promotion.py` değerlendirmesini bu iki aşamalı iş akışına genişlet; v1 çıktılarının üzerine yazma. **DEVAM — Yıllık sabit baseline için seçim CLI ve hash doğrulaması hazır; gerçek seçim açık.**
+- [ ] **D07.02** Yeni 12 aylık testte yalnız kilitli aday ve referansları skorla. Başarısızlıkta nedenini yaz ve modeli terfi ettirme; yeni geliştirme döngüsü yeni görülmemiş test gerektirir. **DEVAM — Ayrı test CLI, tekrar koşu makbuzu ve kabul kontrolleri hazır; bağımsız test verisi açık.**
 - [ ] **D07.03** `forecast_jobs.py` içindeki sabit `experiment-v1.json` kullanımını sürümlü deney yükleyicisine dönüştür. API doğrulaması, worker, artifact şeması, model seçimi ve değerlendirme endpoint'ini birlikte güncelle.
 - [ ] **D07.04** Yeni model için refit, serialize/load, tahmin tekrar üretimi, checksum, scope/target/veri eşleşmesi ve yeni entity fallback davranışını doğrula. Eski ModelVersion kayıtlarını değiştirme.
 - [ ] **D07.05** Önce deneysel seçenek olarak yayınla; kabul kapısı geçerse kapsam/ufuk bazında varsayılan yap. Eski modele dönüş ve kayıtlı tahminlerin değişmeden okunmasını test et.
@@ -167,10 +167,10 @@ Asgari kapsam: **D00 → D01 → D02 → D03 → D04 → D07 → D08 → D09**. 
 
 ### D08 — Sonuçları anlaşılır göstermek ve izlemek
 
-- [ ] **D08.01** Ekrana MAE, RMSE, WAPE, bias, ufuk, birim, seri sayısı ve kapsama ekle. “Keşif”, “bağımsız test”, “demo” etiketleri API'deki deney kaydından gelsin.
-- [ ] **D08.02** Mevcut yöntemle adayın aynı dönem karşılaştırmasını ve segment kayıplarını göster. Sıfır paydada `0%` yerine gerekçe göster; “12 aylık medyan” model adını 12 aylık test başarısıyla karıştırma.
-- [ ] **D08.03** Yeni ay kapanınca orijinal tahminleri gerçekleşenlerle eşleştiren rapor oluştur. Veri revizyonunu ayrı snapshot olarak tut; geçmiş tahmini yeniden yazma.
-- [ ] **D08.04** Eksik ay, WAPE/bias eşiği aşımı ve yeni seri payı artışında inceleme kaydı üret. Otomatik yeniden eğitim ve otomatik terfiyi ilk sürüm kapsamına alma.
+- [ ] **D08.01** Ekrana MAE, RMSE, WAPE, bias, ufuk, birim, seri sayısı ve kapsama ekle. “Keşif”, “bağımsız test”, “demo” etiketleri API'deki deney kaydından gelsin. **DEVAM — V1 etiketleri ve yeni WAPE/bias alanları canlı ekranda; kapsama bağlantısı açık.**
+- [ ] **D08.02** Mevcut yöntemle adayın aynı dönem karşılaştırmasını ve segment kayıplarını göster. Sıfır paydada `0%` yerine gerekçe göster; “12 aylık medyan” model adını 12 aylık test başarısıyla karıştırma. **DEVAM — Sıfır payda gerekçesi ekranda; yayınlanabilir segment karşılaştırması açık.**
+- [x] **D08.03** Yeni ay kapanınca orijinal tahminleri gerçekleşenlerle eşleştiren rapor oluştur. Veri revizyonunu ayrı snapshot olarak tut; geçmiş tahmini yeniden yazma. **Kapanış sonrası API dışa aktarımı ve sürümlü yerel rapor.**
+- [ ] **D08.04** Eksik ay, WAPE/bias eşiği aşımı ve yeni seri payı artışında inceleme kaydı üret. Otomatik yeniden eğitim ve otomatik terfiyi ilk sürüm kapsamına alma. **DEVAM — Yerel inceleme kayıtları hazır; üretim akışına bağlama açık.**
 
 **Çıktı:** Değerlendirme ekranı, izleme raporu, UI kanıtları. **Kabul:** Grafik/tablo aynı API değerlerini kullanır; ayrı ufuk veya hedeflerin başarıları tek yüzdeye karışmaz.
 
@@ -206,6 +206,7 @@ Yeni veri yoksa 5. gün raporu açıkça keşif olarak kalır. Sonraki plan veri
 
 | Tarih | İş | Yapılan / karar | Kanıt | Sonraki adım |
 |---|---|---|---|---|
+| 23 Kasım 2026 | D01.02/03, D03.01, D05.05, D07.01/02, D08.01–04 | Kohort ve mühürlü yıllık koşu, ortak oran metrikleri, seyrek aday çıktısı, API ve yerel izleme. | [D07](evidence/D07-release-decision.md), [D08](evidence/D08-evaluation-monitoring.md) | Bağımsız veri ve üretim bağlantısı |
 | 23 Kasım 2026 | D09.01 | PostgreSQL dahil 98 backend testi, 6 sözleşme testi ve 9 tarayıcı testi geçti. Derleme başarılı; restore sonrası kayıtlı tahmin aynı. | [D09](evidence/D09-regression.md) | Ekip provası ve teslim teyidi |
 | 23 Kasım 2026 | D03.01/02, D04.02–04, D05.01/02, D06.01/02 | Ortak origin doğrulaması, adaylar, validation politikaları, özellikler ve şirket–ülke uzlaştırması. | [D03](evidence/D03-error-analysis.md), [D04](evidence/D04-baseline-comparison.md), [D05](evidence/D05-model-comparison.md), [D06](evidence/D06-coherence-intervals.md) | Gerçek veri koşusu ve kalan ortak metrik uyarlaması |
 | 23 Kasım 2026 | D03.03–05, D04.05, D06.03 | Yerel çıktı, eğitim segmentleri, hata yoğunlaşması, validation kapısı ve ufuk aralıkları. 72 test geçti; 22 DB testi atlandı. | [D03](evidence/D03-error-analysis.md), [D04](evidence/D04-baseline-comparison.md), [D06](evidence/D06-coherence-intervals.md) | Gerçek veri koşusu ve kalibrasyon |

@@ -6,6 +6,9 @@ import { scopeLabels, type Scope } from "./SeriesFields";
 type Partition = "validation" | "test";
 interface Metrics {
   observations: number;
+  wape_percent?: number | null;
+  bias_percent?: number | null;
+  percentage_reason?: string | null;
   mae_gbp: number;
   rmse_gbp: number;
   mape_percent: number | null;
@@ -18,11 +21,12 @@ interface ModelEvaluation {
   scope: Scope;
   entity_id: string | null;
   algorithm: string;
+  experiment_version: string;
   selection_reason: string;
   fit_start: string;
   fit_end: string;
   windows: Record<Partition, { start: string; end: string } | null>;
-  evaluations: { partition: Partition; origin: string; horizon: number; metrics: MetricsByMethod }[];
+  evaluations: { partition: Partition; origin: string; horizon: number; unit: string; series_count: number; evidence_kind: string; metrics: MetricsByMethod }[];
   pooled: {
     cutoff: string;
     selection: { reason: string; relative_mae_improvement: number | null };
@@ -39,11 +43,17 @@ const reasons: Record<string, string> = {
   historical_median_preview: "Altı aylık tarihsel test sonucuna dayanan deneysel yöntem seçimi.",
 };
 
+function percentage(value: number | null | undefined, reason?: string | null) {
+  if (typeof value === "number") return number.format(value) + "%";
+  if (reason === "ZeroActualTotal") return "Hesaplanamad� � ger�ekle�en toplam s�f�r";
+  return "Kaydedilmemi�";
+}
+
 function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {
   return <div className="table-scroll" role="region" aria-label={title} tabIndex={0}>
     <table>
       <caption>{title}</caption>
-      <thead><tr><th>Yöntem</th><th>Gözlem</th><th>MAE (GBP)</th><th>RMSE (GBP)</th><th>MAPE</th></tr></thead>
+      <thead><tr><th>Yöntem</th><th>Gözlem</th><th>MAE (GBP)</th><th>RMSE (GBP)</th><th>MAPE</th><th>WAPE</th><th>Bias</th></tr></thead>
       <tbody>{Object.entries(metrics).map(([method, value]) => <tr key={method}>
         <th scope="row">{method}</th>
         <td>{number.format(value.observations)}</td>
@@ -52,6 +62,8 @@ function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMeth
         <td>{value.mape_percent !== null ? number.format(value.mape_percent) + "%" :
           value.mape_reason === "ZeroActual" ? "Hesaplanamadı · sıfır gerçekleşen değer" :
             value.mape_reason ?? "Hesaplanamadı"}</td>
+        <td>{percentage(value.wape_percent, value.percentage_reason)}</td>
+        <td>{percentage(value.bias_percent, value.percentage_reason)}</td>
       </tr>)}</tbody>
     </table>
   </div>;
@@ -90,7 +102,7 @@ export function Evaluation() {
         return <section key={partition} className="panel">
           <h2>{partitionLabels[partition]}</h2>
           {window && <p>{window.start} – {window.end}</p>}
-          {rows.map(({ origin, horizon, metrics }) => <MetricTable key={`${origin}/${horizon}`}
+          {rows.map(({ origin, horizon, metrics, evidence_kind, unit, series_count }) => <MetricTable key={`${origin}/${horizon}`}
             title={`Model serisi · eğitim bitişi ${origin.slice(0, 7)} · ${horizon} ay`} metrics={metrics} />)}
           {rows.length === 0 && <Notice kind="empty">Bu model serisi için sonuç kaydedilmemiş.</Notice>}
           {pooled && <MetricTable

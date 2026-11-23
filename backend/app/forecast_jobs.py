@@ -233,7 +233,8 @@ def read_model_evaluation(connection, model_id):
         model = cursor.execute(
             """
             SELECT m.id, m.dataset_id, m.scope, m.target, m.entity_id, m.algorithm,
-                   m.selection_reason, m.fit_start, m.fit_end, t.split, d.canonical_sha256
+                   m.selection_reason, m.fit_start, m.fit_end, t.experiment_version,
+                   t.split, d.canonical_sha256
             FROM model_version m
             JOIN training_run t ON t.id = m.training_run_id
             JOIN dataset d ON d.id = m.dataset_id
@@ -267,7 +268,17 @@ def read_model_evaluation(connection, model_id):
     return {
         **model,
         "windows": {partition: experiment.get(partition) for partition in ("validation", "test")},
-        "evaluations": rows,
+        "evaluations": [
+            {
+                **row,
+                "evidence_kind": "development"
+                if row["partition"] == "validation"
+                else "historical",
+                "unit": "GBP",
+                "series_count": 1,
+            }
+            for row in rows
+        ],
         "pooled": pooled,
     }
 

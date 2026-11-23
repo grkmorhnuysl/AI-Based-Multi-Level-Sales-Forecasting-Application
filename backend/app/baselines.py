@@ -5,6 +5,7 @@ import math
 from dataclasses import dataclass
 from pathlib import Path
 
+from app.forecast_metrics import percentage_errors
 from app.model_series import Series, indexed_month, month_index
 
 ALGORITHMS = ("naive", "seasonal_naive")
@@ -81,6 +82,7 @@ def metrics(actuals: list[int], predictions: list[int]) -> dict:
     return {
         "observations": len(errors),
         "zero_actuals": zeros,
+        **percentage_errors(sum(actuals), sum(errors), sum(predictions) - sum(actuals)),
         "mae_gbp": sum(errors) / len(errors) / 10000,
         "rmse_gbp": math.sqrt(sum(error**2 for error in errors) / len(errors)) / 10000,
         "mape_percent": (

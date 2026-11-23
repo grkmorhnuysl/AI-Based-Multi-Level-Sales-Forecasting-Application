@@ -11,6 +11,7 @@ from app.backtest import complete_training_cohort
 from app.backtest_features import origin_activity
 from app.baselines import future_months
 from app.daily_revenue_activity import load_daily_activity
+from app.forecast_metrics import percentage_errors
 from app.model_series import indexed_month, load_snapshot, month_index
 from app.pooled_features import prepare_pooled_features
 from app.revenue_exploration import SCOPES, summarize
@@ -122,7 +123,15 @@ def fit_hurdle(rows, inputs):
     sample_weights = np.asarray(weights, dtype=np.float32)
     positive = labels > 0
     if not positive.any():
-        return {"daily_hurdle": [0] * len(inputs), "daily_hurdle_gated": [0] * len(inputs)}
+        return {
+            name: [0] * len(inputs)
+            for name in (
+                "daily_hurdle",
+                "daily_hurdle_gated",
+                "daily_expected",
+                "daily_expected_gated",
+            )
+        }
     next_month = xgb.DMatrix(np.asarray(inputs, dtype=np.float32), nthread=1)
     base = {"tree_method": "hist", "max_depth": 3, "eta": 0.05, "nthread": 1, "seed": 42}
     probabilities = np.ones(len(inputs))
@@ -143,11 +152,17 @@ def fit_hurdle(rows, inputs):
         num_boost_round=80,
     )
     forecasts = probabilities * np.maximum(0, estimator.predict(next_month))
-    if not np.isfinite(forecasts).all():
+    mean_estimator = xgb.train(
+        {**base, "objective": "reg:squarederror"}, amounts, num_boost_round=80
+    )
+    expected = probabilities * np.maximum(0, mean_estimator.predict(next_month))
+    if not np.isfinite(forecasts).all() or not np.isfinite(expected).all():
         raise ValueError("Hurdle predictions must be finite")
     return {
         "daily_hurdle": forecasts,
         "daily_hurdle_gated": np.where(probabilities >= 0.5, forecasts, 0),
+        "daily_expected": expected,
+        "daily_expected_gated": np.where(probabilities >= 0.5, expected, 0),
     }
 
 
@@ -209,13 +224,28 @@ def score_periods(totals, scope):
         for name, rows in methods.items():
             actual = sum(a for a, _ in rows)
             scores = summarize(actual, sum(abs(a - p) for a, p in rows), len(rows))
-            scores["bias_percent"] = 100 * sum(p - a for a, p in rows) / actual if actual else None
+            scores.update(
+                percentage_errors(
+                    actual, sum(abs(a - p) for a, p in rows), sum(p - a for a, p in rows)
+                )
+            )
+            scores.pop("percentage_reason")
             metrics[stage][name] = scores
     chosen = min(
         totals["selection"],
         key=lambda name: sum(abs(a - p) for a, p in totals["selection"][name]),
     )
-    return {"selected": chosen, "benchmark": BENCHMARK[scope], "scales": scales, **metrics}
+    result = {"selected": chosen, "benchmark": BENCHMARK[scope], "scales": scales, **metrics}
+    if "daily_expected" in totals["check"]:
+        result["expected_value_threshold_effect"] = {
+            stage: (
+                sum(p for _, p in methods["daily_expected"])
+                - sum(p for _, p in methods["daily_expected_gated"])
+            )
+            / 10_000
+            for stage, methods in totals.items()
+        }
+    return result
 
 
 def main():

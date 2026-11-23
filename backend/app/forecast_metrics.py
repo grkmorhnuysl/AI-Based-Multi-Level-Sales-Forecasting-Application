@@ -21,6 +21,14 @@ class ForecastObservation:
     unit: str
 
 
+def percentage_errors(actual_total, absolute_error, signed_error):
+    return {
+        "wape_percent": 100 * absolute_error / actual_total if actual_total else None,
+        "bias_percent": 100 * signed_error / actual_total if actual_total else None,
+        "percentage_reason": "ZeroActualTotal" if not actual_total else None,
+    }
+
+
 def summarize(rows):
     """Score a nonempty, unique cohort of one experiment, fold, scope and unit."""
     rows = tuple(rows)
@@ -55,9 +63,7 @@ def summarize(rows):
         "zero_actuals": zeros,
         "mae": absolute / len(rows),
         "rmse": sqrt(fsum(error * error for error in errors) / len(rows)),
-        "wape_percent": 100 * absolute / actual if actual else None,
-        "bias_percent": 100 * (predicted - actual) / actual if actual else None,
-        "percentage_reason": "ZeroActualTotal" if not actual else None,
+        **percentage_errors(actual, absolute, predicted - actual),
         "mape_percent": (
             None
             if zeros

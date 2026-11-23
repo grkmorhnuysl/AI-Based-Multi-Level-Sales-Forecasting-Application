@@ -207,3 +207,52 @@ def test_project_thresholds_and_missing_business_decision(experiment):
     experiment["acceptance"]["business_decision"] = True
     with pytest.raises(ValueError, match="Invalid business_decision"):
         readiness(experiment, REGISTRY)
+
+
+def test_sealed_runner_keeps_test_separate_and_consumes_receipt(experiment, tmp_path, monkeypatch):
+    import hashlib
+    import sys
+
+    from app.sealed_backtest import main
+
+    months = experiment["data"]["complete_months"]
+    csv = tmp_path / "canonical.csv"
+    payload = "sale_date,revenue,country,product_id,customer_id\n" + "".join(
+        f"{month}-01,1,GB,item,buyer\n" for month in months
+    )
+    csv.write_bytes(payload.encode())
+    canonical_hash = hashlib.sha256(csv.read_bytes()).hexdigest()
+    profile = tmp_path / "profile.json"
+    profile.write_text(
+        json.dumps(
+            {
+                "canonical_sha256": canonical_hash,
+                "coverage": {"complete_months": months, "partial_months": []},
+            }
+        )
+    )
+    experiment["data"].update(
+        canonical_sha256=canonical_hash,
+        profile_sha256=hashlib.sha256(profile.read_bytes()).hexdigest(),
+    )
+    experiment["cohort"]["sha256"] = digest(
+        {"scope": "product", "cutoff": experiment["cohort"]["cutoff"], "entities": ["item"]}
+    )
+    plan, registry, provenance = (
+        tmp_path / name for name in ("plan.json", "seen.json", "code.json")
+    )
+    plan.write_text(json.dumps(experiment))
+    registry.write_text(json.dumps(REGISTRY))
+    provenance.write_text(json.dumps(seal(experiment)["payload"]["provenance"]))
+    output = tmp_path / "output"
+    args = [str(path) for path in (plan, registry, csv, profile, output, provenance)]
+    monkeypatch.setattr(sys, "argv", ["sealed_backtest", "select", *args])
+    main()
+    assert not (output / "test.json").exists()
+    monkeypatch.setattr(sys, "argv", ["sealed_backtest", "test", *args])
+    main()
+    result = json.loads((output / "test.json").read_bytes())
+    assert set(result["comparison"]) == {"seasonal_naive"}
+    assert result["promotion"].startswith("blocked")
+    with pytest.raises(FileExistsError):
+        main()
