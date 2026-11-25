@@ -276,7 +276,9 @@ def volume_bias_adjustment(current, past_forecasts, past_actuals):
     return np.rint(updated * current.sum() / max(1, updated.sum()))
 
 
-def run(csv_path, profile, config, rolling):
+def run(csv_path, profile, config, rolling, selection_errors=None, control_errors=None):
+    if (selection_errors or control_errors) and not rolling:
+        raise ValueError("Selection error export requires rolling forecasts")
     snapshot = load_snapshot(csv_path, profile)
     cohort = prepare_pooled_features(snapshot, config, "product")
     entities = cohort.eligible_entities
@@ -504,6 +506,51 @@ def run(csv_path, profile, config, rolling):
                 100 * abs(error).sum() / actuals.sum(),
                 100 * error.sum() / actuals.sum(),
             )
+        output = selection_errors if partition == "validation" else control_errors
+        if output is not None:
+            reference = candidates["gap_bias_adjusted_calibrated"]
+            rows = []
+            for j, month in enumerate(months[cutoff + 1 : cutoff + 7]):
+                for i, entity in enumerate(entities):
+                    prior = np.flatnonzero(series[i, : cutoff + j + 1])
+                    if not len(prior) or cutoff + j - prior[0] < 3:
+                        segment = "short_history"
+                    elif cutoff + j - prior[-1] >= 2:
+                        segment = "long_gap"
+                    else:
+                        segment = "recent_sale"
+                    actual = int(actuals[i, j])
+                    predicted = int(reference[i, j])
+                    error = predicted - actual
+                    rows.append(
+                        (
+                            entity,
+                            month,
+                            segment,
+                            int(high_volume[i]),
+                            actual,
+                            predicted,
+                            error,
+                            abs(error),
+                        )
+                    )
+            with output.open("x", newline="", encoding="utf-8") as stream:
+                writer = csv.writer(stream)
+                writer.writerow(
+                    (
+                        "product",
+                        "month",
+                        "segment",
+                        "high_volume",
+                        "actual_units",
+                        "forecast_units",
+                        "error_units",
+                        "absolute_error_units",
+                    )
+                )
+                writer.writerows(sorted(rows, key=lambda row: -row[-1]))
+            if partition == "test" or control_errors is None:
+                return
         if partition == "validation":
             selected = min(scores, key=lambda name: (abs(scores[name][1]) > 5, scores[name][0]))
             print(partition, json.dumps(scores), "selected", selected, flush=True)
@@ -568,10 +615,14 @@ if __name__ == "__main__":
     for arg in ("csv", "profile", "config"):
         parser.add_argument(arg, type=Path)
     parser.add_argument("--rolling", action="store_true")
+    parser.add_argument("--selection-errors", type=Path)
+    parser.add_argument("--control-errors", type=Path)
     args = parser.parse_args()
     run(
         args.csv,
         args.profile,
         json.loads(args.config.read_text(encoding="utf-8-sig")),
         args.rolling,
+        args.selection_errors,
+        args.control_errors,
     )
