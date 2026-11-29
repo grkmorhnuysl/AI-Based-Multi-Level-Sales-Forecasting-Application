@@ -109,6 +109,8 @@ Yerel Compose ve ön yüz kurulumu [README](../README.md) dosyasındadır. Uçta
 
 Uygulama yükleme, geçmiş inceleme, dört kapsamda tahmin ve kayıtlı sonuçların izlenmesi akışını tamamlar. Ölçülen doğrulama penceresinde seasonal naive üç isimli kapsamda seçildi. Daha uzun bağımsız test penceresi, daha geniş kohortlar, miktar tahmini ve kapsamlar arası tutarlılık ileri çalışmalardır. Ekip üyesiyle temiz kurulum ve süre tutulan canlı sunum prova kayıtları teslimden önce tamamlanmalıdır.
 
+Ürün cirosunda ay içi güncelleme yerel bir deney komutuyla çalışır. Ayın 21. günü kapanınca gerçekleşen ciro ile ayın kalanına ait tahmin birleştirilir. Böylece ay başı planına ek olarak ay sonu için güncel bir beklenti üretilir. Tarihsel kontrolde güncellemenin WAPE değeri %17,21 ve toplam sapması +%0,32 oldu. Bağımsız doğrulama açık. [Ay içi güncelleme deneyi](evidence/21-gun-ciro-guncellemesi.md)
+
 ## Kaynaklar ve araçlar
 
 - Chen, D. (2012). *Online Retail II*. UCI Machine Learning Repository. DOI 10.24432/C5CG6D. CC BY 4.0. [Veri kümesi](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
