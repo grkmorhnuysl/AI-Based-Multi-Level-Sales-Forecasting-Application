@@ -102,7 +102,11 @@ Depo kökünde `node scripts/check-release.mjs HEAD <yedek-dizini>`
 referansındaki dosyaları okur. Demo kaynak commit'ini, çalışma zamanı
 dosyalarını, iki bağımlılık kilidini ve kanıt dizinini doğrular.
 Yedek dizini verilirse dump ve model arşivini de commit'teki manifestle
-karşılaştırır.
+karşılaştırır. Yerel Windows/PostgreSQL doğrulamasında çıktı
+`validation_environment: native-windows-postgresql` ve
+`compose_verified: false` alanlarını gösterir. Compose teslim kontrolü
+için `node scripts/check-release.mjs --require-compose HEAD <yedek-dizini>`
+çalıştırın. Önceki Compose etiketi kendi manifestini kullanır.
 
 Aday etiketi `v0.1.0-rc.1`. Etiketi aynı komutun ilk
 argümanı olarak doğrulayabilirsiniz. Canlı prova ve ekip üyesinin temiz

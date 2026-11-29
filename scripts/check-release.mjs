@@ -6,15 +6,27 @@ import { fileURLToPath } from "node:url";
 
 const repository = fileURLToPath(new URL("../", import.meta.url));
 const evidence = "docs/evidence";
-const manifestPath = `${evidence}/f12-demo-manifest.json`;
+const composeManifest = `${evidence}/f12-demo-manifest.json`;
+const nativeManifest = `${evidence}/f12-native-demo-manifest.json`;
 const locks = ["backend/uv.lock", "frontend/package-lock.json"];
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const git = (...args) => execFileSync("git", args, { cwd: repository });
 const readRevision = (revision, path) => git("show", `${revision}:${path}`);
 
-function check(ref, bundle) {
+function check(ref, bundle, requireCompose) {
   const revision = git("rev-parse", "--verify", "--end-of-options", `${ref}^{commit}`).toString().trim();
+  const useNative = !requireCompose && git("ls-tree", "--name-only", revision, nativeManifest).length > 0;
+  const manifestPath = useNative ? nativeManifest : composeManifest;
   const snapshot = JSON.parse(readRevision(revision, manifestPath));
+  if (useNative && (
+    snapshot.validation_environment !== "native-windows-postgresql" ||
+    snapshot.compose_verified !== false ||
+    !Array.isArray(snapshot.runs) ||
+    snapshot.runs.map((run) => run.scope).sort().join(",") !== "company,country,customer,product" ||
+    snapshot.runs.some((run) => run.restore_points !== 12)
+  )) {
+    throw new Error("Native demo evidence requires restoration and regeneration in all four scopes.");
+  }
   if (!/^[a-f0-9]{40}$/.test(snapshot.source_revision)) {
     throw new Error("Invalid demo source revision.");
   }
@@ -60,13 +72,20 @@ function check(ref, bundle) {
     demo_manifest_sha256: hash(readRevision(revision, manifestPath)),
     demo_source_revision: snapshot.source_revision,
     demo_backup_verified: Boolean(bundle),
+    validation_environment: useNative ? snapshot.validation_environment : "docker-compose",
+    compose_verified: !useNative,
   };
 }
 
 try {
-  const [ref = "HEAD", bundle] = process.argv.slice(2);
-  if (process.argv.length > 4) throw new Error("Usage: node scripts/check-release.mjs [ref] [bundle]");
-  console.log(JSON.stringify(check(ref, bundle), null, 2));
+  const args = process.argv.slice(2);
+  const requireCompose = args[0] === "--require-compose";
+  if (requireCompose) args.shift();
+  const [ref = "HEAD", bundle] = args;
+  if (args.length > 2) {
+    throw new Error("Usage: node scripts/check-release.mjs [--require-compose] [ref] [bundle]");
+  }
+  console.log(JSON.stringify(check(ref, bundle, requireCompose), null, 2));
 } catch (error) {
   console.error(`Release evidence check failed: ${error.message}`);
   process.exitCode = 1;
