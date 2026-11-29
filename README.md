@@ -324,6 +324,10 @@ Tahmin satırları gerçek kimlik içerebildiği için raporlar yerel, Git'in
 yok saydığı artifact dizinine yazılır. Test sonucu aynı dizinde bir kez
 kaydedilir.
 
+## Ay içi ürün cirosu güncellemesi
+
+Ayın 21. günü kapanınca ilk 21 günün satışları ile kalan günlerin tahmini birleştirilir. Ürün cirosu güncellemesi ayrı bir komutla CSV olarak üretilir. [Çalıştırma adımları ve tarihsel doğrulama](docs/evidence/21-gun-ciro-guncellemesi.md)
+
 ## Sonraki iş
 
 Yeni geliştirmeleri [Tahmin Doğruluğu Yol Haritası](docs/TAHMIN_DOGRULUGU_YOL_HARITASI.md)
