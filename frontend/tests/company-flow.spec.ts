@@ -49,6 +49,10 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
   await expect(page.getByRole("table", { name: "Aylık şirket cirosu" }).locator("tbody tr"))
     .toHaveCount(25);
   await expect(page.getByRole("cell", { name: "Kısmi", exact: true })).toBeVisible();
+  const patterns = page.locator("details").filter({ hasText: "Trend ve mevsimsellik" });
+  await patterns.getByText("Trend ve mevsimsellik", { exact: true }).click();
+  await expect(patterns.getByText(/Son üç tam ay ortalaması/)).toBeVisible();
+  await expect(patterns.getByRole("table").locator("tbody tr")).toHaveCount(12);
 
   await page.getByLabel("Satış kapsamı").selectOption("product");
   await page.getByLabel("Ürün kimliği").fill("001");

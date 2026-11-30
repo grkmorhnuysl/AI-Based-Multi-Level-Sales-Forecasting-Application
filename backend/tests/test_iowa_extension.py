@@ -10,6 +10,7 @@ from zipfile import ZipFile
 import pytest
 
 from app import main
+from app.config import Settings
 from app.iowa_import import REQUIRED
 from app.iowa_models import actuals, eligible, history, research, shift
 from app.iowa_service import process_once
@@ -63,7 +64,10 @@ def enqueue(client, dataset, scope, origin="2024-01-01", method="seasonal_naive"
     return result.json()["id"]
 
 
-def test_option_is_disabled_and_legacy_api_remains_available(client):
+def test_option_is_disabled_and_legacy_api_remains_available(client, monkeypatch):
+    monkeypatch.delenv("ENABLE_IOWA", raising=False)
+    assert not Settings.from_environment().iowa_enabled
+    monkeypatch.setattr(main, "settings", replace(main.settings, iowa_enabled=False))
     assert client.get("/api/v1/iowa/datasets").status_code == 404
     profiles = client.get("/api/v1/dataset-profiles").json()["items"]
     assert [item["currency"] for item in profiles] == ["GBP"]
@@ -199,25 +203,28 @@ def test_worker_single_claim_and_recovery_from_processing(enabled, connect_to_te
 
 def test_catboost_matches_phase5_function_and_cpi_requires_vintage(enabled, connect_to_test_schema):
     pytest.importorskip("catboost")
-    core, np, _ = research()
+    core, np, pd = research()
     dataset = upload(enabled, sales(60)).json()["id"]
-    job = enqueue(enabled, dataset, "product", method="phase5")
-    assert process_once(connect_to_test_schema)
-    with connect_to_test_schema() as connection:
-        model = connection.execute(
-            "SELECT artifact FROM iowa_model WHERE id=%s", (job,)
-        ).fetchone()[0]
-        origin = date(2024, 1, 1)
-        values, _ = history(connection, dataset, "product", origin)
-        labels = eligible(values, origin, "product")
-        days = core.ordering_days(
-            [shift(origin, j).isoformat()[:7] for j in range(-60, 12)], "2024-01"
-        )
+    origin = date(2024, 1, 1)
+    months = [shift(origin, delta).isoformat()[:7] for delta in range(-60, 12)]
+    days = core.ordering_days(months, "2024-01")
+    for scope in ("region", "product", "customer"):
+        job = enqueue(enabled, dataset, scope, method="phase5")
+        assert process_once(connect_to_test_schema)
+        with connect_to_test_schema() as connection:
+            model = connection.execute(
+                "SELECT artifact FROM iowa_model WHERE id=%s", (job,)
+            ).fetchone()[0]
+            values, _ = history(connection, dataset, scope, origin)
+            labels = eligible(values, origin, scope)
         revenue = np.asarray(actuals(values, origin, range(-60, 0), labels)) / 100
         qty = np.asarray(actuals(values, origin, range(-60, 0), labels, 1))
-        expected = core.pooled_boost(revenue, qty, days, True)
-    assert model["method"] == "pooled_boost_calendar"
-    assert model["predictions"]["0007"] == pytest.approx(expected[:, 0])
+        expected = core.pooled_boost(revenue, qty, days, scope != "customer")
+        assert model["method"] == (
+            "pooled_boost_sales" if scope == "customer" else "pooled_boost_calendar"
+        )
+        for index, entity in enumerate(labels):
+            assert model["predictions"][entity] == pytest.approx(expected[:, index])
 
     record = enabled.post(
         "/api/v1/iowa/external-snapshots",
@@ -231,8 +238,41 @@ def test_catboost_matches_phase5_function_and_cpi_requires_vintage(enabled, conn
         },
     )
     assert record.status_code == 201
-    job = enqueue(enabled, dataset, "company", method="phase5")
+    fallback_job = enqueue(enabled, dataset, "company", method="phase5")
     assert process_once(connect_to_test_schema)
-    saved = enabled.get(f"/api/v1/iowa/training-runs/{job}").json()["provenance"]
+    saved = enabled.get(f"/api/v1/iowa/training-runs/{fallback_job}").json()["provenance"]
     assert saved["fallback"] == "origin_safe_external_data_unavailable"
     assert saved["method"] == "seasonal_naive"
+
+    observations = {month: 110 + index / 3 for index, month in enumerate(months[-36:-13])}
+    vintage = enabled.post(
+        "/api/v1/iowa/external-snapshots",
+        json={
+            "series": "CPIAUCNS",
+            "source": "ALFRED",
+            "version": "fixture-admissible",
+            "geography": "US",
+            "published_at": "2023-12-15",
+            "observations": [
+                {"month": month + "-01", "value": value} for month, value in observations.items()
+            ],
+        },
+    )
+    assert vintage.status_code == 201
+    assert enqueue(enabled, dataset, "company", method="phase5") == fallback_job
+    dataset = upload(enabled, sales(60).replace(b"INV-", b"CPI-")).json()["id"]
+    job = enqueue(enabled, dataset, "company", method="phase5")
+    assert process_once(connect_to_test_schema)
+    with connect_to_test_schema() as connection:
+        artifact = connection.execute(
+            "SELECT artifact FROM iowa_model WHERE id=%s", (job,)
+        ).fetchone()[0]
+        values, _ = history(connection, dataset, "company", origin)
+        labels = eligible(values, origin, "company")
+    prices = core.inflation_path(
+        months[-36:], pd.Series({pd.Period(key, freq="M"): n for key, n in observations.items()})
+    )
+    revenue = np.asarray(actuals(values, origin, range(-24, 0), labels)) / 100
+    expected = core.level_forecast(revenue, days[-36:], prices, trend=True)
+    assert artifact["method"] == "damped_real_level_trend"
+    assert artifact["predictions"][labels[0]] == pytest.approx(expected[:, 0])
