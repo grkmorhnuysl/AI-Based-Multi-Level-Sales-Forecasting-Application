@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "purpose": "Development-only diagnosis of the Phase 5 methods. No production model selection.",
+  "origins": [2020, 2021, 2022, 2023],
+  "outer_origins": [2021, 2022, 2023],
+  "nested_rule": "For outer year Y, select on the fixed-origin forecast for Y-1. Refit the same configuration (or selected tree count) on observations before January Y. Score Y once. Outer curves are descriptive.",
+  "window": "Calendar-year blocks. Training data may include the 2018 training bridge. Targets for evaluation are restricted to 2020–2023.",
+  "cohort": "At each origin, include the entities with at least six positive months in the last 12 months. Compare all arms on those fixed IDs.",
+  "catboost": {
+    "reference": {"depth": 4, "iterations": 100, "history": 60, "l2_leaf_reg": 3},
+    "iteration_curve": [25, 50, 75, 100, 130, 160],
+    "depth_curve": [2, 4, 6],
+    "l2_curve": [0.5, 3, 12],
+    "history_curve": [36, 48, 60],
+    "learning_rate": 0.08,
+    "random_seed": 41,
+    "thread_count": 2,
+    "early_stopping_rounds": 20,
+    "early_stopping_metric": "Validation weighted normalized MAE on the inner year only",
+    "fixed_grid_selection_metric": "Validation USD MAE on the inner year only; ties prefer the reference configuration",
+    "use_calendar": {"region": true, "product": true, "customer": false}
+  },
+  "product_target": {
+    "modes": ["normalized", "nominal_same_weights", "nominal_equivalent_weights"],
+    "cohorts": "Upper 10 percent of eligible SKUs by revenue in the 12 months before each origin versus the other eligible SKUs. Sort equal revenue by ID.",
+    "cap": "All three arms use the same cap of twenty times the prior annual monthly mean. Scoring is in uncapped nominal USD.",
+    "weights": "Reference and nominal_same_weights use the square root of the prior mean. nominal_equivalent_weights uses the inverse square root of that mean to preserve the weighted MAE objective up to a positive multiplier."
+  },
+  "company": {
+    "reference": {"history": 24, "damping": 0.5},
+    "history_curve": [24, 36, 60],
+    "damping_curve": [0, 0.5, 1],
+    "seasonal_half_life_years": 2,
+    "annual_log_slope_clip": 0.2,
+    "fixed_grid_selection_metric": "Inner-year USD MAE, with ties preferring the reference",
+    "train_error": "Apparent reconstruction. Backcast fitted seasonal shares and log-level slope from the latest real annual level over the fit months. This uses outcomes from the estimation window and is not a historical forecast."
+  }
+}

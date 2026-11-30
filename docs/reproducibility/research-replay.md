@@ -65,6 +65,10 @@ research scripts/iowa_phase_five_holdout.py open artifacts/evaluations/phase-fiv
 
 Aralık kalibrasyonu, 2024 archive gate ve açılıştan önce yapılmalı. Envanterde belirtilen kaynaklar olmadan saf eğitim veya ağ denemesi dışındaki adımlar bekler. Yürütülen komutlar kendi makinenin tarihli mühürlerini üretir. Ortak seed ve sürümlerle dahi farklı platformlarda ham dosya ve değerlendirme hash’leri ayrı konulardır.
 
+## Iowa doğrudan aşırı uyum denetimi
+
+2020–2023 geliştirme dönemleriyle sınırlı eğitim kaybı, karmaşıklık ve normalizasyon denetiminin raporu ile Windows ve Bash tekrar adımları ayrı pakette yer alır. Bu koşu için 2024 ve 2025 test girdileri gerekmez. [Denetim paketi](../evidence/iowa-direct-overfit/README.md)
+
 ## Özgün mühürle 2025 Ocak–Ağustos
 
 2025 tablosunu kontrol etmek için [kimlik içermeyen metrik özeti](evidence/iowa-2025-jan-aug-metrics.json) kullanılabilir. Bağımsız skorun aslı Windows’ta özgün **2025 nokta tahmini ve kohort dosyasıyla** üretildi. Asıl mühürlerin SHA-256’sı `273aa7bc81a69723b6a638b6e4870d9582cf4a16165bc29997fb03aeb27134f8` (2025) ve `51c3e4a8d3d551cb17ec39eae13a652e68b5e0cadf28d8067819493c15a722d8` (2024).

@@ -10,6 +10,8 @@
 
 120 korunan dosya kapanışta yeniden SHA-256 ile doğrulandı. Önceki manifestle fark yok. Yerelde mevcut 75 veri manifesti hash'i eşleşti. Daha önce erişilemeyen dört DataCo, Dominick's ve M5 girdisinin durumu aynı. RAD ve SDD PDF'leri ile RAD UML arşivi önceki akademik kaynak denetiminde doğrulandı. [Kapanış bütünlüğü](closure-integrity.json) · [Akademik kaynak kanıtı](academic-source-integrity.json)
 
+Ekip inceleme dalına, 2020–2023 geliştirme pencerelerinde yürütülen doğrudan aşırı uyum denetimi eklendi. Denetim eğitim ve doğrulama kayıplarını, CatBoost karmaşıklığını, şirket modelinin trend sönümünü ve yüksek cirolu SKU’larda hedef normalizasyonunu inceliyor. Uygulama modelleri ve tarihsel test sonuçları önceki kayıtlarıyla korunuyor. [Denetim raporu ve tekrar üretim paketi](../../docs/evidence/iowa-direct-overfit/README.md)
+
 ## Teknik kalite ve değişiklik
 
 FR-07 için ülke, ürün ve müşteri ekranında havuzlanmış XGBoost adayı ve Naive/Seasonal Naive birlikte çalışır. Eski menü F09 baseline kararı nedeniyle eğitim seçeneğini de kapatıyordu. Yeni yol aynı kohort, kronolojik dönem ve seçim eşiğini kullanır. Aday doğrulaması ayrı kaydedilir. Demo modeli mevcut F09 seçimini ve yayın kuralını izler.
