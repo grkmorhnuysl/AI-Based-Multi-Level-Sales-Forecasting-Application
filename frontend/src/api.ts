@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 
 export interface ApiErrorDetails {
+  member?: number;
+  row?: number;
   issues?: { row: number; field: string; reason: string }[];
   dataset_id?: string | null;
 }

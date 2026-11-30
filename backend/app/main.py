@@ -23,6 +23,8 @@ from app.forecast_jobs import (
     read_model_evaluation,
     read_run,
 )
+from app.iowa_api import routes as iowa_routes
+from app.iowa_import import IowaInput
 from app.monthly_sales import (
     SeriesError,
     list_entities,
@@ -117,6 +119,14 @@ def open_database():
         password=settings.db_password,
         connect_timeout=2,
     )
+
+
+app.include_router(iowa_routes(lambda: open_database(), lambda: settings.iowa_enabled))
+
+
+@app.exception_handler(IowaInput)
+async def iowa_input_error(request: Request, error: IowaInput):
+    return error_response(request, error.status, error.code, str(error), error.details)
 
 
 @app.get("/api/v1/health/ready")

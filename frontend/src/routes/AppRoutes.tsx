@@ -1,5 +1,6 @@
 import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
+import { Iowa, IowaNavigation } from "./Iowa";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useSearchParams } from "react-router";
 
@@ -32,6 +33,7 @@ function Layout() {
           {pages.map(({ path, title }) => (
             <NavLink key={path} to={path + (datasetPages.includes(path) ? search : "")} end>{title}</NavLink>
           ))}
+          <IowaNavigation />
         </nav>
         <p className="active-dataset">
           <strong>Aktif veri kümesi</strong>{" "}
@@ -58,6 +60,7 @@ export function AppRoutes() {
         <Route path="/forecast/:id" element={<Forecast />} />
         <Route path="/saved-forecasts" element={<SavedForecastsPage />} />
         <Route path="/evaluation" element={<Evaluation />} />
+        <Route path="/iowa" element={<Iowa />} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />
       </Route>
     </Routes>

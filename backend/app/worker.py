@@ -12,6 +12,7 @@ import psycopg
 
 from app.config import Settings
 from app.forecast_jobs import ArtifactError, forecast, reconcile_artifacts, train
+from app.iowa_service import process_once as process_iowa
 from app.observability import configure_logging
 from app.run_queue import Queue, claim_next, expire_runs, fail_run, heartbeat
 
@@ -101,6 +102,8 @@ def main() -> None:
                     reconcile_artifacts(connection, root)
                 next_cleanup = monotonic() + 60
             if process_once(connect, worker_id, root):
+                continue
+            if settings.iowa_enabled and process_iowa(connect):
                 continue
         except (OSError, psycopg.Error):
             logger.warning("worker_poll_failed")

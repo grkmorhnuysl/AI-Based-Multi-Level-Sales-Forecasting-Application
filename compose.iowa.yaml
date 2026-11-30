@@ -1,0 +1,24 @@
+# Apply this override to run the optional Iowa runtime and frontend together.
+services:
+  migrate:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.iowa
+    image: sales-forecasting-backend:iowa
+  api:
+    image: sales-forecasting-backend:iowa
+    environment:
+      ENABLE_IOWA: "1"
+  worker:
+    image: sales-forecasting-backend:iowa
+    environment:
+      ENABLE_IOWA: "1"
+  frontend:
+    build: ./frontend
+    environment:
+      API_PROXY_TARGET: http://api:8000
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      api:
+        condition: service_healthy

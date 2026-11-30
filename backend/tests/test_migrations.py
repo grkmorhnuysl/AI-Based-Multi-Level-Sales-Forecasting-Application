@@ -27,6 +27,7 @@ def test_empty_install_and_snapshot_constraints(database):
         "003_import_idempotency.sql",
         "004_run_leases.sql",
         "005_model_entities.sql",
+        "006_iowa_extension.sql",
     ]
     assert migrate(database) == []
 
@@ -66,6 +67,7 @@ def test_upgrade_preserves_existing_dataset(database):
         "003_import_idempotency.sql",
         "004_run_leases.sql",
         "005_model_entities.sql",
+        "006_iowa_extension.sql",
     ]
     assert database.execute("SELECT id FROM dataset").fetchone() == (dataset_id,)
     assert (

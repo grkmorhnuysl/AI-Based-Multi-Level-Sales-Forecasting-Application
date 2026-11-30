@@ -234,6 +234,7 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
     </form>
     <QueryNotice query={history} loading="Satış geçmişi yükleniyor…" />
     {history?.data?.points.length === 0 && <Notice kind="empty">Bu filtreye uyan satış geçmişi bulunamadı.</Notice>}
+    {!!history?.data?.points.length && <HistoricalPatterns points={history.data.points} quantity={quantity} />}
     {!!history?.data?.points.length && <div className="panel table-scroll" role="region" aria-label="Satış geçmişi sonuçları" tabIndex={0}>
       <table>
         <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
@@ -245,6 +246,35 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
       </table>
     </div>}
   </>;
+}
+
+function HistoricalPatterns({ points, quantity }: { points: HistoryPoint[]; quantity: boolean }) {
+  const complete = points.filter((point) => point.coverage === "complete" && point.actual !== null);
+  const lastSix = complete.slice(-6);
+  const index = (key: string) => {
+    const [year, month] = key.split("-").map(Number);
+    return year * 12 + month;
+  };
+  const consecutive = lastSix.length === 6 && index(lastSix[5].month) - index(lastSix[0].month) === 5;
+  const average = (rows: HistoryPoint[]) => rows.reduce((sum, row) => sum + Number(row.actual), 0) / rows.length;
+  const seasonal = Array.from({ length: 12 }, (_, offset) => {
+    const key = String(offset + 1).padStart(2, "0");
+    const matches = complete.filter((row) => row.month.slice(5, 7) === key);
+    return { key, count: matches.length, average: average(matches) };
+  }).filter((row) => row.count >= 2);
+  const formatter = quantity ? counts : money;
+  return <details className="panel">
+    <summary>Trend ve mevsimsellik</summary>
+    <h2>Son aylardaki değişim</h2>
+    {consecutive
+      ? <p>Son üç tam ay ortalaması {formatter.format(average(lastSix.slice(3)))}. Önceki üç tam ay ortalaması {formatter.format(average(lastSix.slice(0, 3)))}.</p>
+      : <p>Bu seçimde ardışık altı tam ay bulunmuyor.</p>}
+    <h2>Takvim ayına göre gerçekleşen ortalama</h2>
+    {seasonal.length ? <table>
+      <thead><tr><th>Takvim ayı</th><th>Tam gözlem</th><th>Ortalama</th></tr></thead>
+      <tbody>{seasonal.map((row) => <tr key={row.key}><td>{row.key}</td><td>{row.count}</td><td>{formatter.format(row.average)}</td></tr>)}</tbody>
+    </table> : <p>Aynı takvim ayı için iki tam gözlem bulunmuyor.</p>}
+  </details>;
 }
 
 function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {

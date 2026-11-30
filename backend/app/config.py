@@ -11,6 +11,7 @@ class Settings:
     db_password: str = field(repr=False)
     log_level: str
     max_forecast_horizon: int
+    iowa_enabled: bool = False
 
     @classmethod
     def from_environment(cls) -> "Settings":
@@ -25,4 +26,5 @@ class Settings:
             db_password=os.getenv("POSTGRES_PASSWORD", ""),
             log_level=os.getenv("LOG_LEVEL", "INFO").upper(),
             max_forecast_horizon=max_forecast_horizon,
+            iowa_enabled=os.getenv("ENABLE_IOWA", "").lower() in {"1", "true"},
         )
