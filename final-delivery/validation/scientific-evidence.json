@@ -1,0 +1,970 @@
+{
+  "classification": "read_only_reconciliation_of_consumed_test_results",
+  "verified_reference_wape_percent": {
+    "2024": {
+      "company": 4.76,
+      "region": 10.86,
+      "product": 24.4,
+      "customer": 23.21
+    },
+    "2025-01/08": {
+      "company": 5.98,
+      "region": 9.69,
+      "product": 25.06,
+      "customer": 22.27
+    }
+  },
+  "development": {
+    "2020": {
+      "company": {
+        "reference": {
+          "wape_percent": 12.301145308312616,
+          "mae": 4066175.684166666,
+          "rmse": 4798531.257251211,
+          "bias_percent": -11.960473823583284,
+          "observations": 12,
+          "actual_usd": 396663131.66,
+          "series": 1,
+          "coverage": 100.0
+        },
+        "model": {
+          "wape_percent": 9.168305055956989,
+          "mae": 3030607.1629250925,
+          "rmse": 3569460.983019392,
+          "bias_percent": -9.168305055956989,
+          "observations": 12,
+          "actual_usd": 396663131.66,
+          "series": 1,
+          "coverage": 100.0
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 15.954628557253193,
+          "mae": 53270.21994107745,
+          "rmse": 130195.75159734093,
+          "bias_percent": -12.11032386250587,
+          "observations": 1188,
+          "actual_usd": 396656187.03,
+          "series": 99,
+          "coverage": 99.99824923733875
+        },
+        "model": {
+          "wape_percent": 12.608160367026723,
+          "mae": 42096.84189097294,
+          "rmse": 102390.60593484409,
+          "bias_percent": -9.475226666402671,
+          "observations": 1188,
+          "actual_usd": 396656187.03,
+          "series": 99,
+          "coverage": 99.99824923733875
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 34.70001621104356,
+          "mae": 4855.012823609845,
+          "rmse": 20727.07275467793,
+          "bias_percent": -8.311769699190718,
+          "observations": 26328,
+          "actual_usd": 368365181.28,
+          "series": 2194,
+          "coverage": 92.86599935275667
+        },
+        "model": {
+          "wape_percent": 30.65469312449857,
+          "mae": 4289.016100686982,
+          "rmse": 19439.949681236416,
+          "bias_percent": -9.361360078127296,
+          "observations": 26328,
+          "actual_usd": 368365181.28,
+          "series": 2194,
+          "coverage": 92.86599935275667
+        }
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 36.361358223510074,
+          "mae": 7482.576037170264,
+          "rmse": 23652.308801407442,
+          "bias_percent": -8.424206342768766,
+          "observations": 18348,
+          "actual_usd": 377571993.56000006,
+          "series": 1529,
+          "coverage": 95.187065150193
+        },
+        "model": {
+          "wape_percent": 31.02418491494749,
+          "mae": 6384.272589334426,
+          "rmse": 22204.552725998245,
+          "bias_percent": -8.194510649943492,
+          "observations": 18348,
+          "actual_usd": 377571993.56000006,
+          "series": 1529,
+          "coverage": 95.187065150193
+        }
+      }
+    },
+    "2021": {
+      "company": {
+        "reference": {
+          "wape_percent": 7.789331265996078,
+          "mae": 2778996.6999999993,
+          "rmse": 3271882.56942649,
+          "bias_percent": -7.348440610863925,
+          "observations": 12,
+          "actual_usd": 428123535.40000004,
+          "series": 1,
+          "coverage": 99.99999999999999
+        },
+        "model": {
+          "wape_percent": 2.992130316447981,
+          "mae": 1067501.1745460255,
+          "rmse": 1523176.470571144,
+          "bias_percent": -0.5797186336854888,
+          "observations": 12,
+          "actual_usd": 428123535.40000004,
+          "series": 1,
+          "coverage": 99.99999999999999
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 12.346488220585645,
+          "mae": 44487.938981481486,
+          "rmse": 118763.29943893198,
+          "bias_percent": -7.338579824070542,
+          "observations": 1188,
+          "actual_usd": 428070480.97999996,
+          "series": 99,
+          "coverage": 99.98760768432165
+        },
+        "model": {
+          "wape_percent": 8.737269134096161,
+          "mae": 31482.8872111469,
+          "rmse": 77256.47333939532,
+          "bias_percent": -0.6506023078003145,
+          "observations": 1188,
+          "actual_usd": 428070480.97999996,
+          "series": 99,
+          "coverage": 99.98760768432165
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 35.83744498421667,
+          "mae": 5017.847305240296,
+          "rmse": 19486.39788255907,
+          "bias_percent": -3.9248383088029946,
+          "observations": 28548,
+          "actual_usd": 399720194.71,
+          "series": 2379,
+          "coverage": 93.36562035454031
+        },
+        "model": {
+          "wape_percent": 31.38749815962528,
+          "mae": 4394.779625831997,
+          "rmse": 17556.388191640493,
+          "bias_percent": -4.665906093731797,
+          "observations": 28548,
+          "actual_usd": 399720194.71,
+          "series": 2379,
+          "coverage": 93.36562035454031
+        }
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 33.05008532349634,
+          "mae": 6689.537273409364,
+          "rmse": 23511.02733444869,
+          "bias_percent": -3.163295265474489,
+          "observations": 19992,
+          "actual_usd": 404650178.24,
+          "series": 1666,
+          "coverage": 94.51715329360049
+        },
+        "model": {
+          "wape_percent": 26.993272984846065,
+          "mae": 5463.601803020678,
+          "rmse": 19965.03761254304,
+          "bias_percent": -0.5965224362736573,
+          "observations": 19992,
+          "actual_usd": 404650178.24,
+          "series": 1666,
+          "coverage": 94.51715329360049
+        }
+      }
+    },
+    "2022": {
+      "company": {
+        "reference": {
+          "wape_percent": 4.739324678915092,
+          "mae": 1694170.281666666,
+          "rmse": 2551280.7826726637,
+          "bias_percent": -0.19615801992449408,
+          "observations": 12,
+          "actual_usd": 428964984.62,
+          "series": 1,
+          "coverage": 100.0
+        },
+        "model": {
+          "wape_percent": 8.25548785946661,
+          "mae": 2951096.0188889094,
+          "rmse": 3540508.119097755,
+          "bias_percent": 8.25548785946661,
+          "observations": 12,
+          "actual_usd": 428964984.62,
+          "series": 1,
+          "coverage": 100.0
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 11.126493118994263,
+          "mae": 40135.85632996633,
+          "rmse": 104113.54107553764,
+          "bias_percent": -0.10940264389603035,
+          "observations": 1188,
+          "actual_usd": 428539314.32000005,
+          "series": 99,
+          "coverage": 99.90076805444225
+        },
+        "model": {
+          "wape_percent": 11.860001433918246,
+          "mae": 42781.79193876719,
+          "rmse": 116146.10394069785,
+          "bias_percent": 6.553553776465385,
+          "observations": 1188,
+          "actual_usd": 428539314.32000005,
+          "series": 99,
+          "coverage": 99.90076805444225
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 36.00708703151394,
+          "mae": 4702.543659263626,
+          "rmse": 18079.8080222801,
+          "bias_percent": 3.9055304536893773,
+          "observations": 30528,
+          "actual_usd": 398697213.98,
+          "series": 2544,
+          "coverage": 92.94399969106738
+        },
+        "model": {
+          "wape_percent": 30.073557752378704,
+          "mae": 3927.6217539111703,
+          "rmse": 16474.587029704846,
+          "bias_percent": 3.7831525303741302,
+          "observations": 30528,
+          "actual_usd": 398697213.98,
+          "series": 2544,
+          "coverage": 92.94399969106738
+        }
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 30.653913421337958,
+          "mae": 5749.078137063846,
+          "rmse": 16333.073376072065,
+          "bias_percent": 4.208198484035875,
+          "observations": 21552,
+          "actual_usd": 404203307.77,
+          "series": 1796,
+          "coverage": 94.22757620369988
+        },
+        "model": {
+          "wape_percent": 26.30390292167468,
+          "mae": 4933.242654139696,
+          "rmse": 15612.518676169906,
+          "bias_percent": 6.935478302976379,
+          "observations": 21552,
+          "actual_usd": 404203307.77,
+          "series": 1796,
+          "coverage": 94.22757620369988
+        }
+      }
+    },
+    "2023": {
+      "company": {
+        "reference": {
+          "wape_percent": 7.136665748763346,
+          "mae": 2656276.8983333325,
+          "rmse": 3063401.4390381402,
+          "bias_percent": -3.9576874472563066,
+          "observations": 12,
+          "actual_usd": 446641665.76000005,
+          "series": 1,
+          "coverage": 100.0
+        },
+        "model": {
+          "wape_percent": 3.970947937507124,
+          "mae": 1477992.3345453488,
+          "rmse": 1697237.6384162093,
+          "bias_percent": -1.933009744625832,
+          "observations": 12,
+          "actual_usd": 446641665.76000005,
+          "series": 1,
+          "coverage": 100.0
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 10.872867432738733,
+          "mae": 40866.175547138046,
+          "rmse": 106437.68166532952,
+          "bias_percent": -4.02583851478418,
+          "observations": 1188,
+          "actual_usd": 446515299.21,
+          "series": 99,
+          "coverage": 99.97170739774467
+        },
+        "model": {
+          "wape_percent": 8.614607396392032,
+          "mae": 32378.40066647026,
+          "rmse": 79903.04570493124,
+          "bias_percent": -0.4931457485541565,
+          "observations": 1188,
+          "actual_usd": 446515299.21,
+          "series": 99,
+          "coverage": 99.97170739774467
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 32.3054227459895,
+          "mae": 3970.4709882957122,
+          "rmse": 16601.879186786955,
+          "bias_percent": 0.6752554049298003,
+          "observations": 33492,
+          "actual_usd": 411630627.42,
+          "series": 2791,
+          "coverage": 92.16126908347753
+        },
+        "model": {
+          "wape_percent": 25.73862100700312,
+          "mae": 3163.3837077625362,
+          "rmse": 17906.37600508006,
+          "bias_percent": -2.4140007230014855,
+          "observations": 33492,
+          "actual_usd": 411630627.42,
+          "series": 2791,
+          "coverage": 92.16126908347753
+        }
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 29.117459606786767,
+          "mae": 5510.616468275246,
+          "rmse": 13864.795281432505,
+          "bias_percent": 0.05880086308988395,
+          "observations": 22380,
+          "actual_usd": 423552048.24,
+          "series": 1865,
+          "coverage": 94.83039329062348
+        },
+        "model": {
+          "wape_percent": 24.369021178331003,
+          "mae": 4611.952115141213,
+          "rmse": 13357.982319671986,
+          "bias_percent": 0.5541798798047831,
+          "observations": 22380,
+          "actual_usd": 423552048.24,
+          "series": 1865,
+          "coverage": 94.83039329062348
+        }
+      }
+    }
+  },
+  "independent_test_historical": {
+    "2024": {
+      "company": {
+        "reference": {
+          "wape_percent": 5.154684362600974,
+          "mae": 1923044.2716666674,
+          "rmse": 2365343.483559943,
+          "bias_percent": -0.2321109598548098,
+          "series": 1,
+          "observations": 12,
+          "actual_usd": 447680781.92
+        },
+        "model": {
+          "wape_percent": 4.755108528719713,
+          "mae": 1773975.5868764184,
+          "rmse": 2015216.2189978296,
+          "bias_percent": 2.53500682358854,
+          "series": 1,
+          "observations": 12,
+          "actual_usd": 447680781.92
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 10.200157664740525,
+          "mae": 38432.6659090909,
+          "rmse": 85251.95425630572,
+          "bias_percent": -0.24692839340352576,
+          "series": 99,
+          "observations": 1188,
+          "actual_usd": 447620601.56999993
+        },
+        "model": {
+          "wape_percent": 10.857035771003734,
+          "mae": 40907.684201041244,
+          "rmse": 110307.30063251578,
+          "bias_percent": 2.7207827938480005,
+          "series": 99,
+          "observations": 1188,
+          "actual_usd": 447620601.56999993
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 27.819757930488898,
+          "mae": 3204.4324291680778,
+          "rmse": 11041.931484511486,
+          "bias_percent": 5.046319427056601,
+          "series": 2953,
+          "observations": 35436,
+          "actual_usd": 408171299.85
+        },
+        "model": {
+          "wape_percent": 24.400911153527975,
+          "mae": 2810.6308903544073,
+          "rmse": 14842.258735288326,
+          "bias_percent": 2.00605323092884,
+          "series": 2953,
+          "observations": 35436,
+          "actual_usd": 408171299.85
+        },
+        "selected_skus": [
+          {
+            "id": "1799",
+            "actual_usd": 7141213.66,
+            "reference_sse_usd2": 229459827826.91364,
+            "model_sse_usd2": 2770642842309.6167,
+            "sse_increase_usd2": 2541183014482.703,
+            "absolute_gain_usd": -2476073.614104894,
+            "positive_sse_increase_share_percent": 51.62801374859259,
+            "largest_worsened_month": "2024-11",
+            "that_month_actual_usd": 2129433.36,
+            "that_month_reference_usd": 2208345.37,
+            "that_month_model_usd": 762824.6705740826,
+            "prior_year_mean_usd": 588655.5683333334,
+            "name": "CAPTAIN MORGAN ORIGINAL SPICED BARREL",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.606626094243969,
+            "bias_contribution_naive_pp": -0.01894960278403313,
+            "bias_contribution_model_pp": -0.23760964922152422,
+            "bias_contribution_delta_pp": -0.21866004643749107,
+            "rmse_naive_usd": 138281.06276316172,
+            "rmse_model_usd": 480506.923494138,
+            "delta_sse_usd2": 2541183014482.703,
+            "realized_volume_share_percent": 1.7495629071971361
+          },
+          {
+            "id": "38178",
+            "actual_usd": 12102154.5,
+            "reference_sse_usd2": 401370492188.25,
+            "model_sse_usd2": 1872776512419.7043,
+            "sse_increase_usd2": 1471406020231.4546,
+            "absolute_gain_usd": -2059573.6369432448,
+            "positive_sse_increase_share_percent": 29.893860382871893,
+            "largest_worsened_month": "2024-08",
+            "that_month_actual_usd": 2202565.5,
+            "that_month_reference_usd": 2061547.5,
+            "that_month_model_usd": 1234649.2016542458,
+            "prior_year_mean_usd": 950945.25,
+            "name": "TITOS HANDMADE VODKA",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.5045856084688275,
+            "bias_contribution_naive_pp": -0.16924548596480649,
+            "bias_contribution_model_pp": -0.1889708430680536,
+            "bias_contribution_delta_pp": -0.01972535710324708,
+            "rmse_naive_usd": 182886.6890063011,
+            "rmse_model_usd": 395050.26182538935,
+            "delta_sse_usd2": 1471406020231.4543,
+            "realized_volume_share_percent": 2.9649694881652517
+          },
+          {
+            "id": "38008",
+            "actual_usd": 2658366.2500000005,
+            "reference_sse_usd2": 24517873260.773293,
+            "model_sse_usd2": 563276962481.8147,
+            "sse_increase_usd2": 538759089221.0413,
+            "absolute_gain_usd": -1132040.3664841258,
+            "positive_sse_increase_share_percent": 10.945713672317035,
+            "largest_worsened_month": "2024-11",
+            "that_month_actual_usd": 934572.03,
+            "that_month_reference_usd": 826267.81,
+            "that_month_model_usd": 264023.9212559203,
+            "prior_year_mean_usd": 206686.82333333336,
+            "name": "SMIRNOFF 80PRF PET",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.27734443036542317,
+            "bias_contribution_naive_pp": -0.043639611620282806,
+            "bias_contribution_model_pp": -0.07695106766483956,
+            "bias_contribution_delta_pp": -0.033311456044556764,
+            "rmse_naive_usd": 45201.28432981126,
+            "rmse_model_usd": 216655.82584708993,
+            "delta_sse_usd2": 538759089221.0413,
+            "realized_volume_share_percent": 0.6512869109065068
+          }
+        ]
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 27.973276489733486,
+          "mae": 5188.9065596409455,
+          "rmse": 12304.795127548343,
+          "bias_percent": 2.831254813736788,
+          "series": 1931,
+          "observations": 23172,
+          "actual_usd": 429829315.29
+        },
+        "model": {
+          "wape_percent": 23.207367778762833,
+          "mae": 4304.853703620248,
+          "rmse": 11914.238672971916,
+          "bias_percent": 2.08210557822767,
+          "series": 1931,
+          "observations": 23172,
+          "actual_usd": 429829315.29
+        }
+      }
+    },
+    "2025-01/08": {
+      "company": {
+        "reference": {
+          "wape_percent": 5.707726902622821,
+          "mae": 1951554.3200000012,
+          "rmse": 2284130.4285285384,
+          "bias_percent": 5.707726902622821,
+          "series": 1,
+          "observations": 8,
+          "actual_usd": 273531562.15
+        },
+        "model": {
+          "wape_percent": 5.980215237238828,
+          "mae": 2044722.0197939617,
+          "rmse": 2224335.983834516,
+          "bias_percent": 5.980215237238828,
+          "series": 1,
+          "observations": 8,
+          "actual_usd": 273531562.15
+        }
+      },
+      "region": {
+        "reference": {
+          "wape_percent": 11.330333677359635,
+          "mae": 39120.90037878788,
+          "rmse": 94787.14600198416,
+          "bias_percent": 5.735038397161963,
+          "series": 99,
+          "observations": 792,
+          "actual_usd": 273458434.52
+        },
+        "model": {
+          "wape_percent": 9.69360608360049,
+          "mae": 33469.676066602755,
+          "rmse": 83876.10284720187,
+          "bias_percent": 6.4872882651763195,
+          "series": 99,
+          "observations": 792,
+          "actual_usd": 273458434.52
+        }
+      },
+      "product": {
+        "reference": {
+          "wape_percent": 29.522397910164617,
+          "mae": 3125.370356135987,
+          "rmse": 12330.529392790739,
+          "bias_percent": 10.704715855604654,
+          "series": 3015,
+          "observations": 24120,
+          "actual_usd": 255344884.99
+        },
+        "model": {
+          "wape_percent": 25.05850598717084,
+          "mae": 2652.8032045254417,
+          "rmse": 13097.2913227679,
+          "bias_percent": 5.227486119075494,
+          "series": 3015,
+          "observations": 24120,
+          "actual_usd": 255344884.99
+        },
+        "selected_skus": [
+          {
+            "id": "38178",
+            "actual_usd": 7997727.0,
+            "reference_sse_usd2": 189638899110.0,
+            "model_sse_usd2": 917882612395.8481,
+            "sse_increase_usd2": 728243713285.8481,
+            "absolute_gain_usd": -1179306.879410514,
+            "positive_sse_increase_share_percent": 43.47048010133879,
+            "largest_worsened_month": "2025-08",
+            "that_month_actual_usd": 1858656.0,
+            "that_month_reference_usd": 2202565.5,
+            "that_month_model_usd": 1205839.551186167,
+            "prior_year_mean_usd": 1092205.5,
+            "name": "TITOS HANDMADE VODKA",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.46184864030336803,
+            "bias_contribution_naive_pp": 0.2897716161531793,
+            "bias_contribution_model_pp": -0.3105112213368093,
+            "bias_contribution_delta_pp": -0.6002828374899887,
+            "rmse_naive_usd": 153963.83467798535,
+            "rmse_model_usd": 338726.03464965755,
+            "delta_sse_usd2": 728243713285.8481,
+            "realized_volume_share_percent": 3.1321273579900426
+          },
+          {
+            "id": "1799",
+            "actual_usd": 3401367.84,
+            "reference_sse_usd2": 67307347512.385574,
+            "model_sse_usd2": 684644704551.5353,
+            "sse_increase_usd2": 617337357039.1498,
+            "absolute_gain_usd": -1211243.1476193294,
+            "positive_sse_increase_share_percent": 36.85023407054098,
+            "largest_worsened_month": "2025-03",
+            "that_month_actual_usd": 1383782.16,
+            "that_month_reference_usd": 1383388.93,
+            "that_month_model_usd": 708363.9403692466,
+            "prior_year_mean_usd": 502136.25000000006,
+            "name": "CAPTAIN MORGAN ORIGINAL SPICED BARREL",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.4743557513073995,
+            "bias_contribution_naive_pp": 0.24113353984909988,
+            "bias_contribution_model_pp": 0.18677301030584584,
+            "bias_contribution_delta_pp": -0.054360529543254044,
+            "rmse_naive_usd": 91724.68827446729,
+            "rmse_model_usd": 292541.6005783484,
+            "delta_sse_usd2": 617337357039.1499,
+            "realized_volume_share_percent": 1.3320681321394814
+          },
+          {
+            "id": "38008",
+            "actual_usd": 1514621.4600000002,
+            "reference_sse_usd2": 30469159987.468513,
+            "model_sse_usd2": 157606578290.04486,
+            "sse_increase_usd2": 127137418302.57635,
+            "absolute_gain_usd": -424890.7589451757,
+            "positive_sse_increase_share_percent": 7.5891140721573205,
+            "largest_worsened_month": "2025-03",
+            "that_month_actual_usd": 626433.91,
+            "that_month_reference_usd": 457559.88,
+            "that_month_model_usd": 258315.21749640768,
+            "prior_year_mean_usd": 168943.18625,
+            "name": "SMIRNOFF 80PRF PET",
+            "distinct_labels": 1,
+            "wape_contribution_delta_pp": 0.1663987743329245,
+            "bias_contribution_naive_pp": -0.0638649840220557,
+            "bias_contribution_model_pp": -0.04269628298262692,
+            "bias_contribution_delta_pp": 0.021168701039428802,
+            "rmse_naive_usd": 61714.22039071355,
+            "rmse_model_usd": 140359.61771911324,
+            "delta_sse_usd2": 127137418302.57635,
+            "realized_volume_share_percent": 0.5931669475420731
+          }
+        ]
+      },
+      "customer": {
+        "reference": {
+          "wape_percent": 29.165298655328467,
+          "mae": 4935.342573866531,
+          "rmse": 11764.751180420415,
+          "bias_percent": 8.13444934405991,
+          "series": 1963,
+          "observations": 15704,
+          "actual_usd": 265742589.14999998
+        },
+        "model": {
+          "wape_percent": 22.27218697752644,
+          "mae": 3768.8924054004005,
+          "rmse": 9010.72835747811,
+          "bias_percent": 5.558088718093651,
+          "series": 1963,
+          "observations": 15704,
+          "actual_usd": 265742589.14999998
+        }
+      }
+    }
+  },
+  "common_cohort_jan_aug": {
+    "company": {
+      "series": 1,
+      "periods": {
+        "2024": {
+          "reference": {
+            "wape_percent": 6.560374735715188,
+            "mae": 2371116.2137499996,
+            "rmse": 2743509.1103680925,
+            "bias_percent": 0.5738192834292346,
+            "series": 1,
+            "observations": 8,
+            "actual_usd": 289143996.71000004
+          },
+          "model": {
+            "wape_percent": 4.211259106755738,
+            "mae": 1522075.3616359234,
+            "rmse": 1778554.8804078312,
+            "bias_percent": 2.176227277699049,
+            "series": 1,
+            "observations": 8,
+            "actual_usd": 289143996.71000004
+          },
+          "gain_pp": 2.34911562895945
+        },
+        "2025-01/08": {
+          "reference": {
+            "wape_percent": 5.707726902622821,
+            "mae": 1951554.3200000012,
+            "rmse": 2284130.4285285384,
+            "bias_percent": 5.707726902622821,
+            "series": 1,
+            "observations": 8,
+            "actual_usd": 273531562.15
+          },
+          "model": {
+            "wape_percent": 5.980215237238828,
+            "mae": 2044722.0197939617,
+            "rmse": 2224335.983834516,
+            "bias_percent": 5.980215237238828,
+            "series": 1,
+            "observations": 8,
+            "actual_usd": 273531562.15
+          },
+          "gain_pp": -0.27248833461600697
+        }
+      }
+    },
+    "region": {
+      "series": 99,
+      "periods": {
+        "2024": {
+          "reference": {
+            "wape_percent": 10.926952803898407,
+            "mae": 39891.846224747474,
+            "rmse": 92881.80781967119,
+            "bias_percent": 0.560100434553939,
+            "series": 99,
+            "observations": 792,
+            "actual_usd": 289141380.74
+          },
+          "model": {
+            "wape_percent": 11.082654815536815,
+            "mae": 40460.27923774147,
+            "rmse": 111869.02728933575,
+            "bias_percent": 2.1360380191584833,
+            "series": 99,
+            "observations": 792,
+            "actual_usd": 289141380.74
+          },
+          "gain_pp": -0.15570201163840736
+        },
+        "2025-01/08": {
+          "reference": {
+            "wape_percent": 11.330333677359635,
+            "mae": 39120.90037878788,
+            "rmse": 94787.14600198416,
+            "bias_percent": 5.735038397161962,
+            "series": 99,
+            "observations": 792,
+            "actual_usd": 273458434.52
+          },
+          "model": {
+            "wape_percent": 9.69360608360049,
+            "mae": 33469.676066602755,
+            "rmse": 83876.10284720187,
+            "bias_percent": 6.4872882651763195,
+            "series": 99,
+            "observations": 792,
+            "actual_usd": 273458434.52
+          },
+          "gain_pp": 1.6367275937591454
+        }
+      }
+    },
+    "product": {
+      "series": 2440,
+      "periods": {
+        "2024": {
+          "reference": {
+            "wape_percent": 26.72145609590015,
+            "mae": 3673.669491803279,
+            "rmse": 12049.636779542561,
+            "bias_percent": 4.013385825473456,
+            "series": 2440,
+            "observations": 19520,
+            "actual_usd": 268361230.85
+          },
+          "model": {
+            "wape_percent": 21.83928576515588,
+            "mae": 3002.4680373064116,
+            "rmse": 13792.781275013782,
+            "bias_percent": 0.8788055401333341,
+            "series": 2440,
+            "observations": 19520,
+            "actual_usd": 268361230.85
+          },
+          "gain_pp": 4.882170330744273
+        },
+        "2025-01/08": {
+          "reference": {
+            "wape_percent": 26.066095706878546,
+            "mae": 3260.4548652663934,
+            "rmse": 11321.75331338375,
+            "bias_percent": 9.910138390864795,
+            "series": 2440,
+            "observations": 19520,
+            "actual_usd": 244164218.86
+          },
+          "model": {
+            "wape_percent": 22.97467988963537,
+            "mae": 2873.7678118910717,
+            "rmse": 13143.038306906345,
+            "bias_percent": 4.007149094902408,
+            "series": 2440,
+            "observations": 19520,
+            "actual_usd": 244164218.86
+          },
+          "gain_pp": 3.091415817243174
+        }
+      }
+    },
+    "customer": {
+      "series": 1819,
+      "periods": {
+        "2024": {
+          "reference": {
+            "wape_percent": 25.56263493053167,
+            "mae": 4879.699044117648,
+            "rmse": 11429.554773428506,
+            "bias_percent": 1.3849635001371776,
+            "series": 1819,
+            "observations": 14552,
+            "actual_usd": 277785841.26
+          },
+          "model": {
+            "wape_percent": 19.985952691540554,
+            "mae": 3815.155773640842,
+            "rmse": 9695.394268383325,
+            "bias_percent": -0.13981067503918657,
+            "series": 1819,
+            "observations": 14552,
+            "actual_usd": 277785841.26
+          },
+          "gain_pp": 5.576682238991115
+        },
+        "2025-01/08": {
+          "reference": {
+            "wape_percent": 28.014082825365804,
+            "mae": 4937.370323666849,
+            "rmse": 11945.524441000414,
+            "bias_percent": 8.309892776733946,
+            "series": 1819,
+            "observations": 14552,
+            "actual_usd": 256473193.85
+          },
+          "model": {
+            "wape_percent": 21.72138612629865,
+            "mae": 3828.3076378923133,
+            "rmse": 9257.830839129387,
+            "bias_percent": 5.444975767604741,
+            "series": 1819,
+            "observations": 14552,
+            "actual_usd": 256473193.85
+          },
+          "gain_pp": 6.292696699067154
+        }
+      }
+    }
+  },
+  "sku_volume_context": {
+    "2024": [
+      {
+        "sku": "1799",
+        "month": "2024-11",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 76764,
+        "prior_bottle_count": 77513,
+        "bottle_count_change_percent": -0.9662895256279613,
+        "usd_per_bottle": 27.74,
+        "prior_usd_per_bottle": 28.49,
+        "usd_per_bottle_change_percent": -2.6325026325026313
+      },
+      {
+        "sku": "38178",
+        "month": "2024-08",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 77283,
+        "prior_bottle_count": 72335,
+        "bottle_count_change_percent": 6.840395382594866,
+        "usd_per_bottle": 28.5,
+        "prior_usd_per_bottle": 28.5,
+        "usd_per_bottle_change_percent": 0.0
+      },
+      {
+        "sku": "38008",
+        "month": "2024-11",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 42231,
+        "prior_bottle_count": 37337,
+        "bottle_count_change_percent": 13.107641213809362,
+        "usd_per_bottle": 22.13,
+        "prior_usd_per_bottle": 22.13,
+        "usd_per_bottle_change_percent": 0.0
+      }
+    ],
+    "2025-01/08": [
+      {
+        "sku": "38178",
+        "month": "2025-08",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 65216,
+        "prior_bottle_count": 77283,
+        "bottle_count_change_percent": -15.614041897959453,
+        "usd_per_bottle": 28.5,
+        "prior_usd_per_bottle": 28.5,
+        "usd_per_bottle_change_percent": 0.0
+      },
+      {
+        "sku": "1799",
+        "month": "2025-03",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 49884,
+        "prior_bottle_count": 48557,
+        "bottle_count_change_percent": 2.7328706468686237,
+        "usd_per_bottle": 27.74,
+        "prior_usd_per_bottle": 28.49,
+        "usd_per_bottle_change_percent": -2.6325026325026313
+      },
+      {
+        "sku": "38008",
+        "month": "2025-03",
+        "volume_ml_2025_export": "1750",
+        "bottle_count": 28307,
+        "prior_bottle_count": 20676,
+        "bottle_count_change_percent": 36.90752563358484,
+        "usd_per_bottle": 22.13,
+        "prior_usd_per_bottle": 22.13,
+        "usd_per_bottle_change_percent": 0.0
+      }
+    ]
+  },
+  "scientific_input_sha256": {
+    "artifacts/evaluations/phase-five/seal-2024.json": "51c3e4a8d3d551cb17ec39eae13a652e68b5e0cadf28d8067819493c15a722d8",
+    "artifacts/evaluations/phase-five/seal-2025.json": "273aa7bc81a69723b6a638b6e4870d9582cf4a16165bc29997fb03aeb27134f8",
+    "artifacts/evaluations/phase-five/holdouts/2025-jan-aug/archive-audit.json": "632570f8e4a1bcad95dd5debad35faa3bf7b2f04f39e9a7763ecff3da34e87b9",
+    "artifacts/evaluations/phase-five/holdouts/2025-jan-aug/evaluation-seal.json": "3018c7686d9b709233d8c85e18a7158db4a363aaff696bbeff1481024e1e7936",
+    "artifacts/evaluations/phase-five/development-scores.json": "53d9f38afd4cec86c7eb5dd306fc409e691ae3cc4dc25f6cbf1319ac034eac6b",
+    "artifacts/evaluations/phase-five/forecasts-2024.npz": "a6cece9c1f995dc9b20581174ceac100a94bb90581bd8695f3832a2d99d1072c",
+    "artifacts/evaluations/phase-five/forecasts-2025.npz": "e7ac286a11535c88447a2ab2227ce3a90fbde1840a609ae29b08877bd9b30a73",
+    "artifacts/evaluations/phase-five/training-2024-monthly.csv": "5bc976380d5988e819c2680c5ed76975afb33f5d97125ab4538a99f7e581de13",
+    "artifacts/evaluations/phase-five/holdouts/2025-jan-aug/iowa-2025-jan-aug.zip": "444825501b49e8fedc9e2a97b0b824c68458dcbb12dff7d7659163a51fdc5b48",
+    "artifacts/evaluations/phase-five/scores-2024.json": "820aa55b94c8850360ca851bf55fea44943020ba24e47404b18b51d097c0308e",
+    "artifacts/evaluations/phase-five/holdouts/2025-jan-aug/scores.json": "d30272861fd7b9b0fb3b1205a4024645b79e36534d31bb22a21d780339d765d5",
+    "artifacts/evaluations/phase-five/opening-2024.json": "db179256d4f43223e52773b066545f147ab8bf5f2ea7ea5d09cbdfbef2106169",
+    "artifacts/evaluations/phase-five/holdouts/2025-jan-aug/opening.json": "25b678debb11c48745906ba439eae3934213366e1f725ba371f4b9b88b522bd0"
+  }
+}

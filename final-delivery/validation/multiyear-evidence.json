@@ -1,0 +1,35 @@
+{
+  "classification": "official_raw_transaction_rows_lossless_seven_field_projection",
+  "years": {
+    "2019": {
+      "rows": 2380345,
+      "source_sha256": "26bd2162ed20e37c5ef6d8dd21478a7b5660813b642168848bd86450fb48007d"
+    },
+    "2020": {
+      "rows": 3147745,
+      "source_sha256": "eb234ff54997f5929dd0bd48efb2c33998e3ec77665cb87535d8485e89ad544c"
+    }
+  },
+  "projection_seconds": 29.006,
+  "source_bytes": 67871699,
+  "expanded_bytes": 286492734,
+  "sha256": "5d5dea50efe7e444ed35357aee77de8880c49b28a62ae6b8078bdf808d86e81e",
+  "expected_rows": 5528090,
+  "import_http_seconds": 260.412,
+  "verified_existing_import_by_hash": true,
+  "statistics": {
+    "raw_rows": 5528090,
+    "accepted_rows": 4994710,
+    "import_seconds": 259.917,
+    "exact_duplicates": 533380,
+    "nonpositive_rows": 0,
+    "aggregation_seconds": 19.969,
+    "unknown_county_rows": 4899
+  },
+  "monthly_company_usd_matches_historical_reference": true,
+  "months_returned": 24,
+  "first_month": "2019-01-01",
+  "last_month": "2020-12-01",
+  "currency": "USD",
+  "model_fitting_performed": false
+}

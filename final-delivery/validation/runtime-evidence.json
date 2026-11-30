@@ -1,0 +1,8 @@
+{
+  "os": "Windows native",
+  "sampling_during_multiyear_import_retained": false,
+  "database_bytes_after_import": 1018788887,
+  "legacy_saved_get_median_ms": 70.36,
+  "legacy_saved_get_calls": 100,
+  "legacy_saved_get_p95_ms": 112.24
+}

@@ -1,0 +1,22 @@
+{
+  "RAD-v1.1": {
+    "sha256": "819c98a8f7ae6aaf74ec23bda930121c425a67e2fbe6bfcb4ebe8022d7275730",
+    "pages": 28,
+    "initial_final_equal": true
+  },
+  "SDD-v1.1": {
+    "sha256": "b0f514f758af82bcd3c18c40b9acbdda83aeb83634e4d1d46877f745fcdddf5d",
+    "pages": 19,
+    "initial_final_equal": true
+  },
+  "RAD-UML-VPP": {
+    "sha256": "5f969b6f92a0500a79c80d12e3ae307ae2a8167a98dfa10d68913bea6042419c",
+    "pages": null,
+    "initial_final_equal": true
+  },
+  "SDD-UML-extraction": {
+    "diagrams": 12,
+    "sha256": "e4ee7a0057c7864de2eda087087d13c2ff6be5a64f2ae94311f1806c6ca84dda"
+  },
+  "academic_requirement_ids_matched": 32
+}
