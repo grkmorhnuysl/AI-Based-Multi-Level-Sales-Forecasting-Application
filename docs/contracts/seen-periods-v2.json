@@ -21,6 +21,55 @@
       "end": "1993-06",
       "reason": "USD grocery development and consumed holdout",
       "evidence": "docs/evidence/dominicks-usd-holdout.md"
+    },
+    {
+      "source_id": "open-ecommerce-1.0",
+      "start": "2018-01",
+      "end": "2022-10",
+      "reason": "USD panel spending development, validation and consumed annual holdout",
+      "evidence": "docs/evidence/open-ecommerce-annual-research.md"
+    },
+    {
+      "source_id": "dominicks-oatmeal-weekly-movement",
+      "start": "1992-09",
+      "end": "1996-09",
+      "reason": "USD category product revenue development, validation and consumed annual holdout",
+      "evidence": "docs/evidence/four-scope-research-report.md"
+    },
+    {
+      "source_id": "iowa-dor-class-e-wholesale",
+      "start": "2013-01",
+      "end": "2017-12",
+      "reason": "Five-year development and chronological model selection",
+      "evidence": "docs/evidence/iowa-long-history.md"
+    },
+    {
+      "source_id": "iowa-dor-class-e-wholesale",
+      "start": "2018-01",
+      "end": "2018-12",
+      "reason": "Consumed single-opening USD fixed-origin test with five history lengths",
+      "evidence": "docs/evidence/iowa-long-history.md"
+    },
+    {
+      "source_id": "iowa-dor-class-e-wholesale",
+      "start": "2019-01",
+      "end": "2023-12",
+      "reason": "Development profiling and selection before opening the 2024 holdout",
+      "evidence": "docs/evidence/iowa-long-history.md"
+    },
+    {
+      "source_id": "iowa-dor-class-e-wholesale",
+      "start": "2024-01",
+      "end": "2024-12",
+      "reason": "Consumed independent fixed-origin evaluation under the original and phase-five seals; 2024 then used as training input for the sealed 2025 forecast",
+      "evidence": "docs/evidence/iowa-phase-five.md"
+    },
+    {
+      "source_id": "iowa-dor-class-e-wholesale",
+      "start": "2025-01",
+      "end": "2025-08",
+      "reason": "Consumed eight-month independent evaluation after the archive integrity gate; September through December remain quarantined",
+      "evidence": "docs/evidence/iowa-2025-jan-aug.md"
     }
   ]
 }

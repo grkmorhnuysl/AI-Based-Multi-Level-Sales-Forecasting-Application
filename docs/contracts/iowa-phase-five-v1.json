@@ -1,0 +1,44 @@
+{
+  "version": 1,
+  "source": "iowa-dor-class-e-wholesale",
+  "target": "Phase-four positive wholesale USD by order month, with county FIPS, SKU and store scopes",
+  "development": {
+    "sales_start": "2013-01",
+    "sales_end": "2023-12",
+    "training_only_years": [2018],
+    "rolling_origins": ["2020-01", "2020-07", "2021-01", "2021-07", "2022-01", "2022-07", "2023-01"],
+    "horizon_months": 12,
+    "calendar_year_origin_subset": ["2020-01", "2021-01", "2022-01", "2023-01"],
+    "pandemic_transition_target_months": ["2020-03", "2021-02"],
+    "primary_cohort_rule": "Freeze per origin at >=6 positive months in the immediately preceding 12 months. Same IDs in all arms and widths at that origin. Company always includes all gross positive lines.",
+    "extended_cohort_rule": "Every ID with a positive month in the previous 12 months. Compare on a common cohort first and report both denominators and coverage. Forecast unlisted IDs only as a residual bucket."
+  },
+  "controlled_design": {
+    "family": "Recency-weighted seasonal proportions, reanchored to the latest 12-month level, nominal USD scoring",
+    "half_life_years": 2,
+    "history_months": [12, 24, 36, 48, 60],
+    "longer_history_sensitivity_months": [72, 96, 120],
+    "primary_arms": {"A": [12, "level"], "B": [60, "level"], "C": [12, "calendar"], "D": [60, "calendar"]},
+    "secondary_arms": ["cpi", "calendar_cpi", "beverage_cpi", "ridge_economy", "ridge_policy", "ridge_all", "ridge_no_calendar", "ridge_no_cpi"],
+    "diagnostic_arms": ["seasonal_naive", "weighted_nominal", "damped_real_level_trend", "quantity_price", "pooled_boost_sales", "pooled_boost_calendar"],
+    "interaction_percent_points": "(D-C)-(B-A); a negative value is consistent with greater long-history benefit under the tested outside data",
+    "calendar": "Weekdays excluding regular observed US federal holidays, as a proxy for ordering exposure. Juneteenth only after enactment 2021-06-17; no unscheduled closures.",
+    "cpi": "CPIAUCNS ALFRED snapshot on the day before origin. Rebase by most recent published CPI. Project missing trailing CPI and the whole horizon using last observed annual growth divided by 12 in log space. Reinflate forecasts to nominal USD before scoring.",
+    "ridge": "From 24 months, shrink scope-level log annual real order-day rate changes on annual differences of archived IAUR, log WTI and log news-based EPU. Carry the last known covariates forward. Penalize with 24, clip log adjustments to +/-0.12. Single groups and omissions use the same estimator. The 12-month no-adjustment geometry is excluded for ridge.",
+    "boost": "Fixed-depth CatBoost MAE candidate at 60 months. Predict normalized positive or zero sales for each 12-month block using only features from its preceding annual block and optional calendar exposure. Evaluate separately as a pooled model against seasonal naive.",
+    "selection": "Select only on common development origins and fixed primary IDs. For each scope, eligible candidates improve pooled MAE >=5% relative to seasonal naive and have no higher RMSE. Select lowest MAE, lexically break ties; otherwise keep seasonal naive. Also retain every controlled arm for test regardless of selection."
+  },
+  "metrics": {
+    "primary": "100 * sum(abs(forecast-actual)) / sum(actual), pooled over entity-months in USD",
+    "report": ["monthly WAPE", "1-12 month pooled WAPE", "1-12 month cumulative revenue WAPE", "MAE", "RMSE", "MAPE when all actuals are positive", "bias", "best and worst step", "step WAPE standard deviation", "step thresholds met", "revenue coverage"],
+    "step_thresholds": "Original iowa-long-history-v1.json thresholds for comparison; use phase-five targets for 12-month outcomes.",
+    "research_wape_percent": {"company": 5, "region": 10, "product": 18, "customer": 20},
+    "stretch_wape_percent": {"company": 3, "region": 8, "product": 15, "customer": 15}
+  },
+  "holdouts": {
+    "2024": {"dataset_id": 1261, "expected_raw_rows": 2590975, "origin": "2024-01", "cohort": "Also score the phase-four frozen IDs for comparability. Preserve the original phase-four scoring code, seal and receipt separately."},
+    "2025": {"dataset_id": 1262, "expected_raw_rows": 2490620, "origin": "2025-01", "cohort": "Freeze by the same Phase-five rules at the origin. Use 2024 for fitting only after its separate opening is recorded. Keep 2024 outcomes out of selection, or document any new selection before opening 2025."},
+    "archive_gate": "Official closed annual export and publisher row count for recorded snapshot. Require full ZIP central directory and per-member CRC, exact raw CSV record count and exact case-specific columns, SHA-256 before and after handling, and all twelve target months. Quarantine partial or changed payloads. Structural checks reveal no target statistics to model selection.",
+    "opening_gate": "Seal protocol, forecast arrays, cohorts, selection evidence, code and source inputs before accessing outcome rows. Hash-test the sealed files and use an exclusive opening receipt. Run all predeclared arms in one scoring pass for each year. 2025 also needs prior-access evidence and the application of the same archive gate."
+  }
+}

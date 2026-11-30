@@ -88,7 +88,7 @@ def split_forecast(history, buyer_signals=None):
     return forecast[:, None]
 
 
-def buyer_baskets(path, entities, months):
+def indexed_buyer_baskets(path, entities, months):
     """Index monthly spending by buyer and product; missing buyer IDs form a separate total."""
     people = {"": 0}
     products = {entity: i for i, entity in enumerate(entities)}
@@ -109,7 +109,11 @@ def buyer_baskets(path, entities, months):
             (list(entries.values()), (buyers, items)), shape=(len(people), len(entities))
         )
         matrices.append(matrix.tocsr())
-    return matrices
+    return matrices, people
+
+
+def buyer_baskets(path, entities, months):
+    return indexed_buyer_baskets(path, entities, months)[0]
 
 
 def basket_forecast(months):

@@ -15,10 +15,14 @@ dist/
 coverage/
 data/raw/*
 data/canonical/*
+data/research/
 artifacts/models/*
 artifacts/evaluations/*
 *.dump
 *.log
+*.part
+*.partial
+*.crdownload
 !**/.gitkeep
 frontend/test-results/
 frontend/playwright-report/

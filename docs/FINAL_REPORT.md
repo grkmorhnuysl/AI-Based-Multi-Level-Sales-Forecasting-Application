@@ -81,11 +81,43 @@ seasonal naive için £145.934,21 idi. [Şirket doğrulaması](evidence/F05.md)
 
 | Kapsam | Doğrulama ve test gözlemi | Seasonal naive doğrulama MAE | En iyi XGBoost doğrulama MAE | Kilitli test MAE | Kilitli test RMSE |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Ülke | 126 | £9.572,32 | £17.288,45 | £5.908,97 | £6.256,58 |
+| Ülke | 126 | £9.572,32 | £17.288,45 | £5.908,97 | £15.256,58 |
 | Ürün | 14.418 | £171,10 | £190,59 | £169,24 | £726,62 |
 | Müşteri | 2.370 | £610,57 | £637,21 | £675,93 | £2.376,41 |
 
 Kilitli testte üç kapsamda da sıfır gerçekleşen değer bulunduğu için MAPE hesaplanmadı. Tam UCI değerlendirmesinde şirket için bağımsız test sonucu yayımlanmadı. Altı aylık holdout, 12 aylık demo tahmininin doğruluğunu ölçmez. Uygunluk eşiği kısa geçmişi olan müşteri ve ülkeleri dışarıda bırakır. Kapsam tahminleri bağımsızdır ve toplam şirket cirosunu vermek üzere birleştirilmez. [Şirket baseline deneyi](evidence/F05.md) · [Bağımsız test](evidence/F09.md)
+
+## Aynı başlangıçtan 6 ve 12 aylık tahmin doğruluğu
+
+Online Retail II üzerinde mevsimsel yöntem Aralık 2009–Kasım 2010 döneminde eğitildi. Kasım 2010 sonunda seçilen seriler için Aralık 2010–Kasım 2011 tahminleri tek seferde üretildi. İlk 6 ay Aralık 2010–Mayıs 2011, 12 ay ise Aralık 2010–Kasım 2011 gerçekleşmeleriyle ölçüldü. WAPE, ilgili dönemdeki toplam mutlak hatanın toplam gerçekleşen ciroya oranıdır. MAE, bir seri ve ay başına GBP cinsinden ortalama mutlak hatadır.
+
+- **Şirket (1 seri).** 6 ay WAPE %19,44, toplam sapma −%6,59 ve MAE 145.934,21 GBP. 12 ay WAPE %11,46, toplam sapma −%5,73 ve MAE 99.952,69 GBP.
+- **Ülke (21 seri).** 6 ay WAPE %27,19, toplam sapma −%5,79 ve MAE 9.572,32 GBP. 12 ay WAPE %18,91, toplam sapma −%5,04 ve MAE 7.740,64 GBP.
+- **Ürün (2.403 seri).** 6 ayda 14.418 ürün-ay üzerinden WAPE %95,15, toplam sapma +%35,52 ve MAE 171,10 GBP. 12 ayda 28.836 ürün-ay üzerinden WAPE %93,55, toplam sapma +%39,85 ve MAE 170,17 GBP.
+- **Müşteri (395 seri).** 6 ay WAPE %98,76, toplam sapma +%28,92 ve MAE 610,57 GBP. 12 ay WAPE %93,25, toplam sapma +%20,74 ve MAE 643,25 GBP.
+
+Bu skorlar daha önce incelenmiş aylar üzerinde yapılan tarihsel karşılaştırmaya aittir. Yukarıdaki 169,24 GBP ürün MAE’si, Mayıs 2011 sonunda başlayan ayrı altı aylık F09 testinden gelir. Ay başı ürün deneyinde her ay yeni satışlar modele eklenir. Bu bölümdeki iki ufuk, Kasım 2010 sonunda dondurulan aynı tahminlerden hesaplandı. [F09 testi](evidence/F09.md) · [Ay başı ürün deneyi](evidence/ay-basi-kayan-pencere.md)
+
+Canonical CSV ve profil hazır olduğunda aşağıdaki komut sonuçları JSON olarak üretir.
+
+```powershell
+uv run --project backend --locked python -m app.fixed_horizon_revenue data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/fixed-horizon-revenue.json
+```
+
+### Ürün ve müşteride etkinlik düzeltmesi
+
+Aynı 2.403 ürün ve 395 müşteri üzerinde son 12 ayın medyanını ve yakın dönem etkinliğine göre azaltılan tahminleri karşılaştırdık. Karışım adayı, ayın geçen yılki cirosuna %25 ve 12 aylık medyana %75 ağırlık verir. Son üç aydaki satış olan ay sayısı, önceki dokuz ayın üç aylık ortalamasına göre düşmüşse tahmin azaltılır. Yöntem, Kasım 2010 sonuna kadar bilinen satışlarla her iki ufku da tek seferde üretir.
+
+- **Ürün.** Etkinlik düzeltmeli karışım, 6 ay WAPE’yi %95,15’ten %72,91’e ve 12 ay WAPE’yi %93,55’ten %73,69’a indirdi. 12 ayda toplam sapma +%13,83, MAE 134,04 GBP ve RMSE 541,87 GBP. Sadece etkinlik düzeltmeli medyan 6 ayda %72,41 WAPE, 12 ayda %74,40 WAPE ve +%6,94 toplam sapma verdi.
+- **Müşteri.** Etkinlik düzeltmeli karışım, 6 ay WAPE’yi %98,76’dan %79,28’e ve 12 ay WAPE’yi %93,25’ten %75,57’ye indirdi. 12 ayda toplam sapma −%1,78, MAE 521,30 GBP ve RMSE 1.716,90 GBP. Sadece etkinlik düzeltmeli medyan 6 ayda %79,00 WAPE ve +%4,31 toplam sapma verdi.
+
+Bu sonuçlar aynı tarihsel dönemdeki araştırma karşılaştırmasına ait. Ürün WAPE’si %25 hedefinin üzerinde ve 12 aylık karışımın ürün toplam sapması ±%5 sınırını aşıyor. Bağımsız dönem doğrulaması açık.
+
+```powershell
+uv run --project backend --locked python -m app.fixed_horizon_revenue data/canonical/online_retail_II.csv data/canonical/online_retail_II.profile.json docs/contracts/experiment-v1.json artifacts/evaluations/fixed-horizon-activity.json --compare-activity
+```
+
+Müşteri için alışveriş olasılığını ve alışveriş ayındaki harcamayı ayrı öğrenen RFM ve Hurdle adayları da aynı 395 müşteri üzerinde sınandı. Vade girdili koşullu medyan 12 ayda %92,80 WAPE verdi. Aylık toplamı koruyarak %25 ağırlıkla karıştırılan aday %75,84 WAPE verdi. Etkinlik düzeltmeli medyan karışımının 12 aylık %75,57 WAPE değeri araştırma referansı olarak korundu. [RFM ve Hurdle deneyi](evidence/customer-rfm-hurdle.md)
 
 ## Uygulama doğrulaması
 

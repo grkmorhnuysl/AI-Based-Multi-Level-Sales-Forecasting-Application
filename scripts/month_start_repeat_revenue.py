@@ -63,16 +63,26 @@ class BuyerHistory:
             daily.entity.to_numpy(), daily.day.to_numpy(), daily.revenue.to_numpy(), size, days + 1
         )
 
-    def sample(self, cutoff, end):
+    def sample(self, cutoff, end, *, seasonal_return=False):
         pair_count, pair_value, gap = self.pairs.history(cutoff, (7, 28, 56, 112, 196))
         account_count, account_value, account_gap = self.buyers.history(cutoff, (14, 56, 196))
         eligible = (pair_count[:, 3] > 0) | (pair_count[:, 4] >= 3)
+        if seasonal_return:
+            long_count, long_value, long_gap = self.pairs.history(cutoff, (420,))
+            season_value = np.zeros(len(eligible), dtype=np.int64)
+            if cutoff >= 364:
+                season_value = self.pairs.value(max(0, cutoff - 385), end - 343)
+            # Include long-gap buyers only when a repeat history supports the same season.
+            eligible |= (long_count[:, 0] >= 2) & (season_value > 0)
         indices = np.flatnonzero(eligible)
         buyer = self.buyer[eligible]
         product = self.product[eligible]
         pair_count, pair_value, gap = pair_count[eligible], pair_value[eligible], gap[eligible]
         # Smooth the per-visit denominator so single small orders do not make the target explode.
         scale = np.maximum(10000, (pair_value[:, -1] + 100000) / (pair_count[:, -1] + 1))
+        if seasonal_return:
+            long_scale = (long_value[eligible, 0] + 100000) / (long_count[eligible, 0] + 1)
+            scale = np.where(pair_count[:, -1] > 0, scale, np.maximum(10000, long_scale))
         prior_year = np.zeros(len(indices))
         if cutoff >= 364:
             prior_year = self.pairs.value(cutoff - 364, end - 364)[indices] / scale
@@ -94,6 +104,24 @@ class BuyerHistory:
         available = self.aggregate(product, pair_value[:, -1])
         counts = self.aggregate(product, pair_count[:, 3])
         repeat_signals = np.column_stack((np.log1p(available / 10000), np.log1p(counts)))
+        if seasonal_return:
+            seasonal_value = season_value[eligible]
+            features = np.column_stack(
+                (
+                    features,
+                    np.log1p(long_count[eligible, 0]),
+                    np.log1p(long_value[eligible, 0] / scale),
+                    long_gap[eligible],
+                    np.log1p(seasonal_value / scale),
+                )
+            )
+            repeat_signals = np.column_stack(
+                (
+                    repeat_signals,
+                    np.log1p(self.aggregate(product, seasonal_value) / 10000),
+                    np.log1p(self.aggregate(product, pair_count[:, -1] == 0)),
+                )
+            )
         return indices, repeat_signals, RepeatSample(product, features, scale)
 
     def aggregate(self, products, values):
@@ -164,7 +192,23 @@ def fit_product(history, current, scale):
     return predictions
 
 
-def generate_repeat(windows, months, products, *, source):
+def seasonal_invoice_counts(windows, month):
+    """Use last year's calendar-month invoice frequency as a demand feature."""
+    first = month_start(month)
+    previous = first.replace(year=first.year - 1)
+    start = (previous - windows.start).days
+    if start < 0:
+        return np.full((len(windows.revenue), 2), np.nan)
+    end = (next_month(previous.strftime("%Y-%m")) - windows.start).days
+    invoices = windows.totals[2]
+    seasonal = invoices[:, end] - invoices[:, start]
+    earlier = max(0, start - 56)
+    usual = (invoices[:, start] - invoices[:, earlier]) * (end - start) / max(1, start - earlier)
+    ratio = np.log((seasonal + 3) / (usual + 3)) if start > 0 else np.full(len(seasonal), np.nan)
+    return np.column_stack((np.log1p(seasonal), ratio))
+
+
+def generate_repeat(windows, months, products, *, source, seasonal_return=False):
     buyers = load_buyer_history(source, products, windows)
     if not len(buyers.product):
         raise ValueError("Repeat-purchase model requires known customers in the cohort")
@@ -177,9 +221,13 @@ def generate_repeat(windows, months, products, *, source):
     for month in (str(period) for period in pd.period_range(first, months[-1], freq="M")):
         start = (month_start(month) - windows.start).days
         end = (next_month(month) - windows.start).days
-        indices, signals, active_pairs = buyers.sample(start, end)
+        indices, signals, active_pairs = buyers.sample(start, end, seasonal_return=seasonal_return)
         core, seasonal, scale, _ = windows.features(start, end)
         product_features = np.column_stack((core, seasonal, signals))
+        if seasonal_return:
+            product_features = np.column_stack(
+                (product_features, seasonal_invoice_counts(windows, month))
+            )
         if month in months:
             pair_revenue = fit_repeat(pair_history, active_pairs)
             repeat = buyers.aggregate(active_pairs.products, pair_revenue)
@@ -206,5 +254,10 @@ def generate_repeat(windows, months, products, *, source):
 
 
 if __name__ == "__main__":
-    args = experiment_parser(__doc__).parse_args()
-    run(args, generate=partial(generate_repeat, source=args.csv))
+    parser = experiment_parser(__doc__)
+    parser.add_argument("--seasonal-return", action="store_true")
+    args = parser.parse_args()
+    run(
+        args,
+        generate=partial(generate_repeat, source=args.csv, seasonal_return=args.seasonal_return),
+    )

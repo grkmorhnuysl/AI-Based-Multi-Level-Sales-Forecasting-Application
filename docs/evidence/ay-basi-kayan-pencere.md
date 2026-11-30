@@ -22,11 +22,19 @@ Seçim WAPE’si %51,27’den %51,19’a, Haziran–Kasım kontrol WAPE’si **%
 
 ## %25 hedefine kalan fark
 
-%25 WAPE’ye ulaşmak için tarihsel kontrolde mutlak hatanın 479.612 GBP daha azalması gerekiyor. Gerçekleşmeler kullanılarak yalnız aylık toplam çarpanları en iyi biçimde ayarlansa bile, ±%5 toplam sapma sınırı altında mevcut ürün dağılımıyla erişilen en düşük WAPE %42,41. Gerçekleşen adetleri tahmin tarihinden önceki birim fiyatlarla değerleyen ayrı tanı hesabı %17,35 WAPE ve +%6,05 sapma verdi. Her iki hesap da sonradan öğrenilen gerçekleşmeleri kullanır. Stok ve açık sipariş kayıtları tarihli olarak temin edilirse, ay başında bilinen adetlerin katkısı ayrı bir deneyde ölçülebilir. [UCI veri alanları](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+%25 WAPE’ye ulaşmak için tarihsel kontrolde mutlak hatanın 479.612 GBP daha azalması gerekiyor. Kasım 2010’a kadar belirlenen en yüksek hacimli 481 ürün, tekrar siparişi adayındaki mutlak hatanın %74,91’ini ve %43,08 WAPE’nin 32,27 puanını oluşturdu. Hedefe kalan farkın tamamı bu gruptan karşılanırsa, grubun mutlak hatasında yaklaşık %56 azalma gerekir.
+
+Gerçekleşmeler kullanılarak yalnız aylık toplam çarpanları en iyi biçimde ayarlansa bile, ±%5 toplam sapma sınırı altında mevcut ürün dağılımıyla erişilen en düşük WAPE %42,41. Gerçekleşen adetleri tahmin tarihinden önceki birim fiyatlarla değerleyen ayrı tanı hesabı %17,35 WAPE ve +%6,05 sapma verdi. Her iki hesap da sonradan öğrenilen gerçekleşmeleri kullanır. Stok ve açık sipariş kayıtları tarihli olarak temin edilirse, ay başında bilinen adetlerin katkısı ayrı bir deneyde ölçülebilir. [UCI veri alanları](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
 
 Ayın 21. gününün sonunda yayınlanan ayrı güncellemenin tarihsel kontrol sonucu %17,59 WAPE ve −%4,87 sapma. Bu güncelleme ilk 21 günün gerçekleşen cirosunu kullanır. Seçim döneminde %23,13 WAPE ve +%8,10 sapma verdi. [Ay içi güncelleme kaydı](aylik-ciro-guncellemesi.md)
 
 Ay başında %25 WAPE hedefi ve 5 yüzde puanı iyileşme eşiği karşılanmadı. Kontrol ayları önceki araştırmalarda kullanıldığı için sonuç tarihsel karşılaştırmadır. Kod yerel deney dalında bırakıldı.
+
+## Katalog komşuları ve stok kodu varyantları
+
+CatBoost ve XGBoost adaylarına ürün açıklaması benzer ürünlerin ve aynı stok kodu ailesindeki varyantların yakın dönem cirosu eklendi. Ürün benzerlikleri ilk eğitim penceresinden önce görülen açıklamalarla hesaplandı. Eğitimde her tahmin tarihi itibarıyla kapanmış haftalık ve takvim aylık pencereler kullanıldı. Aralık–Mayıs seçimi, karekök ciro hedefli CatBoost adayını tekrar siparişi referansına %25 ağırlıkla ekledi. Karışımda aylık toplamlar referanstan alındı.
+
+Aynı 14.418 tarihsel kontrol satırında WAPE **%43,08’den %42,82’ye** düştü. Toplam sapma **−%3,80**. MAE 79,26 GBP’den 78,78 GBP’ye düştü. RMSE 336,33 GBP’den 341,42 GBP’ye yükseldi ve Eylül WAPE’si arttı. %25 WAPE hedefi için mutlak hatanın yaklaşık 472.795 GBP daha azalması gerekiyor. Katalog adayı araştırma çıktısı olarak değerlendirildi.
 
 ## Tekrar üretim
 
@@ -43,4 +51,36 @@ $stock = Import-Csv "$dir/product-windows-stock.csv"
 $stock | Where-Object partition -eq selection | Select-Object product,month,actual_units,forecast_units | Export-Csv "$dir/selection-stock-reference.csv" -NoTypeInformation -Encoding utf8
 $stock | Where-Object partition -eq historical_control | Select-Object product,month,actual_units,forecast_units | Export-Csv "$dir/control-stock-reference.csv" -NoTypeInformation -Encoding utf8
 uv run --project backend --locked --extra forecasting --with 'pandas==3.1.1' python scripts/month_start_repeat_revenue.py $sales "$dir/selection-stock-reference.csv" "$dir/control-stock-reference.csv" --output "$dir/product-windows-repeat.csv"
+$repeat = Import-Csv "$dir/product-windows-repeat.csv"
+$repeat | Where-Object partition -eq selection | Export-Csv "$dir/selection-repeat-reference.csv" -NoTypeInformation -Encoding utf8
+$repeat | Where-Object partition -eq historical_control | Export-Csv "$dir/control-repeat-reference.csv" -NoTypeInformation -Encoding utf8
+uv run --project backend --locked --extra data --extra forecasting --with 'catboost==1.2.10' python scripts/month_start_peer_revenue.py $sales "$dir/selection-repeat-reference.csv" "$dir/control-repeat-reference.csv" --archive data/raw/online_retail_II.zip --output "$dir/peer-month-start.csv"
+```
+
+## Ay başında bilinen açık siparişleri sınama
+
+Gerçek sipariş arşivi temin edildiğinde, aynı tahminleri sipariş özelliği açık ve kapalı modellerle karşılaştırmak için aşağıdaki komut kullanılabilir. Her sipariş satırı için ayın ilk anından önce kaydedilmiş son durum alınır. Bu durumdaki beklenen fatura ayı hedef ayla eşleşir ve açık adet pozitiftir. Zaman kesimi `Europe/London` saat dilimindedir. İlk üç ay eğitim için kullanılır. Sonraki her ayda yalnız kapanmış aylar eğitime girer ve modeller aynı ürün-ay satırlarında ölçülür.
+
+- `order-events.csv` sütunları `order_line_id`, `product_id`, `recorded_at`, `expected_invoice_month`, `open_quantity`, `open_revenue_gbp`. Kayıt zamanı UTC ofsetli ISO 8601 olmalıdır. Erteleme, iptal ve kapanış için eski kayıt ile yeni durumun ikisi de tutulur. Kapalı satırın açık adedi ve cirosu sıfırdır.
+- `order-coverage.csv` sütunları `month`, `complete`. `complete=true`, ilgili ay başında kohort için açık sipariş durumunun kayıtlardan eksiksiz kurulabildiğini belirtir.
+
+```powershell
+uv run --project backend --locked --extra forecasting --with 'pandas==3.1.1' python scripts/open_order_revenue.py "$dir/product-windows-repeat.csv" data/raw/order-events.csv data/raw/order-coverage.csv "$dir/month-start-open-orders.csv" --month-start
+```
+
+Sentetik testler zaman kesimini, son sipariş durumunu ve eş ürün-ay karşılaştırmasını doğrular. Yayınlanan UCI veri seti fatura işlemlerini içerir. Ay başı açık sipariş arşivi olmadan bu modelin WAPE değeri ölçülmedi. [UCI veri alanları](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
+
+## Eylül ve Kasım sapmaları
+
+Kuş süsünün (84879) Ağustos cirosunun 5.579,60 GBP’si bir alıcıdan geldi. Aynı alıcının Eylül ayında satış kaydı yoktu. Ekimden Kasıma ürünün fatura sayısı 145’ten 205’e çıktı ve Ağustostaki büyük alıcı 1.740 GBP tutarında geri döndü. Önceki yılın Ekim–Kasım karşılaştırmasında da fatura sayısı 153’ten 235’e çıkmıştı. Tüm ürünlerde Eylül cirosu %13,92 eksik tahmin edilirken kuş süsü 2.037,62 GBP fazla tahmin edildi.
+
+420 günlük geçmiş ve bir yıl öncenin yakın takvim günleriyle uzun aradan dönen alıcılar tekrar sipariş modeline alındı. Geçen yılın aynı ayındaki fatura sayısı da girdi oldu. Bu adaylar seçim döneminde %43,08 kontrol WAPE’si veren mevcut yöntemi değiştirecek iyileşme göstermedi.
+
+Ayrı adayda her ürün için önceki 168 günden yüksek fatura eşiği öğrenildi. Son 56 günün aşırı fatura tutarı ile olağan aşırı fatura hızının farkı kullanıldı. Geçen yılın fatura sıklığına dayanan mevsimsellik de ayrı aday olarak sınandı. Seçim, yakın büyük fatura düzeltmesini %75 ağırlıkla eski tahmine ekledi. Kuş süsünde Eylül tahmini 7.031,14 yerine 6.264,97 GBP, Kasım tahmini 7.380,28 yerine 7.740,24 GBP oldu. Her iki değer gerçekleşmeye yaklaştı.
+
+Aynı 14.418 tarihsel kontrol satırında **%43,073 WAPE ve −%2,524 toplam sapma** ölçüldü. Referans WAPE’sine göre kazanım **0,0085 yüzde puanı**. RMSE 336,33 GBP’den 333,18 GBP’ye indi. Tüm ürünlerde Eylül WAPE’si %46,75’ten %47,15’e yükseldi. Kasım WAPE’si %36,46’dan %35,46’ya indi. Adaylar tarihsel araştırma çıktısıdır.
+
+```powershell
+uv run --project backend --locked --extra forecasting --with 'pandas==3.1.1' python scripts/month_start_repeat_revenue.py $sales "$dir/selection-repeat-reference.csv" "$dir/control-repeat-reference.csv" --seasonal-return --output "$dir/seasonal-return.csv"
+uv run --project backend --locked --extra forecasting --with 'pandas==3.1.1' python scripts/month_start_bulk_revenue.py $sales "$dir/selection-repeat-reference.csv" "$dir/control-repeat-reference.csv" --output "$dir/ordinary-bulk.csv"
 ```

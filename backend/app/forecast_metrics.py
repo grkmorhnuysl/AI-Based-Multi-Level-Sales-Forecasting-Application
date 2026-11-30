@@ -1,7 +1,7 @@
 """Unit-aware paired forecast metrics for fixed-origin and rolling experiments."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import fsum, isfinite, sqrt
 
 from app.model_series import month_index
@@ -104,6 +104,38 @@ def compare(reference, candidate):
         "relative_mae_reason": "ZeroReferenceMAE" if not old else None,
         "rmse_no_worse": proposed["rmse"] <= baseline["rmse"],
     }
+
+
+def fixed_horizon_metrics(rows):
+    """Score each step and prefix, including errors on cumulative entity totals."""
+    steps = defaultdict(list)
+    origins = set()
+    for row in rows:
+        origins.add(row.origin)
+        steps[row.horizon].append(row)
+    if len(origins) != 1 or sorted(steps) != list(range(1, len(steps) + 1)):
+        raise ValueError("Expected all consecutive steps from one fixed origin")
+    entities = {row.entity for row in steps[1]}
+    if any({row.entity for row in group} != entities for group in steps.values()):
+        raise ValueError("The fixed-origin cohort must be identical at each step")
+    actual, predicted = defaultdict(list), defaultdict(list)
+    result = {"step": {}, "pooled_prefix": {}, "entity_cumulative": {}}
+    prefix = []
+    for horizon, group in sorted(steps.items()):
+        result["step"][horizon] = summarize(group)
+        prefix.extend(group)
+        result["pooled_prefix"][horizon] = summarize(prefix)
+        cumulative = []
+        for row in group:
+            actual[row.entity].append(row.actual)
+            predicted[row.entity].append(row.prediction)
+            cumulative.append(
+                replace(
+                    row, actual=fsum(actual[row.entity]), prediction=fsum(predicted[row.entity])
+                )
+            )
+        result["entity_cumulative"][horizon] = summarize(cumulative)
+    return result
 
 
 def diagnostics(rows):

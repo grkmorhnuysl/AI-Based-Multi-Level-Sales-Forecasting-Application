@@ -1,0 +1,26 @@
+{
+  "experiment_id": "dominicks-oatmeal-annual-v1",
+  "source_url": "https://www.chicagobooth.edu/research/kilts/research-data/-/media/enterprise/centers/kilts/datasets/dominicks-dataset/movement_csv-files/woat.zip",
+  "source_use": "academic research only",
+  "source_download_bytes": 7736663,
+  "category": "Oatmeal",
+  "scope": "product",
+  "unit": "USD",
+  "target": "valid weekly UPC and store sales from PRICE times MOVE divided by QTY, assigned to week-end month",
+  "coverage_rule": "Use the latest consecutive run of at least 48 fully observed months, with its final 12 months for test and the previous 12 for validation. The coverage-only scan found source weeks 151, 370 and 371 absent. No fitted candidate or validation or test score was produced before applying this rule.",
+  "development": ["1992-09", "1994-09"],
+  "validation": ["1994-10", "1995-09"],
+  "test": ["1995-10", "1996-09"],
+  "cohort": "Freeze all UPCs observed by the start of the last 12 closed months before validation, with at least six positive months in that window. Keep later zero sales in every evaluation.",
+  "method": "fixed_origin",
+  "horizon": 12,
+  "reference": "seasonal_naive",
+  "candidates": ["same_month_two_year_mean", "recent_level_calendar_profile"],
+  "learning_curve_train_months": [12, 24],
+  "selection": {
+    "relative_mae_improvement": 0.05,
+    "require_rmse_no_worse": true,
+    "tie_winner": "seasonal_naive"
+  },
+  "test_policy": "Verify the source and code hashes and the sealed validation selection, then score the reference and locked candidate once."
+}

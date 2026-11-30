@@ -1,0 +1,11 @@
+{
+  "classification": "User-adjustable conditional assumptions, no assigned probabilities",
+  "regional_county_fips": ["19113", "19103", "19031"],
+  "scenarios": {
+    "normal": {"quantity_change": 0, "unit_value_change": 0, "region_only": false, "steps": [1,2,3,4,5,6,7,8,9,10,11,12]},
+    "favorable_economy": {"quantity_change": 0.03, "unit_value_change": -0.01, "region_only": false, "steps": [1,2,3,4,5,6,7,8,9,10,11,12]},
+    "economic_crisis": {"quantity_change": -0.08, "unit_value_change": 0.01, "region_only": false, "steps": [1,2,3,4,5,6,7,8,9,10,11,12]},
+    "geopolitical_disruption": {"quantity_change": -0.05, "unit_value_change": 0.05, "region_only": false, "steps": [1,2,3,4,5,6]},
+    "regional_disaster": {"quantity_change": -0.15, "unit_value_change": 0, "region_only": true, "steps": [7,8,9]}
+  }
+}

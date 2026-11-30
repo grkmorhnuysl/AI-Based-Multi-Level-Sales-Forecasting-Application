@@ -1,0 +1,39 @@
+{
+  "experiment_id": "open-ecommerce-annual-usd-research-v1",
+  "classification": "external_research_only",
+  "source_id": "open-ecommerce-1.0",
+  "source_doi": "10.7910/DVN/YGLYDY",
+  "source_sha256": "6efb098a6e01a9acb6e215402a450f4a848ed1b102ca016f9be6c4f03c585e1e",
+  "unit": "USD",
+  "scopes": ["product", "customer"],
+  "windows": {
+    "train": {"start": "2018-01", "end": "2020-10"},
+    "validation": {"start": "2020-11", "end": "2021-10"},
+    "test": {"start": "2021-11", "end": "2022-10"}
+  },
+  "cohort": {
+    "cutoff": "2020-10",
+    "minimum_complete_months": 12,
+    "minimum_nonzero_months": 6
+  },
+  "horizon": 12,
+  "reference": "seasonal_naive",
+  "candidates": [
+    "seasonal_naive",
+    "activity_seasonal_median",
+    "level_adjusted_analog",
+    "seasonal_analog_quantile"
+  ],
+  "minimum_relative_mae_improvement": 0.05,
+  "require_rmse_no_worse": true,
+  "wape_target_percent": 25,
+  "model": {
+    "min_prefix": 12,
+    "training_stride_months": 3,
+    "training_leads": [1, 2, 3, 6, 9, 12],
+    "max_depth": 3,
+    "rounds": 90,
+    "learning_rate": 0.05,
+    "seed": 42
+  }
+}

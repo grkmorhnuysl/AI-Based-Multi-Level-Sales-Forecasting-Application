@@ -8,6 +8,9 @@ React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
 12 aylık tahmin üretilebiliyor. Paketleme ve demo çalışmaları
 [F12 doğrulama kaydında](docs/evidence/F12.md) izleniyor.
 
+Ekip kurulumu, veri bütünlüğü ve araştırma komutları [ekip kılavuzunda](TEAM_GUIDE.md).
+Uygulama Online Retail II ile çalışıyor. Iowa, ayrı araştırma hattında inceleniyor.
+
 ## Klasörler
 
 - backend/: FastAPI ve worker giriş noktalarını içeren ortak Python paketi.
@@ -110,29 +113,14 @@ UCI Online Retail II veri kümesi CC BY 4.0 lisanslıdır. Atıf için Chen, D. 
 *Online Retail II*, UCI Machine Learning Repository, DOI 10.24432/C5CG6D.
 [UCI veri kümesi ve lisans](https://archive.ics.uci.edu/dataset/502/online+retail+ii)
 
-Proje kökünde PowerShell 7 ile:
+Proje kökünde Python 3.12 ve uv ile:
 
-```powershell
-$url = 'https://archive.ics.uci.edu/static/public/502/online%2Bretail%2Bii.zip'
-curl.exe --fail --location $url --output data/raw/online_retail_II.zip.part
-if ($LASTEXITCODE -ne 0) { throw 'UCI indirme hatası.' }
-$downloadedAt = [DateTimeOffset]::UtcNow.ToString('o')
-Move-Item data/raw/online_retail_II.zip.part data/raw/online_retail_II.zip -Force
-Expand-Archive data/raw/online_retail_II.zip data/raw -Force
-$workbook = 'data/raw/online_retail_II.xlsx'
-@{
-    url = $url
-    citation = 'Chen, D. (2012). Online Retail II. UCI Machine Learning Repository. doi:10.24432/C5CG6D'
-    license = 'CC BY 4.0'
-    downloaded_at_utc = $downloadedAt
-    archive_sha256 = (Get-FileHash data/raw/online_retail_II.zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    raw_sha256 = (Get-FileHash $workbook -Algorithm SHA256).Hash.ToLowerInvariant()
-} | ConvertTo-Json | Set-Content data/raw/online_retail_II.source.json -Encoding utf8
-
-$profile = uv run --project backend --locked --extra data python -m app.retail_workbook $workbook data/canonical/online_retail_II.csv --verify-uci-coverage --verify-repeatability
-if ($LASTEXITCODE -ne 0) { throw 'Canonical CSV hazırlama hatası.' }
-$profile | Set-Content data/canonical/online_retail_II.profile.json -Encoding utf8
+```text
+uv run --no-project --python 3.12 python scripts/research_data.py download online-retail-ii-zip
+uv run --no-project --python 3.12 python scripts/research_data.py extract-retail
 ```
+
+Canonical CSV, profil ve PostgreSQL aktarımı için [ekip kılavuzunu](TEAM_GUIDE.md) izle.
 
 Profilde sayfa başına kolonlar, ham satır sayısı, tarih aralığı, aylık sayımlar, eksik
 alan sayıları, dışlanan satırlar, ay kapsamı, sayfaların tarih kesişimi ve iki koşunun canonical SHA-256 sonuçları bulunur.
