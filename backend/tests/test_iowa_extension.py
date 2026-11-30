@@ -6,10 +6,12 @@ from datetime import date
 from hashlib import sha256
 from io import BytesIO
 from zipfile import ZipFile
+from zlib import error as DeflateError
 
 import pytest
+from psycopg import OperationalError
 
-from app import main
+from app import iowa_import, main
 from app.config import Settings
 from app.iowa_import import REQUIRED
 from app.iowa_models import actuals, eligible, history, research, shift
@@ -100,6 +102,33 @@ def test_invalid_inputs_fail_atomically(enabled, database, name, error):
     assert response.json()["error"]["code"] == error
     assert database.execute("SELECT count(*) FROM iowa_dataset").fetchone() == (0,)
     assert database.execute("SELECT count(*) FROM iowa_sale").fetchone() == (0,)
+
+
+@pytest.mark.parametrize("exception", [DeflateError, EOFError])
+def test_iowa_unreadable_stream_returns_stable_validation_error(
+    enabled, database, monkeypatch, exception
+):
+    def unreadable(_file):
+        raise exception("diagnostic-only message")
+
+    monkeypatch.setattr(iowa_import, "csv_streams", unreadable)
+    response = upload(enabled, sales(1))
+    assert response.status_code == 422
+    assert response.json()["error"]["code"] == "IowaUnreadableFile"
+    assert "diagnostic-only message" not in response.text
+    assert database.execute("SELECT count(*) FROM iowa_dataset").fetchone() == (0,)
+    assert database.execute("SELECT count(*) FROM iowa_sale").fetchone() == (0,)
+
+
+def test_iowa_database_outage_uses_sanitized_contract(enabled, monkeypatch):
+    def unavailable():
+        raise OperationalError("diagnostic-only message")
+
+    monkeypatch.setattr(main, "open_database", unavailable)
+    for response in (enabled.get("/api/v1/iowa/datasets"), upload(enabled, sales(1))):
+        assert response.status_code == 503
+        assert response.json()["error"]["code"] == "StorageFailure"
+        assert "diagnostic-only message" not in response.text
 
 
 def test_iowa_api_workflow_preserves_cohorts_forecasts_and_scenarios(

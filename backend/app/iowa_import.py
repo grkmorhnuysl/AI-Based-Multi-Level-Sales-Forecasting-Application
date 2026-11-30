@@ -11,6 +11,7 @@ from io import TextIOWrapper
 from time import perf_counter
 from uuid import uuid4
 from zipfile import BadZipFile, ZipFile
+from zlib import error as DeflateError
 
 from psycopg.types.json import Jsonb
 
@@ -163,7 +164,7 @@ def rows(file):
                             row=number,
                             member=member,
                         ) from None
-    except (BadZipFile, UnicodeError, csv.Error, RuntimeError, NotImplementedError):
+    except (BadZipFile, DeflateError, EOFError, UnicodeError, csv.Error, RuntimeError):
         raise IowaInput("IowaUnreadableFile", "Archive or UTF-8 CSV cannot be read") from None
 
 
