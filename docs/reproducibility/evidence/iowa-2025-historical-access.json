@@ -1,0 +1,12 @@
+{
+  "recorded_at_utc": "2026-11-30T02:40:29.3026454Z",
+  "classification": "eligible_within_recovered_project_record_subject_to_archive_gate",
+  "checked": "seen-period ledger, previous 2024 transfer evidence, migration handoff, migrated artifact filenames and repository history",
+  "seen_period_overlap_count": 0,
+  "preexisting_iowa_2025_artifacts": [],
+  "catalog_only_access": true,
+  "ledger_sha256": "54b20af85e3f5e8e349789e3f2b1861a1c115ca273530429ff980cb2ce791d8d",
+  "handoff_sha256": "8dfaa75e38d5915eb114b76c4771424eeba69cacba5534d25505bbd4582e2e1f",
+  "catalog_sha256": "0819e2fcdb166bbdff029efdad0b59e4a8b9bfeff176df596d7e7374189742e2",
+  "limits": "Can establish absence in the recovered project record only; no outcome rows accessed during this check."
+}

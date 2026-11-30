@@ -1,0 +1,28 @@
+{
+  "experiment_id": "bps-single-supplier-registered-procurement-v1",
+  "source": "https://dadosabertos.saude.gov.br/dataset/bps",
+  "target": "BRL purchase value registered in BPS, for a single reported supplier",
+  "clarification": "The registry is evidence of purchases reported by participating institutions. It does not establish supplier total revenue, order fulfillment or cash collection.",
+  "training": ["2021-01", "2022-12"],
+  "validation": ["2023-01", "2023-12"],
+  "test": ["2024-01", "2024-12"],
+  "scope": ["company", "region", "product", "customer"],
+  "cohort": "Select supplier and product, institution and buyer region cohorts using registered training transactions only. Preserve zeros and all selected eligible series across validation.",
+  "development_gate": {
+    "as_of_months": 24,
+    "minimum_products": 20,
+    "minimum_buyer_institutions": 20,
+    "minimum_buyer_regions": 2,
+    "minimum_as_of_value_share": 0.5
+  },
+  "restricted_validation_diagnostic": {
+    "classification": "No promotion or held-out test",
+    "supplier_selection": "Top development supplier by the minimum of eligible product and buyer counts, then total eligible dimensions, then stable supplier identifier. With the development gate unmet, this separately describes the nine eligible buyers and associated scopes.",
+    "methods": ["seasonal_naive", "two_year_same_month_mean", "recent_median_seasonal_blend"]
+  },
+  "constraints": [
+    "Require stable public supplier, buyer and product identifiers and an explicit quantity and unit price.",
+    "Use recorded creation or insertion dates to check availability at each forecast origin.",
+    "Open the holdout only if schema and development coverage are adequate, then use it once after sealing model selection."
+  ]
+}

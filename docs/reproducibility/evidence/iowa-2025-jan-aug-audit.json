@@ -1,0 +1,49 @@
+{
+  "classification": "independent_2025_jan_aug_data_quality_limited_8_month_test",
+  "audited_at_utc": "2026-11-30T03:40:54.639082+00:00",
+  "evaluation_seal_sha256": "3018c7686d9b709233d8c85e18a7158db4a363aaff696bbeff1481024e1e7936",
+  "source_sha256": "11e87d44cc2acd0fe5586eaa2c555edf957d4090909012d8eab81ee8e77b021c",
+  "slice_sha256": "444825501b49e8fedc9e2a97b0b824c68458dcbb12dff7d7659163a51fdc5b48",
+  "checked_members": [
+    {
+      "member": "iowa_liquor_sales_2025_1262_rows_part_0001.csv",
+      "raw_rows": 726869
+    },
+    {
+      "member": "iowa_liquor_sales_2025_1262_rows_part_0002.csv",
+      "raw_rows": 551284
+    },
+    {
+      "member": "iowa_liquor_sales_2025_1262_rows_part_0003.csv",
+      "raw_rows": 697191
+    },
+    {
+      "member": "iowa_liquor_sales_2025_1262_rows_part_0004.csv",
+      "raw_rows": 515276
+    }
+  ],
+  "excluded_repeat_member": {
+    "member": "iowa_liquor_sales_2025_1262_rows_part_0005.csv",
+    "raw_rows": 516979,
+    "repeated_within_member": 5,
+    "matched_prior_members": 516974
+  },
+  "quarantined_sep_dec_rows_after_member_exclusion": 862802,
+  "raw_rows_by_month": {
+    "2025-01": 200509,
+    "2025-02": 176352,
+    "2025-03": 195133,
+    "2025-04": 211280,
+    "2025-05": 211097,
+    "2025-06": 219158,
+    "2025-07": 210029,
+    "2025-08": 204260
+  },
+  "raw_rows": 1627818,
+  "distinct_invoice_ids": 1627818,
+  "exact_invoice_duplicates": 0,
+  "conflicting_invoice_ids": 0,
+  "missing_invoice_ids": 0,
+  "missing_numeric_rows": 0,
+  "gross_positive_rows": 1626162
+}

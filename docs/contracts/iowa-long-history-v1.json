@@ -1,0 +1,141 @@
+{
+  "version": 1,
+  "source_id": "iowa-dor-class-e-wholesale",
+  "publisher": "Iowa Department of Revenue, Alcohol Operations Bureau",
+  "source_catalog": "https://data.iowa.gov/catalog/dataset/1051",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "annual_exports": {
+    "2019": 1256,
+    "2020": 1257,
+    "2021": 1258,
+    "2022": 1259,
+    "2023": 1260,
+    "2024": 1261
+  },
+  "target": {
+    "currency": "USD",
+    "monthly_timestamp": "ordered_on",
+    "measure": "sum of positive reported sales_dollars on rows with positive sales_bottles",
+    "company_scope": "Iowa state wholesale liquor sales recorded against Class E stores",
+    "amount_field": "sales_dollars",
+    "distinct_line_key": "invoice_id",
+    "region_field": "county_fips_code",
+    "product_field": "item_no",
+    "customer_field": "store_no",
+    "annual_target_status": "wholesale sale amount on invoice-identifiable line, by order date; delivery, payment and point-in-time revision fields unavailable"
+  },
+  "cohort": {
+    "eligibility_from": "2020-01",
+    "eligibility_through": "2020-12",
+    "min_nonzero_months": 6,
+    "company": "all positive lines, independent from eligible cohorts",
+    "others": "freeze all eligible region, product and store IDs once before the first 2021 validation year, keep later zeros"
+  },
+  "training_from": "2019-01",
+  "development_through": "2023-12",
+  "validation_ends": [
+    24,
+    36,
+    48
+  ],
+  "horizon_months": 12,
+  "test_fit_months": 60,
+  "test_year": 2024,
+  "controlled_history_months": [
+    12,
+    24,
+    36,
+    48,
+    60
+  ],
+  "controlled_development_end": 48,
+  "selection": {
+    "reference": "seasonal_naive",
+    "candidates": [
+      "naive",
+      "historical_median",
+      "seasonal_naive",
+      "annual_seasonal_median",
+      "weighted_seasonal_mean",
+      "weekday_seasonal",
+      "ets_additive",
+      "seasonal_arima_drift",
+      "tsb",
+      "partially_pooled_seasonality"
+    ],
+    "minimum_relative_mae_improvement": 0.05,
+    "rmse_no_worse": true,
+    "pooling": "all paired observations from 2021, 2022 and 2023; lowest MAE with deterministic lexical ties; seasonal naive wins absent eligibility"
+  },
+  "realistic_wape_percent": {
+    "company": 10,
+    "region": 18,
+    "product": 60,
+    "customer": 65
+  },
+  "stretch_wape_percent": {
+    "company": 8,
+    "region": 15,
+    "product": 50,
+    "customer": 55
+  },
+  "step_wape_max_percent": {
+    "company": [
+      10,
+      12,
+      12,
+      15,
+      15,
+      15,
+      18,
+      18,
+      18,
+      20,
+      20,
+      20
+    ],
+    "region": [
+      15,
+      18,
+      18,
+      20,
+      20,
+      20,
+      22,
+      22,
+      22,
+      25,
+      25,
+      25
+    ],
+    "product": [
+      45,
+      50,
+      50,
+      55,
+      55,
+      55,
+      60,
+      60,
+      60,
+      65,
+      65,
+      65
+    ],
+    "customer": [
+      55,
+      60,
+      60,
+      65,
+      65,
+      65,
+      70,
+      70,
+      70,
+      70,
+      70,
+      70
+    ]
+  },
+  "test_policy": "Before obtaining the 2024 data bytes, seal forecast matrices, cohort, checked development evidence, metric implementation and this contract. Score all preplanned history lengths in one fixed-origin opening. Do not select methods, data sources or history lengths from 2024 outcomes or reopen for another evaluation."
+}

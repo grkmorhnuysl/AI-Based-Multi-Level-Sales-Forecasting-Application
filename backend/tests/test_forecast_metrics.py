@@ -2,7 +2,13 @@ from dataclasses import replace
 
 import pytest
 
-from app.forecast_metrics import ForecastObservation, compare, diagnostics, summarize
+from app.forecast_metrics import (
+    ForecastObservation,
+    compare,
+    diagnostics,
+    fixed_horizon_metrics,
+    summarize,
+)
 
 
 def row(entity, month, horizon, actual, predicted):
@@ -45,3 +51,20 @@ def test_zero_actuals_and_invalid_observations_are_explicit():
         summarize([zero, replace(zero, entity="b", unit="units")])
     with pytest.raises(ValueError, match="every horizon"):
         diagnostics([row("a", "2021-01", 2, 2, 1)])
+
+
+def test_fixed_horizon_reports_prefix_and_series_totals_without_masking_monthly_errors():
+    rows = [
+        row("a", "2020-12", 1, 10, 20),
+        row("b", "2020-12", 1, 0, 0),
+        row("a", "2021-01", 2, 20, 10),
+        row("b", "2021-01", 2, 5, 5),
+    ]
+    result = fixed_horizon_metrics(rows)
+    assert result["step"][1]["wape_percent"] == 100
+    assert result["pooled_prefix"][2]["wape_percent"] == pytest.approx(2000 / 35)
+    assert result["pooled_prefix"][2]["mape_reason"] == "ZeroActual"
+    assert result["entity_cumulative"][2]["wape_percent"] == 0
+    assert result["entity_cumulative"][2]["mape_percent"] == 0
+    with pytest.raises(ValueError, match="cohort"):
+        fixed_horizon_metrics(rows[:-1])

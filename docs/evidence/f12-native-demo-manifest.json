@@ -1,0 +1,61 @@
+{
+  "validation_environment": "native-windows-postgresql",
+  "compose_verified": false,
+  "dataset_id": "f3f15abb-25af-4e8d-a231-56a2b0ab14fd",
+  "runs": [
+    {
+      "scope": "company",
+      "entity_id": null,
+      "experiment_version": "1",
+      "training_id": "443f096f-b18b-4632-b7d6-f77b70247e14",
+      "forecast_id": "cc6fb4cc-9bbb-470a-9683-8596bb90279c",
+      "model_sha256": "209e3ffefe9e82478d4e9552e95bd91661a9589fd8ebc60f0dc3ff7c8fa886ce",
+      "restore_points": 12
+    },
+    {
+      "scope": "country",
+      "entity_id": "United Kingdom",
+      "experiment_version": "1",
+      "training_id": "f0d34a7b-1f19-4635-b8fd-2eb9b58f38fe",
+      "forecast_id": "7bf984b3-399b-44f7-90b1-c7d453a4ca00",
+      "model_sha256": "209e3ffefe9e82478d4e9552e95bd91661a9589fd8ebc60f0dc3ff7c8fa886ce",
+      "restore_points": 12
+    },
+    {
+      "scope": "customer",
+      "entity_id": "DEMO-CUSTOMER",
+      "experiment_version": "1",
+      "training_id": "e1536bbd-10c9-4b77-b645-e086319e2a00",
+      "forecast_id": "5c5a776c-ebb9-46d3-b2d0-544bf1e5d399",
+      "model_sha256": "209e3ffefe9e82478d4e9552e95bd91661a9589fd8ebc60f0dc3ff7c8fa886ce",
+      "restore_points": 12
+    },
+    {
+      "scope": "product",
+      "entity_id": "001",
+      "experiment_version": "1",
+      "training_id": "deafcf97-d0a4-495c-a61f-8fc66f79f5f3",
+      "forecast_id": "4fd9dbc9-c130-4f8b-a848-aab29fb3722f",
+      "model_sha256": "209e3ffefe9e82478d4e9552e95bd91661a9589fd8ebc60f0dc3ff7c8fa886ce",
+      "restore_points": 12
+    }
+  ],
+  "snapshot": {
+    "version": 1,
+    "files": {
+      "postgres.dump": {
+        "sha256": "a35e9a94b7050151761127fc3068c70042a2f5b93731d514a2d660771dbaa1bb",
+        "bytes": 39387
+      },
+      "models.tar.gz": {
+        "sha256": "82b7af1045113ccbd74182c1bf358c65cde59987e75812197f9e3e0fcfe1548c",
+        "bytes": 1316
+      }
+    }
+  },
+  "source_revision": "641bc6792ecf77ae77bf0af7fb87d77b0249f7b4",
+  "lock_sha256": {
+    "backend/uv.lock": "bcc38c8da3f83c345c640eef1813a6707cc980f69c322803d3ffe5be9532f057",
+    "frontend/package-lock.json": "9f61cd8bbaa241b15e70e2857d733199df434a1dcd14d15a28549ec10da82a7b"
+  }
+}

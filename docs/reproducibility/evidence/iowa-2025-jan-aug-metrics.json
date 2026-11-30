@@ -1,0 +1,2116 @@
+{
+  "classification": "independent_2025_jan_aug_data_quality_limited_8_month_test",
+  "months": [
+    "2025-01",
+    "2025-02",
+    "2025-03",
+    "2025-04",
+    "2025-05",
+    "2025-06",
+    "2025-07",
+    "2025-08"
+  ],
+  "scopes": {
+    "company": {
+      "model": {
+        "method": "24/damped_real_level_trend",
+        "monthly_wape_percent": {
+          "2025-01": 9.317504914829296,
+          "2025-02": 6.18121027579123,
+          "2025-03": 1.68599452825123,
+          "2025-04": 2.990116648152512,
+          "2025-05": 6.709073192633563,
+          "2025-06": 9.214702869571578,
+          "2025-07": 7.173779743479315,
+          "2025-08": 4.6557297643907685
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 1,
+            "series": 1,
+            "actual_usd": 31148924.14,
+            "forecast_usd": 34051226.67766095,
+            "wape_percent": 9.317504914829296,
+            "mae": 2902302.537660949,
+            "rmse": 2902302.537660949,
+            "mape_percent": 9.317504914829296,
+            "mape_reason": null,
+            "bias_percent": 9.317504914829296,
+            "coverage_percent_of_company": 100.0
+          },
+          "2": {
+            "observations": 2,
+            "series": 1,
+            "actual_usd": 62480918.28,
+            "forecast_usd": 67319917.25905293,
+            "wape_percent": 7.744762900838938,
+            "mae": 2419499.4895264674,
+            "rmse": 2467200.14654401,
+            "mape_percent": 7.749357595310263,
+            "mape_reason": null,
+            "bias_percent": 7.744762900838938,
+            "coverage_percent_of_company": 100.0
+          },
+          "3": {
+            "observations": 3,
+            "series": 1,
+            "actual_usd": 96039687.9,
+            "forecast_usd": 101444485.89859456,
+            "wape_percent": 5.627671347935077,
+            "mae": 1801599.332864857,
+            "rmse": 2040774.498136091,
+            "mape_percent": 5.728236572957252,
+            "mape_reason": null,
+            "bias_percent": 5.627671347935077,
+            "coverage_percent_of_company": 100.0
+          },
+          "4": {
+            "observations": 4,
+            "series": 1,
+            "actual_usd": 131569353.89000002,
+            "forecast_usd": 138036530.34639454,
+            "wape_percent": 4.915412491727744,
+            "mae": 1616794.1140986355,
+            "rmse": 1845462.655022128,
+            "mape_percent": 5.0437065917560675,
+            "mape_reason": null,
+            "bias_percent": 4.915412491727744,
+            "coverage_percent_of_company": 100.0
+          },
+          "5": {
+            "observations": 5,
+            "series": 1,
+            "actual_usd": 167189506.96,
+            "forecast_usd": 176046465.55718896,
+            "wape_percent": 5.297556502339573,
+            "mae": 1771391.7194377906,
+            "rmse": 1966417.469653136,
+            "mape_percent": 5.376779911931566,
+            "mape_reason": null,
+            "bias_percent": 5.297556502339573,
+            "coverage_percent_of_company": 100.0
+          },
+          "6": {
+            "observations": 6,
+            "series": 1,
+            "actual_usd": 203163494.17000002,
+            "forecast_usd": 215335348.79892814,
+            "wape_percent": 5.991162279746558,
+            "mae": 2028642.4381546893,
+            "rmse": 2248055.6052592574,
+            "mape_percent": 6.016433738204902,
+            "mape_reason": null,
+            "bias_percent": 5.991162279746558,
+            "coverage_percent_of_company": 99.99999999999999
+          },
+          "7": {
+            "observations": 7,
+            "series": 1,
+            "actual_usd": 239293612.77,
+            "forecast_usd": 254057362.52835,
+            "wape_percent": 6.169721618328504,
+            "mae": 2109107.1083357125,
+            "rmse": 2300324.337005735,
+            "mape_percent": 6.181768881815532,
+            "mape_reason": null,
+            "bias_percent": 6.169721618328504,
+            "coverage_percent_of_company": 100.0
+          },
+          "8": {
+            "observations": 8,
+            "series": 1,
+            "actual_usd": 273531562.15,
+            "forecast_usd": 289889338.3083517,
+            "wape_percent": 5.980215237238828,
+            "mae": 2044722.0197939617,
+            "rmse": 2224335.983834516,
+            "mape_percent": 5.991013992137437,
+            "mape_reason": null,
+            "bias_percent": 5.980215237238828,
+            "coverage_percent_of_company": 100.0
+          }
+        },
+        "eight_month_series_total_wape_percent": 5.980215237238815
+      },
+      "seasonal_naive": {
+        "method": "12/seasonal_naive",
+        "monthly_wape_percent": {
+          "2025-01": 6.035463766101044,
+          "2025-02": 12.160206506409098,
+          "2025-03": 1.895295141038023,
+          "2025-04": 2.505117329981408,
+          "2025-05": 10.58280421364849,
+          "2025-06": 2.2963922380290454,
+          "2025-07": 4.059769374795249,
+          "2025-08": 6.816428647923892
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 1,
+            "series": 1,
+            "actual_usd": 31148924.14,
+            "forecast_usd": 33028906.17,
+            "wape_percent": 6.035463766101044,
+            "mae": 1879982.0300000012,
+            "rmse": 1879982.0300000012,
+            "mape_percent": 6.035463766101044,
+            "mape_reason": null,
+            "bias_percent": 6.035463766101044,
+            "coverage_percent_of_company": 100.0
+          },
+          "2": {
+            "observations": 2,
+            "series": 1,
+            "actual_usd": 62480918.28,
+            "forecast_usd": 68170935.5,
+            "wape_percent": 9.1068079289439,
+            "mae": 2845008.6099999994,
+            "rmse": 3004222.0775236674,
+            "mape_percent": 9.097835136255071,
+            "mape_reason": null,
+            "bias_percent": 9.1068079289439,
+            "coverage_percent_of_company": 100.0
+          },
+          "3": {
+            "observations": 3,
+            "series": 1,
+            "actual_usd": 96039687.9,
+            "forecast_usd": 102365742.85,
+            "wape_percent": 6.586917438327079,
+            "mae": 2108684.9833333343,
+            "rmse": 2480271.7980189724,
+            "mape_percent": 6.6969884711827214,
+            "mape_reason": null,
+            "bias_percent": 6.586917438327079,
+            "coverage_percent_of_company": 100.0
+          },
+          "4": {
+            "observations": 4,
+            "series": 1,
+            "actual_usd": 131569353.89000002,
+            "forecast_usd": 138785468.66,
+            "wape_percent": 5.484647113212333,
+            "mae": 1804028.6925000008,
+            "rmse": 2193595.852665392,
+            "mape_percent": 5.649020685882393,
+            "mape_reason": null,
+            "bias_percent": 5.484647113212333,
+            "coverage_percent_of_company": 100.0
+          },
+          "5": {
+            "observations": 5,
+            "series": 1,
+            "actual_usd": 167189506.96,
+            "forecast_usd": 178175232.79,
+            "wape_percent": 6.570822553252898,
+            "mae": 2197145.166000001,
+            "rmse": 2586790.23513688,
+            "mape_percent": 6.635777391435613,
+            "mape_reason": null,
+            "bias_percent": 6.570822553252898,
+            "coverage_percent_of_company": 100.0
+          },
+          "6": {
+            "observations": 6,
+            "series": 1,
+            "actual_usd": 203163494.17000002,
+            "forecast_usd": 214975323.85,
+            "wape_percent": 5.813952810890467,
+            "mae": 1968638.2800000012,
+            "rmse": 2385367.4131386415,
+            "mape_percent": 5.912546532534518,
+            "mape_reason": null,
+            "bias_percent": 5.813952810890467,
+            "coverage_percent_of_company": 99.99999999999999
+          },
+          "7": {
+            "observations": 7,
+            "series": 1,
+            "actual_usd": 239293612.77,
+            "forecast_usd": 252572241.94,
+            "wape_percent": 5.5490946942921235,
+            "mae": 1896947.0242857155,
+            "rmse": 2276945.5391519163,
+            "mape_percent": 5.647864081428907,
+            "mape_reason": null,
+            "bias_percent": 5.5490946942921235,
+            "coverage_percent_of_company": 100.0
+          },
+          "8": {
+            "observations": 8,
+            "series": 1,
+            "actual_usd": 273531562.15,
+            "forecast_usd": 289143996.71000004,
+            "wape_percent": 5.707726902622821,
+            "mae": 1951554.3200000012,
+            "rmse": 2284130.4285285384,
+            "mape_percent": 5.7939346522407815,
+            "mape_reason": null,
+            "bias_percent": 5.707726902622821,
+            "coverage_percent_of_company": 100.0
+          }
+        },
+        "eight_month_series_total_wape_percent": 5.707726902622795
+      },
+      "primary_coverage_percent": 100.0,
+      "extended_coverage_percent": 100.0,
+      "monthly_coverage_percent": {
+        "2025-01": 100.0,
+        "2025-02": 100.0,
+        "2025-03": 100.0,
+        "2025-04": 100.0,
+        "2025-05": 100.0,
+        "2025-06": 100.0,
+        "2025-07": 100.0,
+        "2025-08": 100.0
+      },
+      "historical_first_eight_months": {
+        "2018_original": {
+          "model_wape_percent": 4.631939195383298,
+          "seasonal_naive_wape_percent": 5.56938808883254,
+          "coverage_percent": 100.0
+        },
+        "2024_original": {
+          "model_wape_percent": 3.783512069969932,
+          "seasonal_naive_wape_percent": 6.560374735715188,
+          "coverage_percent": 100.0
+        },
+        "2024_phase_five": {
+          "model_wape_percent": 4.211259106755738,
+          "seasonal_naive_wape_percent": 6.560374735715188,
+          "coverage_percent": 100.0
+        }
+      },
+      "intervals": {
+        "0.8": {
+          "2025": {
+            "coverage_percent": 100.0,
+            "n": 8,
+            "mean_width_usd": 7639661.157555498,
+            "monthly_coverage_percent": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ]
+          },
+          "2024": {
+            "coverage_percent": 100.0,
+            "n": 8,
+            "mean_width_usd": 7760917.190600915,
+            "monthly_coverage_percent": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 100.0,
+              "n": 1,
+              "mean_width_usd": 7675290.545995563,
+              "monthly_coverage_percent": [
+                100.0
+              ]
+            },
+            "2": {
+              "coverage_percent": 100.0,
+              "n": 2,
+              "mean_width_usd": 7675290.545995561,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0
+              ]
+            },
+            "3": {
+              "coverage_percent": 100.0,
+              "n": 3,
+              "mean_width_usd": 7675290.545995562,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "4": {
+              "coverage_percent": 100.0,
+              "n": 4,
+              "mean_width_usd": 7675290.545995562,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "5": {
+              "coverage_percent": 100.0,
+              "n": 5,
+              "mean_width_usd": 7675290.545995563,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "6": {
+              "coverage_percent": 100.0,
+              "n": 6,
+              "mean_width_usd": 7675290.545995563,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "7": {
+              "coverage_percent": 100.0,
+              "n": 7,
+              "mean_width_usd": 7654930.8954583835,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "8": {
+              "coverage_percent": 100.0,
+              "n": 8,
+              "mean_width_usd": 7639661.157555498,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            }
+          }
+        },
+        "0.95": {
+          "2025": {
+            "coverage_percent": 100.0,
+            "n": 8,
+            "mean_width_usd": 11414572.657094851,
+            "monthly_coverage_percent": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ]
+          },
+          "2024": {
+            "coverage_percent": 100.0,
+            "n": 8,
+            "mean_width_usd": 11595743.754969945,
+            "monthly_coverage_percent": [
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0,
+              100.0
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 100.0,
+              "n": 1,
+              "mean_width_usd": 11011489.505084127,
+              "monthly_coverage_percent": [
+                100.0
+              ]
+            },
+            "2": {
+              "coverage_percent": 100.0,
+              "n": 2,
+              "mean_width_usd": 11011489.50508413,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0
+              ]
+            },
+            "3": {
+              "coverage_percent": 100.0,
+              "n": 3,
+              "mean_width_usd": 11011489.505084129,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "4": {
+              "coverage_percent": 100.0,
+              "n": 4,
+              "mean_width_usd": 11011489.505084129,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "5": {
+              "coverage_percent": 100.0,
+              "n": 5,
+              "mean_width_usd": 11011489.505084129,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "6": {
+              "coverage_percent": 100.0,
+              "n": 6,
+              "mean_width_usd": 11011489.505084129,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "7": {
+              "coverage_percent": 100.0,
+              "n": 7,
+              "mean_width_usd": 11241822.73480454,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            },
+            "8": {
+              "coverage_percent": 100.0,
+              "n": 8,
+              "mean_width_usd": 11414572.657094851,
+              "monthly_coverage_percent": [
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0,
+                100.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "region": {
+      "model": {
+        "method": "60/pooled_boost_calendar",
+        "monthly_wape_percent": {
+          "2025-01": 10.236893628145626,
+          "2025-02": 8.044908669154017,
+          "2025-03": 8.622173448717467,
+          "2025-04": 7.075021866255093,
+          "2025-05": 10.571089959088555,
+          "2025-06": 10.52701475048926,
+          "2025-07": 10.369073249514352,
+          "2025-08": 11.974367462175675
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 99,
+            "series": 99,
+            "actual_usd": 31141425.369999997,
+            "forecast_usd": 33563215.87786375,
+            "wape_percent": 10.236893628145626,
+            "mae": 32201.15746884096,
+            "rmse": 71282.10780788441,
+            "mape_percent": 14.72059696832316,
+            "mape_reason": null,
+            "bias_percent": 7.776749070056291,
+            "coverage_percent_of_company": 99.97592607062029
+          },
+          "2": {
+            "observations": 198,
+            "series": 99,
+            "actual_usd": 62469014.86,
+            "forecast_usd": 66397512.89721686,
+            "wape_percent": 9.137634977798092,
+            "mae": 28829.24521279418,
+            "rmse": 65403.89446012649,
+            "mape_percent": 14.690935309388435,
+            "mape_reason": null,
+            "bias_percent": 6.288714566767315,
+            "coverage_percent_of_company": 99.98094871149836
+          },
+          "3": {
+            "observations": 297,
+            "series": 99,
+            "actual_usd": 96019136.5,
+            "forecast_usd": 101523675.14338374,
+            "wape_percent": 8.957527161463007,
+            "mae": 28959.394721177578,
+            "rmse": 62356.558514562166,
+            "mape_percent": 14.790633667850683,
+            "mape_reason": null,
+            "bias_percent": 5.732751661835398,
+            "coverage_percent_of_company": 99.97860113829044
+          },
+          "4": {
+            "observations": 396,
+            "series": 99,
+            "actual_usd": 131537604.47999999,
+            "forecast_usd": 137526475.8888721,
+            "wape_percent": 8.4492032922976,
+            "mae": 28065.352546296854,
+            "rmse": 59163.15336536356,
+            "mape_percent": 14.312524788628684,
+            "mape_reason": null,
+            "bias_percent": 4.5529728419090025,
+            "coverage_percent_of_company": 99.97586868897557
+          },
+          "5": {
+            "observations": 495,
+            "series": 99,
+            "actual_usd": 167148261.78,
+            "forecast_usd": 176058660.4692461,
+            "wape_percent": 8.901267693780795,
+            "mae": 30057.200457655134,
+            "rmse": 68217.60907100726,
+            "mape_percent": 14.949302350871097,
+            "mape_reason": null,
+            "bias_percent": 5.330835387910843,
+            "coverage_percent_of_company": 99.97533028193577
+          },
+          "6": {
+            "observations": 594,
+            "series": 99,
+            "actual_usd": 203110639.98000002,
+            "forecast_usd": 215116652.97012872,
+            "wape_percent": 9.18911933226041,
+            "mae": 31421.008559393977,
+            "rmse": 74134.53439205668,
+            "mape_percent": 14.972569034824023,
+            "mape_reason": null,
+            "bias_percent": 5.91107043496634,
+            "coverage_percent_of_company": 99.97398440590129
+          },
+          "7": {
+            "observations": 693,
+            "series": 99,
+            "actual_usd": 239228571.18,
+            "forecast_usd": 253440790.05792475,
+            "wape_percent": 9.367264836337688,
+            "mae": 32336.470168278815,
+            "rmse": 74742.6497345856,
+            "mape_percent": 15.375120150584365,
+            "mape_reason": null,
+            "bias_percent": 5.94085347240202,
+            "coverage_percent_of_company": 99.97281933719538
+          },
+          "8": {
+            "observations": 792,
+            "series": 99,
+            "actual_usd": 273458434.52,
+            "forecast_usd": 291198471.4527508,
+            "wape_percent": 9.69360608360049,
+            "mae": 33469.676066602755,
+            "rmse": 83876.10284720187,
+            "mape_percent": 15.180175717205607,
+            "mape_reason": null,
+            "bias_percent": 6.4872882651763195,
+            "coverage_percent_of_company": 99.97326537770444
+          }
+        },
+        "eight_month_series_total_wape_percent": 6.814408365575899
+      },
+      "seasonal_naive": {
+        "method": "12/seasonal_naive",
+        "monthly_wape_percent": {
+          "2025-01": 11.616235920546112,
+          "2025-02": 15.312499167965827,
+          "2025-03": 9.905723936445312,
+          "2025-04": 11.14318171670196,
+          "2025-05": 14.397358652517767,
+          "2025-06": 8.685921361007214,
+          "2025-07": 8.95569691433489,
+          "2025-08": 11.109347683419642
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 99,
+            "series": 99,
+            "actual_usd": 31141425.369999997,
+            "forecast_usd": 33028906.17,
+            "wape_percent": 11.616235920546112,
+            "mae": 36540.01454545454,
+            "rmse": 76711.15884031312,
+            "mape_percent": 21.726993535607455,
+            "mape_reason": null,
+            "bias_percent": 6.060996815573826,
+            "coverage_percent_of_company": 99.97592607062029
+          },
+          "2": {
+            "observations": 198,
+            "series": 99,
+            "actual_usd": 62469014.86,
+            "forecast_usd": 68170935.50000001,
+            "wape_percent": 13.469875167485553,
+            "mae": 42497.466262626265,
+            "rmse": 108889.35026889977,
+            "mape_percent": 21.230014793375712,
+            "mape_reason": null,
+            "bias_percent": 9.127598142500947,
+            "coverage_percent_of_company": 99.98094871149836
+          },
+          "3": {
+            "observations": 297,
+            "series": 99,
+            "actual_usd": 96019136.5,
+            "forecast_usd": 102365742.85,
+            "wape_percent": 12.22452229613625,
+            "mae": 39521.484006734005,
+            "rmse": 97068.2607250228,
+            "mape_percent": 19.9282360452114,
+            "mape_reason": null,
+            "bias_percent": 6.609730707170024,
+            "coverage_percent_of_company": 99.97860113829044
+          },
+          "4": {
+            "observations": 396,
+            "series": 99,
+            "actual_usd": 131537604.47999999,
+            "forecast_usd": 138785468.66,
+            "wape_percent": 11.932533089719227,
+            "mae": 39635.77823232323,
+            "rmse": 94699.49633252961,
+            "mape_percent": 19.251460627864038,
+            "mape_reason": null,
+            "bias_percent": 5.510108085556647,
+            "coverage_percent_of_company": 99.97586868897557
+          },
+          "5": {
+            "observations": 495,
+            "series": 99,
+            "actual_usd": 167148261.78,
+            "forecast_usd": 178175232.78999996,
+            "wape_percent": 12.457660048781634,
+            "mae": 42066.18632323232,
+            "rmse": 99808.44942365606,
+            "mape_percent": 20.178034091835116,
+            "mape_reason": null,
+            "bias_percent": 6.597119762162807,
+            "coverage_percent_of_company": 99.97533028193577
+          },
+          "6": {
+            "observations": 594,
+            "series": 99,
+            "actual_usd": 203110639.98000002,
+            "forecast_usd": 214974778.83999997,
+            "wape_percent": 11.789843270819278,
+            "mae": 40313.84868686869,
+            "rmse": 96350.43538694397,
+            "mape_percent": 19.388430843527548,
+            "mape_reason": null,
+            "bias_percent": 5.841219771238102,
+            "coverage_percent_of_company": 99.97398440590129
+          },
+          "7": {
+            "observations": 693,
+            "series": 99,
+            "actual_usd": 239228571.18,
+            "forecast_usd": 252569625.97,
+            "wape_percent": 11.361953313489668,
+            "mae": 39222.27787878788,
+            "rmse": 92220.87376464087,
+            "mape_percent": 19.241425516395118,
+            "mape_reason": null,
+            "bias_percent": 5.576697935449333,
+            "coverage_percent_of_company": 99.97281933719538
+          },
+          "8": {
+            "observations": 792,
+            "series": 99,
+            "actual_usd": 273458434.52,
+            "forecast_usd": 289141380.74,
+            "wape_percent": 11.330333677359635,
+            "mae": 39120.90037878788,
+            "rmse": 94787.14600198416,
+            "mape_percent": 18.598592146926944,
+            "mape_reason": null,
+            "bias_percent": 5.735038397161963,
+            "coverage_percent_of_company": 99.97326537770444
+          }
+        },
+        "eight_month_series_total_wape_percent": 6.231824207548311
+      },
+      "primary_coverage_percent": 99.97326537770444,
+      "extended_coverage_percent": 99.97326537770444,
+      "monthly_coverage_percent": {
+        "2025-01": 99.97592607062029,
+        "2025-02": 99.9859420055413,
+        "2025-03": 99.97423034247703,
+        "2025-04": 99.96848264770306,
+        "2025-05": 99.9733415800282,
+        "2025-06": 99.96772943201363,
+        "2025-07": 99.96626803212321,
+        "2025-08": 99.97638281454812
+      },
+      "historical_first_eight_months": {
+        "2018_original": {
+          "model_wape_percent": 11.989014316538697,
+          "seasonal_naive_wape_percent": 11.989014316538697,
+          "coverage_percent": 99.82664879385105
+        },
+        "2024_original": {
+          "model_wape_percent": 9.895134334229505,
+          "seasonal_naive_wape_percent": 10.926952803898407,
+          "coverage_percent": 99.99909527085819
+        },
+        "2024_phase_five": {
+          "model_wape_percent": 11.082654815536815,
+          "seasonal_naive_wape_percent": 10.926952803898407,
+          "coverage_percent": 99.99909527085819
+        }
+      },
+      "intervals": {
+        "0.8": {
+          "2025": {
+            "coverage_percent": 87.62626262626263,
+            "n": 792,
+            "mean_width_usd": 178118.96884190768,
+            "monthly_coverage_percent": [
+              88.88888888888889,
+              91.91919191919192,
+              88.88888888888889,
+              89.8989898989899,
+              78.78787878787878,
+              84.84848484848484,
+              84.84848484848484,
+              92.92929292929293
+            ]
+          },
+          "2024": {
+            "coverage_percent": 81.06060606060606,
+            "n": 792,
+            "mean_width_usd": 180330.64361303148,
+            "monthly_coverage_percent": [
+              77.77777777777779,
+              76.76767676767676,
+              93.93939393939394,
+              77.77777777777779,
+              79.7979797979798,
+              85.85858585858585,
+              72.72727272727273,
+              83.83838383838383
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 88.88888888888889,
+              "n": 99,
+              "mean_width_usd": 174302.74117081793,
+              "monthly_coverage_percent": [
+                88.88888888888889
+              ]
+            },
+            "2": {
+              "coverage_percent": 90.40404040404042,
+              "n": 198,
+              "mean_width_usd": 174302.74117081793,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192
+              ]
+            },
+            "3": {
+              "coverage_percent": 89.8989898989899,
+              "n": 297,
+              "mean_width_usd": 174302.7411708179,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889
+              ]
+            },
+            "4": {
+              "coverage_percent": 89.8989898989899,
+              "n": 396,
+              "mean_width_usd": 174302.74117081793,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889,
+                89.8989898989899
+              ]
+            },
+            "5": {
+              "coverage_percent": 87.67676767676768,
+              "n": 495,
+              "mean_width_usd": 174302.74117081793,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889,
+                89.8989898989899,
+                78.78787878787878
+              ]
+            },
+            "6": {
+              "coverage_percent": 87.20538720538721,
+              "n": 594,
+              "mean_width_usd": 174302.7411708179,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889,
+                89.8989898989899,
+                78.78787878787878,
+                84.84848484848484
+              ]
+            },
+            "7": {
+              "coverage_percent": 86.86868686868688,
+              "n": 693,
+              "mean_width_usd": 176483.4426971549,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889,
+                89.8989898989899,
+                78.78787878787878,
+                84.84848484848484,
+                84.84848484848484
+              ]
+            },
+            "8": {
+              "coverage_percent": 87.62626262626263,
+              "n": 792,
+              "mean_width_usd": 178118.96884190768,
+              "monthly_coverage_percent": [
+                88.88888888888889,
+                91.91919191919192,
+                88.88888888888889,
+                89.8989898989899,
+                78.78787878787878,
+                84.84848484848484,
+                84.84848484848484,
+                92.92929292929293
+              ]
+            }
+          }
+        },
+        "0.95": {
+          "2025": {
+            "coverage_percent": 98.73737373737373,
+            "n": 792,
+            "mean_width_usd": 334069.9735568828,
+            "monthly_coverage_percent": [
+              97.97979797979798,
+              98.98989898989899,
+              100.0,
+              98.98989898989899,
+              96.96969696969697,
+              98.98989898989899,
+              97.97979797979798,
+              100.0
+            ]
+          },
+          "2024": {
+            "coverage_percent": 98.35858585858585,
+            "n": 792,
+            "mean_width_usd": 338218.06703120307,
+            "monthly_coverage_percent": [
+              98.98989898989899,
+              96.96969696969697,
+              100.0,
+              100.0,
+              96.96969696969697,
+              100.0,
+              95.95959595959596,
+              97.97979797979798
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 97.97979797979798,
+              "n": 99,
+              "mean_width_usd": 333157.6266358049,
+              "monthly_coverage_percent": [
+                97.97979797979798
+              ]
+            },
+            "2": {
+              "coverage_percent": 98.48484848484848,
+              "n": 198,
+              "mean_width_usd": 333157.62663580483,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899
+              ]
+            },
+            "3": {
+              "coverage_percent": 98.98989898989899,
+              "n": 297,
+              "mean_width_usd": 333157.62663580483,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0
+              ]
+            },
+            "4": {
+              "coverage_percent": 98.98989898989899,
+              "n": 396,
+              "mean_width_usd": 333157.62663580483,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0,
+                98.98989898989899
+              ]
+            },
+            "5": {
+              "coverage_percent": 98.58585858585859,
+              "n": 495,
+              "mean_width_usd": 333157.62663580483,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0,
+                98.98989898989899,
+                96.96969696969697
+              ]
+            },
+            "6": {
+              "coverage_percent": 98.65319865319864,
+              "n": 594,
+              "mean_width_usd": 333157.62663580483,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0,
+                98.98989898989899,
+                96.96969696969697,
+                98.98989898989899
+              ]
+            },
+            "7": {
+              "coverage_percent": 98.55699855699855,
+              "n": 693,
+              "mean_width_usd": 333678.9677335637,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0,
+                98.98989898989899,
+                96.96969696969697,
+                98.98989898989899,
+                97.97979797979798
+              ]
+            },
+            "8": {
+              "coverage_percent": 98.73737373737373,
+              "n": 792,
+              "mean_width_usd": 334069.9735568828,
+              "monthly_coverage_percent": [
+                97.97979797979798,
+                98.98989898989899,
+                100.0,
+                98.98989898989899,
+                96.96969696969697,
+                98.98989898989899,
+                97.97979797979798,
+                100.0
+              ]
+            }
+          }
+        }
+      }
+    },
+    "product": {
+      "model": {
+        "method": "60/pooled_boost_calendar",
+        "monthly_wape_percent": {
+          "2025-01": 23.458616361094343,
+          "2025-02": 27.254770799699166,
+          "2025-03": 27.787800375654278,
+          "2025-04": 23.980397288779184,
+          "2025-05": 24.083313013997262,
+          "2025-06": 23.09547666241226,
+          "2025-07": 23.33850350297245,
+          "2025-08": 27.863456662771593
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 3015,
+            "series": 3015,
+            "actual_usd": 29169453.099999998,
+            "forecast_usd": 31301938.287951898,
+            "wape_percent": 23.458616361094343,
+            "mae": 2269.5688548452204,
+            "rmse": 11391.142167149204,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.310679362555131,
+            "coverage_percent_of_company": 93.64513833253696
+          },
+          "2": {
+            "observations": 6030,
+            "series": 3015,
+            "actual_usd": 58726503.11,
+            "forecast_usd": 63116858.189388275,
+            "wape_percent": 25.36922095434519,
+            "mae": 2470.7224432398507,
+            "rmse": 12275.397114755771,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.475934794150353,
+            "coverage_percent_of_company": 93.99110116599905
+          },
+          "3": {
+            "observations": 9045,
+            "series": 3015,
+            "actual_usd": 90333529.44999999,
+            "forecast_usd": 95619812.789803,
+            "wape_percent": 26.215463805035654,
+            "mae": 2618.170670732556,
+            "rmse": 14159.15332322053,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.8519614721009985,
+            "coverage_percent_of_company": 94.0585412398034
+          },
+          "4": {
+            "observations": 12060,
+            "series": 3015,
+            "actual_usd": 123571528.4,
+            "forecast_usd": 129313021.28457648,
+            "wape_percent": 25.61428051077357,
+            "mae": 2624.5404573653586,
+            "rmse": 13734.16798972244,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.64629106632986,
+            "coverage_percent_of_company": 93.92120942032847
+          },
+          "5": {
+            "observations": 15075,
+            "series": 3015,
+            "actual_usd": 156893060.75,
+            "forecast_usd": 164883270.77814752,
+            "wape_percent": 25.28912793406453,
+            "mae": 2631.9659603805694,
+            "rmse": 13787.129212366353,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.092774651696973,
+            "coverage_percent_of_company": 93.84145189658139
+          },
+          "6": {
+            "observations": 18090,
+            "series": 3015,
+            "actual_usd": 190593740.59999996,
+            "forecast_usd": 199903221.12824574,
+            "wape_percent": 24.90124772889216,
+            "mae": 2623.561055973914,
+            "rmse": 13087.171258052345,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.884462888938008,
+            "coverage_percent_of_company": 93.81298612659117
+          },
+          "7": {
+            "observations": 21105,
+            "series": 3015,
+            "actual_usd": 224108192.82999998,
+            "forecast_usd": 234645844.52205506,
+            "wape_percent": 24.667545801060253,
+            "mae": 2619.378872791693,
+            "rmse": 12622.405785622215,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.702037689469274,
+            "coverage_percent_of_company": 93.65406382384487
+          },
+          "8": {
+            "observations": 24120,
+            "series": 3015,
+            "actual_usd": 255344884.99,
+            "forecast_usd": 268693003.40862155,
+            "wape_percent": 25.05850598717084,
+            "mae": 2652.8032045254417,
+            "rmse": 13097.2913227679,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.227486119075494,
+            "coverage_percent_of_company": 93.35115954552012
+          }
+        },
+        "eight_month_series_total_wape_percent": 14.663467866188375
+      },
+      "seasonal_naive": {
+        "method": "12/seasonal_naive",
+        "monthly_wape_percent": {
+          "2025-01": 29.524081786778513,
+          "2025-02": 33.99365689945591,
+          "2025-03": 30.230541865014942,
+          "2025-04": 28.52144822033578,
+          "2025-05": 30.83243505156509,
+          "2025-06": 27.006365807780575,
+          "2025-07": 26.76718762531301,
+          "2025-08": 29.911677530198507
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 3015,
+            "series": 3015,
+            "actual_usd": 29169453.099999998,
+            "forecast_usd": 32099568.270000003,
+            "wape_percent": 29.524081786778513,
+            "mae": 2856.3891177446103,
+            "rmse": 8585.577778914016,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.045149492363983,
+            "coverage_percent_of_company": 93.64513833253696
+          },
+          "2": {
+            "observations": 6030,
+            "series": 3015,
+            "actual_usd": 58726503.11,
+            "forecast_usd": 66608085.51,
+            "wape_percent": 31.773619016696806,
+            "mae": 3094.4503084577113,
+            "rmse": 13163.537437476725,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 13.420827024617983,
+            "coverage_percent_of_company": 93.99110116599905
+          },
+          "3": {
+            "observations": 9045,
+            "series": 3015,
+            "actual_usd": 90333529.44999999,
+            "forecast_usd": 100247333.18,
+            "wape_percent": 31.23370786216967,
+            "mae": 3119.348887783306,
+            "rmse": 12287.903563390015,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.974666649648993,
+            "coverage_percent_of_company": 94.0585412398034
+          },
+          "4": {
+            "observations": 12060,
+            "series": 3015,
+            "actual_usd": 123571528.4,
+            "forecast_usd": 135994870.83,
+            "wape_percent": 30.504170206573246,
+            "mae": 3125.577889718076,
+            "rmse": 12530.101854359153,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.053563786785695,
+            "coverage_percent_of_company": 93.92120942032847
+          },
+          "5": {
+            "observations": 15075,
+            "series": 3015,
+            "actual_usd": 156893060.75,
+            "forecast_usd": 174538508.39999998,
+            "wape_percent": 30.573888316472274,
+            "mae": 3181.977391044776,
+            "rmse": 12992.379574893226,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 11.24679929478653,
+            "coverage_percent_of_company": 93.84145189658139
+          },
+          "6": {
+            "observations": 18090,
+            "series": 3015,
+            "actual_usd": 190593740.59999996,
+            "forecast_usd": 210333456.23,
+            "wape_percent": 29.943080958661877,
+            "mae": 3154.7616390270864,
+            "rmse": 12526.291182014564,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.356959031213854,
+            "coverage_percent_of_company": 93.81298612659117
+          },
+          "7": {
+            "observations": 21105,
+            "series": 3015,
+            "actual_usd": 224108192.82999998,
+            "forecast_usd": 247030315.81,
+            "wape_percent": 29.468139261689483,
+            "mae": 3129.1406946221273,
+            "rmse": 12366.964712174744,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.228150381538196,
+            "coverage_percent_of_company": 93.65406382384487
+          },
+          "8": {
+            "observations": 24120,
+            "series": 3015,
+            "actual_usd": 255344884.99,
+            "forecast_usd": 282678829.38,
+            "wape_percent": 29.522397910164617,
+            "mae": 3125.370356135987,
+            "rmse": 12330.529392790739,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.704715855604654,
+            "coverage_percent_of_company": 93.35115954552012
+          }
+        },
+        "eight_month_series_total_wape_percent": 18.566997358046432
+      },
+      "primary_coverage_percent": 93.35115954552012,
+      "extended_coverage_percent": 96.09441726723236,
+      "monthly_coverage_percent": {
+        "2025-01": 93.64513833253704,
+        "2025-02": 94.33504257000338,
+        "2025-03": 94.18410358275818,
+        "2025-04": 93.54998991365404,
+        "2025-05": 93.54685333473228,
+        "2025-06": 93.68069114293773,
+        "2025-07": 92.76042683679437,
+        "2025-08": 91.23412098461368
+      },
+      "historical_first_eight_months": {
+        "2018_original": {
+          "model_wape_percent": 20.82745735175346,
+          "seasonal_naive_wape_percent": 20.82745735175346,
+          "coverage_percent": 87.13288887168721
+        },
+        "2024_original": {
+          "model_wape_percent": 22.466974696768645,
+          "seasonal_naive_wape_percent": 24.1097305248751,
+          "coverage_percent": 84.38145138621232
+        },
+        "2024_phase_five": {
+          "model_wape_percent": 23.234215881112068,
+          "seasonal_naive_wape_percent": 28.49143247225471,
+          "coverage_percent": 93.0973136163647
+        }
+      },
+      "intervals": {
+        "0.8": {
+          "2025": {
+            "coverage_percent": 79.85489220563848,
+            "n": 24120,
+            "mean_width_usd": 19011.38618855551,
+            "monthly_coverage_percent": [
+              84.3117744610282,
+              81.1608623548922,
+              79.23714759535655,
+              77.51243781094527,
+              76.81592039800995,
+              75.62189054726367,
+              80.13266998341625,
+              84.0464344941957
+            ]
+          },
+          "2024": {
+            "coverage_percent": 81.20132069082288,
+            "n": 23624,
+            "mean_width_usd": 19833.778143027717,
+            "monthly_coverage_percent": [
+              92.24517439891635,
+              85.16762614290552,
+              80.49441246190315,
+              77.20961733830003,
+              76.53233999322723,
+              77.98848628513376,
+              77.64984761259736,
+              82.32306129359974
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 84.3117744610282,
+              "n": 3015,
+              "mean_width_usd": 18666.18212753702,
+              "monthly_coverage_percent": [
+                84.3117744610282
+              ]
+            },
+            "2": {
+              "coverage_percent": 82.7363184079602,
+              "n": 6030,
+              "mean_width_usd": 18655.7254032833,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922
+              ]
+            },
+            "3": {
+              "coverage_percent": 81.56992813709232,
+              "n": 9045,
+              "mean_width_usd": 18657.06118914623,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655
+              ]
+            },
+            "4": {
+              "coverage_percent": 80.55555555555556,
+              "n": 12060,
+              "mean_width_usd": 18666.887973134675,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655,
+                77.51243781094527
+              ]
+            },
+            "5": {
+              "coverage_percent": 79.80762852404644,
+              "n": 15075,
+              "mean_width_usd": 18674.800253088826,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655,
+                77.51243781094527,
+                76.81592039800995
+              ]
+            },
+            "6": {
+              "coverage_percent": 79.11000552791597,
+              "n": 18090,
+              "mean_width_usd": 18679.435468619926,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655,
+                77.51243781094527,
+                76.81592039800995,
+                75.62189054726367
+              ]
+            },
+            "7": {
+              "coverage_percent": 79.25610045013029,
+              "n": 21105,
+              "mean_width_usd": 18873.702376281777,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655,
+                77.51243781094527,
+                76.81592039800995,
+                75.62189054726367,
+                80.13266998341625
+              ]
+            },
+            "8": {
+              "coverage_percent": 79.85489220563848,
+              "n": 24120,
+              "mean_width_usd": 19011.38618855551,
+              "monthly_coverage_percent": [
+                84.3117744610282,
+                81.1608623548922,
+                79.23714759535655,
+                77.51243781094527,
+                76.81592039800995,
+                75.62189054726367,
+                80.13266998341625,
+                84.0464344941957
+              ]
+            }
+          }
+        },
+        "0.95": {
+          "2025": {
+            "coverage_percent": 97.33830845771145,
+            "n": 24120,
+            "mean_width_usd": 27014.70897356849,
+            "monthly_coverage_percent": [
+              97.64510779436154,
+              98.40796019900498,
+              97.97678275290215,
+              97.51243781094527,
+              96.91542288557214,
+              95.15754560530681,
+              96.98175787728026,
+              98.1094527363184
+            ]
+          },
+          "2024": {
+            "coverage_percent": 95.881307145276,
+            "n": 23624,
+            "mean_width_usd": 28208.47402138419,
+            "monthly_coverage_percent": [
+              97.52793769048425,
+              98.67930917710802,
+              97.7311208940061,
+              92.71926854046733,
+              95.83474432780224,
+              94.85269217744666,
+              92.17744666440908,
+              97.52793769048425
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 97.64510779436154,
+              "n": 3015,
+              "mean_width_usd": 26216.405252158736,
+              "monthly_coverage_percent": [
+                97.64510779436154
+              ]
+            },
+            "2": {
+              "coverage_percent": 98.02653399668326,
+              "n": 6030,
+              "mean_width_usd": 26301.47682985102,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498
+              ]
+            },
+            "3": {
+              "coverage_percent": 98.00995024875621,
+              "n": 9045,
+              "mean_width_usd": 26405.52763106698,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215
+              ]
+            },
+            "4": {
+              "coverage_percent": 97.88557213930348,
+              "n": 12060,
+              "mean_width_usd": 26556.283583827946,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215,
+                97.51243781094527
+              ]
+            },
+            "5": {
+              "coverage_percent": 97.69154228855722,
+              "n": 15075,
+              "mean_width_usd": 26771.18858401611,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215,
+                97.51243781094527,
+                96.91542288557214
+              ]
+            },
+            "6": {
+              "coverage_percent": 97.26920950801548,
+              "n": 18090,
+              "mean_width_usd": 26883.998308800874,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215,
+                97.51243781094527,
+                96.91542288557214,
+                95.15754560530681
+              ]
+            },
+            "7": {
+              "coverage_percent": 97.22814498933901,
+              "n": 21105,
+              "mean_width_usd": 26975.132212598786,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215,
+                97.51243781094527,
+                96.91542288557214,
+                95.15754560530681,
+                96.98175787728026
+              ]
+            },
+            "8": {
+              "coverage_percent": 97.33830845771145,
+              "n": 24120,
+              "mean_width_usd": 27014.70897356849,
+              "monthly_coverage_percent": [
+                97.64510779436154,
+                98.40796019900498,
+                97.97678275290215,
+                97.51243781094527,
+                96.91542288557214,
+                95.15754560530681,
+                96.98175787728026,
+                98.1094527363184
+              ]
+            }
+          }
+        }
+      }
+    },
+    "customer": {
+      "model": {
+        "method": "60/pooled_boost_sales",
+        "monthly_wape_percent": {
+          "2025-01": 22.32470556192196,
+          "2025-02": 21.33344550857752,
+          "2025-03": 22.451330454705325,
+          "2025-04": 20.853301429251438,
+          "2025-05": 21.404388208983427,
+          "2025-06": 22.605586213170028,
+          "2025-07": 24.445310564064805,
+          "2025-08": 22.674701801915553
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 1963,
+            "series": 1963,
+            "actual_usd": 30507915.61,
+            "forecast_usd": 32049293.648453664,
+            "wape_percent": 22.32470556192196,
+            "mae": 3469.588554769296,
+            "rmse": 8332.33504481891,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.052387249781245,
+            "coverage_percent_of_company": 97.94211662939315
+          },
+          "2": {
+            "observations": 3926,
+            "series": 1963,
+            "actual_usd": 61298352.95999999,
+            "forecast_usd": 64618157.86975694,
+            "wape_percent": 21.82679119560977,
+            "mae": 3407.91225342004,
+            "rmse": 8165.50774955732,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.415814209434413,
+            "coverage_percent_of_company": 98.10731763784185
+          },
+          "3": {
+            "observations": 5889,
+            "series": 1963,
+            "actual_usd": 94047511.99000001,
+            "forecast_usd": 98815907.68117283,
+            "wape_percent": 22.044267820815683,
+            "mae": 3520.476383407937,
+            "rmse": 8536.273688794192,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.070198658397108,
+            "coverage_percent_of_company": 97.9256743190645
+          },
+          "4": {
+            "observations": 7852,
+            "series": 1963,
+            "actual_usd": 128492346.77999999,
+            "forecast_usd": 133607494.23871395,
+            "wape_percent": 21.725006466922682,
+            "mae": 3555.141447714686,
+            "rmse": 8583.230746990816,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 3.9808965957108207,
+            "coverage_percent_of_company": 97.66130408106085
+          },
+          "5": {
+            "observations": 9815,
+            "series": 1963,
+            "actual_usd": 163182362.88,
+            "forecast_usd": 170705816.60364652,
+            "wape_percent": 21.6568480438335,
+            "mae": 3600.6272402708673,
+            "rmse": 8528.52811961426,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.61045764435894,
+            "coverage_percent_of_company": 97.60323231232525
+          },
+          "6": {
+            "observations": 11778,
+            "series": 1963,
+            "actual_usd": 198011901.44,
+            "forecast_usd": 207568160.698983,
+            "wape_percent": 21.82372747083735,
+            "mae": 3669.00812787304,
+            "rmse": 8702.382799955718,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.826103476350232,
+            "coverage_percent_of_company": 97.46431180904511
+          },
+          "7": {
+            "observations": 13741,
+            "series": 1963,
+            "actual_usd": 232767017.92000002,
+            "forecast_usd": 244140084.5961321,
+            "wape_percent": 22.215163622665504,
+            "mae": 3763.1594418548234,
+            "rmse": 9022.315481708023,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 4.88603015056065,
+            "coverage_percent_of_company": 97.27255785290302
+          },
+          "8": {
+            "observations": 15704,
+            "series": 1963,
+            "actual_usd": 265742589.14999998,
+            "forecast_usd": 280512798.0167161,
+            "wape_percent": 22.27218697752644,
+            "mae": 3768.8924054004005,
+            "rmse": 9010.72835747811,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 5.558088718093651,
+            "coverage_percent_of_company": 97.15244085955658
+          }
+        },
+        "eight_month_series_total_wape_percent": 11.628354890418391
+      },
+      "seasonal_naive": {
+        "method": "12/seasonal_naive",
+        "monthly_wape_percent": {
+          "2025-01": 31.033644648265103,
+          "2025-02": 30.80434370640727,
+          "2025-03": 31.38622424039693,
+          "2025-04": 28.5240107839112,
+          "2025-05": 29.703132856141863,
+          "2025-06": 27.010318077553077,
+          "2025-07": 28.60110797131186,
+          "2025-08": 26.675497017614514
+        },
+        "pooled_prefix": {
+          "1": {
+            "observations": 1963,
+            "series": 1963,
+            "actual_usd": 30507915.61,
+            "forecast_usd": 32688357.25,
+            "wape_percent": 31.033644648265103,
+            "mae": 4823.086153846153,
+            "rmse": 10544.393441362648,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.147134100781658,
+            "coverage_percent_of_company": 97.94211662939315
+          },
+          "2": {
+            "observations": 3926,
+            "series": 1963,
+            "actual_usd": 61298352.95999999,
+            "forecast_usd": 67581148.03,
+            "wape_percent": 30.918465757746187,
+            "mae": 4827.4351171676,
+            "rmse": 11291.209665331346,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 10.24953325271205,
+            "coverage_percent_of_company": 98.10731763784185
+          },
+          "3": {
+            "observations": 5889,
+            "series": 1963,
+            "actual_usd": 94047511.99000001,
+            "forecast_usd": 101517204.72999999,
+            "wape_percent": 31.08134829032812,
+            "mae": 4963.7009271523175,
+            "rmse": 11833.492347311365,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.94246714447294,
+            "coverage_percent_of_company": 97.9256743190645
+          },
+          "4": {
+            "observations": 7852,
+            "series": 1963,
+            "actual_usd": 128492346.77999999,
+            "forecast_usd": 137720383.75,
+            "wape_percent": 30.395804986635337,
+            "mae": 4974.055419001529,
+            "rmse": 11996.394103881048,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.181779460997716,
+            "coverage_percent_of_company": 97.66130408106085
+          },
+          "5": {
+            "observations": 9815,
+            "series": 1963,
+            "actual_usd": 163182362.88,
+            "forecast_usd": 176932532.7,
+            "wape_percent": 30.24855373389725,
+            "mae": 5029.068234335201,
+            "rmse": 12009.262189212815,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 8.426259785263381,
+            "coverage_percent_of_company": 97.60323231232525
+          },
+          "6": {
+            "observations": 11778,
+            "series": 1963,
+            "actual_usd": 198011901.44,
+            "forecast_usd": 213632280.99,
+            "wape_percent": 29.678960427440458,
+            "mae": 4989.630995924605,
+            "rmse": 12037.618174908435,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.888606410222854,
+            "coverage_percent_of_company": 97.46431180904511
+          },
+          "7": {
+            "observations": 13741,
+            "series": 1963,
+            "actual_usd": 232767017.92000002,
+            "forecast_usd": 251116392.22000003,
+            "wape_percent": 29.518023160658615,
+            "mae": 5000.234499672512,
+            "rmse": 12017.099067495645,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 7.88315048410618,
+            "coverage_percent_of_company": 97.27255785290302
+          },
+          "8": {
+            "observations": 15704,
+            "series": 1963,
+            "actual_usd": 265742589.14999998,
+            "forecast_usd": 287359285.45000005,
+            "wape_percent": 29.165298655328467,
+            "mae": 4935.342573866531,
+            "rmse": 11764.751180420415,
+            "mape_percent": null,
+            "mape_reason": "ZeroActual",
+            "bias_percent": 8.13444934405991,
+            "coverage_percent_of_company": 97.15244085955658
+          }
+        },
+        "eight_month_series_total_wape_percent": 14.064409479695176
+      },
+      "primary_coverage_percent": 97.15244085955658,
+      "extended_coverage_percent": 98.53763739417887,
+      "monthly_coverage_percent": {
+        "2025-01": 97.942116629393,
+        "2025-02": 98.27155339178164,
+        "2025-03": 97.58748428751254,
+        "2025-04": 96.94668899981967,
+        "2025-05": 97.3887339333661,
+        "2025-06": 96.81867721996076,
+        "2025-07": 96.19430499184702,
+        "2025-08": 96.31292710907093
+      },
+      "historical_first_eight_months": {
+        "2018_original": {
+          "model_wape_percent": 22.350329590022923,
+          "seasonal_naive_wape_percent": 24.41828409075653,
+          "coverage_percent": 83.10051261433658
+        },
+        "2024_original": {
+          "model_wape_percent": 23.252947576196636,
+          "seasonal_naive_wape_percent": 26.050176766936143,
+          "coverage_percent": 82.64148359257145
+        },
+        "2024_phase_five": {
+          "model_wape_percent": 22.20983719035232,
+          "seasonal_naive_wape_percent": 28.013442303278097,
+          "coverage_percent": 96.40150747088288
+        }
+      },
+      "intervals": {
+        "0.8": {
+          "2025": {
+            "coverage_percent": 86.57030056036679,
+            "n": 15704,
+            "mean_width_usd": 21825.54835597341,
+            "monthly_coverage_percent": [
+              88.18135506877228,
+              88.48700967906265,
+              86.80590932246561,
+              86.80590932246561,
+              84.56444218033621,
+              84.46255731023943,
+              86.55119714722363,
+              86.70402445236883
+            ]
+          },
+          "2024": {
+            "coverage_percent": 84.2892283790782,
+            "n": 15448,
+            "mean_width_usd": 22444.071735367856,
+            "monthly_coverage_percent": [
+              83.68720870015535,
+              84.67115484205075,
+              84.04971517348524,
+              85.39616778871051,
+              82.54790264111858,
+              82.39254272397721,
+              85.34438114966338,
+              86.22475401346452
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 88.18135506877228,
+              "n": 1963,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228
+              ]
+            },
+            "2": {
+              "coverage_percent": 88.33418237391747,
+              "n": 3926,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265
+              ]
+            },
+            "3": {
+              "coverage_percent": 87.82475802343353,
+              "n": 5889,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561
+              ]
+            },
+            "4": {
+              "coverage_percent": 87.57004584819154,
+              "n": 7852,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561,
+                86.80590932246561
+              ]
+            },
+            "5": {
+              "coverage_percent": 86.96892511462048,
+              "n": 9815,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561,
+                86.80590932246561,
+                84.56444218033621
+              ]
+            },
+            "6": {
+              "coverage_percent": 86.55119714722363,
+              "n": 11778,
+              "mean_width_usd": 20961.62789514067,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561,
+                86.80590932246561,
+                84.56444218033621,
+                84.46255731023943
+              ]
+            },
+            "7": {
+              "coverage_percent": 86.55119714722363,
+              "n": 13741,
+              "mean_width_usd": 21455.29672990224,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561,
+                86.80590932246561,
+                84.56444218033621,
+                84.46255731023943,
+                86.55119714722363
+              ]
+            },
+            "8": {
+              "coverage_percent": 86.57030056036679,
+              "n": 15704,
+              "mean_width_usd": 21825.54835597341,
+              "monthly_coverage_percent": [
+                88.18135506877228,
+                88.48700967906265,
+                86.80590932246561,
+                86.80590932246561,
+                84.56444218033621,
+                84.46255731023943,
+                86.55119714722363,
+                86.70402445236883
+              ]
+            }
+          }
+        },
+        "0.95": {
+          "2025": {
+            "coverage_percent": 97.79037187977585,
+            "n": 15704,
+            "mean_width_usd": 37135.674627541,
+            "monthly_coverage_percent": [
+              98.9302088639837,
+              99.03209373408049,
+              98.9302088639837,
+              98.67549668874173,
+              94.75292919001528,
+              94.60010188487009,
+              98.72643912379012,
+              98.67549668874173
+            ]
+          },
+          "2024": {
+            "coverage_percent": 96.8539616778871,
+            "n": 15448,
+            "mean_width_usd": 38150.4598516901,
+            "monthly_coverage_percent": [
+              98.08389435525633,
+              98.03210771620921,
+              98.29104091144485,
+              98.65354738477473,
+              93.68203003625065,
+              92.12843086483687,
+              97.82496116002072,
+              98.13568099430347
+            ]
+          },
+          "pooled_prefix_2025": {
+            "1": {
+              "coverage_percent": 98.9302088639837,
+              "n": 1963,
+              "mean_width_usd": 35341.45769107434,
+              "monthly_coverage_percent": [
+                98.9302088639837
+              ]
+            },
+            "2": {
+              "coverage_percent": 98.98115129903209,
+              "n": 3926,
+              "mean_width_usd": 35475.74329157247,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049
+              ]
+            },
+            "3": {
+              "coverage_percent": 98.96417048734929,
+              "n": 5889,
+              "mean_width_usd": 35795.01927420514,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837
+              ]
+            },
+            "4": {
+              "coverage_percent": 98.8920020376974,
+              "n": 7852,
+              "mean_width_usd": 36028.659694417,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837,
+                98.67549668874173
+              ]
+            },
+            "5": {
+              "coverage_percent": 98.06418746816098,
+              "n": 9815,
+              "mean_width_usd": 36341.147027164625,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837,
+                98.67549668874173,
+                94.75292919001528
+              ]
+            },
+            "6": {
+              "coverage_percent": 97.48683987094583,
+              "n": 11778,
+              "mean_width_usd": 36536.87483737418,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837,
+                98.67549668874173,
+                94.75292919001528,
+                94.60010188487009
+              ]
+            },
+            "7": {
+              "coverage_percent": 97.66392547849502,
+              "n": 13741,
+              "mean_width_usd": 36884.32774177574,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837,
+                98.67549668874173,
+                94.75292919001528,
+                94.60010188487009,
+                98.72643912379012
+              ]
+            },
+            "8": {
+              "coverage_percent": 97.79037187977585,
+              "n": 15704,
+              "mean_width_usd": 37135.674627541,
+              "monthly_coverage_percent": [
+                98.9302088639837,
+                99.03209373408049,
+                98.9302088639837,
+                98.67549668874173,
+                94.75292919001528,
+                94.60010188487009,
+                98.72643912379012,
+                98.67549668874173
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "scores_sha256": "d30272861fd7b9b0fb3b1205a4024645b79e36534d31bb22a21d780339d765d5"
+}

@@ -1,0 +1,19 @@
+{
+  "status": "research_only_requires_approval_for_primary_dataset",
+  "name": "positive-sales-gbp-v2-overlap-candidate",
+  "parent_policy": "positive-sales-gbp-v1",
+  "raw_workbook_sha256": "bcbe73b35f5b7babf197fb0cb983a11f5d9ff929078d4aa53d171b1f2df2e980",
+  "parent_canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
+  "window": ["2010-12-01", "2010-12-09"],
+  "source_sheets": ["Year 2009-2010", "Year 2010-2011"],
+  "line_key": ["invoice", "raw_timestamp", "customer", "country", "product", "quantity", "unit_price", "raw_description"],
+  "method": "In this bounded overlap only, compare raw line multisets before filtering. If the full multisets agree, keep all physical rows from the earlier worksheet and omit the matching later worksheet copy. Preserve repeated lines within the retained sheet. Stop on a changed input hash or unmatched content.",
+  "expected": {
+    "removed_positive_rows": 22016,
+    "retained_within_sheet_repeat_occurrences": 320,
+    "removed_gross_gbp": "438852.6500",
+    "candidate_row_count": 1019654
+  },
+  "remaining_transforms": "Use the v1 positive sales criteria, currency, series cohort, coverage, and dates for the paired sensitivity report.",
+  "outputs": "Research snapshot in memory with original canonical and production datasets unchanged. Any adopted snapshot requires a fresh hash, provenance, model selection, and the project's academic approval."
+}
