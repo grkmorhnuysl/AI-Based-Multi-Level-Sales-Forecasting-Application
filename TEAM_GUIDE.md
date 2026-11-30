@@ -1,6 +1,6 @@
 # Ekip kurulum ve yeniden üretim kılavuzu
 
-Uygulama, Online Retail II işlemlerinden GBP ciro tahmini üretir. React arayüzü, FastAPI, worker ve PostgreSQL ortak giriş noktalarıdır. Iowa, USD cinsinden toptan likör satışlarını inceleyen ayrı bir çevrimdışı araştırmadır. Iowa modelleri, ilçe kapsamı, dış değişkenler ve tahmin aralıkları uygulamanın API, ekran veya veritabanına bağlanmadı.
+Varsayılan uygulama, Online Retail II işlemlerinden GBP ciro tahmini üretir. React, FastAPI, worker ve PostgreSQL ortak giriş noktalarıdır. İsteğe bağlı Iowa profili Class E toptan satış işlemlerini USD, Iowa ilçesi, SKU ve mağaza kimliğiyle işler. Etkinleştirme ve örnek kurulum [final teslim kılavuzundadır](final-delivery/INSTALLATION-GUIDE.md). Çevrimdışı araştırma mühürleri ve sonuçları önceki konumlarında korunur.
 
 [Veri envanteri](docs/reproducibility/datasets.json) · [Kaynak kurulumları ve bölümler](docs/reproducibility/data-sources.md) · [Araştırma komutları](docs/reproducibility/research-replay.md) · [Değişiklikler](CHANGELOG.md) · [Push öncesi durum](docs/reproducibility/push-readiness.md)
 

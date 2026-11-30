@@ -2,7 +2,7 @@
 
 30 Kasım 2026 · `feature/final-project-integration` · Taban `research/phase-5` (`5ec78ed`).
 
-Bu kayıt ekip incelemesi sürerken karar verilmesi gereken konuları listeler. Aşağıdaki maddelerin durumu **açık**. Teknik uygulama kapsamı, final master promptunun entegrasyon maddeleri alındığında netleştirilecek.
+Bu kayıt ekip incelemesi sürerken karar verilmesi gereken konuları listeler. Aşağıdaki maddelerin durumu **açık**. Final master promptuna göre isteğe bağlı Iowa teknik hattı geliştiriliyor. Tez kapsamı ve varsayılan model kararı bu teknik uygulamadan ayrı değerlendirilir.
 
 ## Ekip ve danışman incelemesi
 

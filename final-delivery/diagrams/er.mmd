@@ -1,0 +1,21 @@
+erDiagram
+  DATASET_PROFILE ||--o{ DATASET : describes
+  DATASET o|--o{ IMPORT_ATTEMPT : logs
+  DATASET ||--o{ SALE : records
+  DATASET ||--o{ TRAINING_RUN : trains
+  TRAINING_RUN ||--o| MODEL_VERSION : publishes
+  MODEL_VERSION ||--o{ EVALUATION : evaluates
+  MODEL_VERSION ||--o{ FORECAST_RUN : produces
+  FORECAST_RUN ||--o{ FORECAST_POINT : contains
+  DATASET_PROFILE ||--o{ IOWA_DATASET : describes
+  IOWA_DATASET ||--o{ IOWA_SALE : records
+  IOWA_DATASET ||--o{ IOWA_MONTH : aggregates
+  IOWA_DATASET ||--o{ IOWA_MODEL : trains
+  IOWA_MODEL ||--o{ IOWA_FORECAST : publishes
+  IOWA_FORECAST ||--o{ IOWA_SCENARIO : conditions
+  IOWA_EXTERNAL_SNAPSHOT {
+    text series
+    date published_at
+    date revised_at
+    text sha256 PK
+  }

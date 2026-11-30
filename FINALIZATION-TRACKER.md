@@ -4,14 +4,14 @@
 
 | İş | Durum | Kanıt veya sonraki adım |
 | --- | --- | --- |
-| Korunan Git referansları | Başladı | `main` = `ca590b5`, `research/phase-5` = `5ec78ed`. Yalnız finalizasyon dalı yerelde değişir. |
-| Akademik gereksinim izlenebilirliği | Açık | RAD, SDD, UML, mevcut uygulama ve test kanıtı karşılaştırılacak. |
-| Iowa veri profili ve aktarımı | Açık | İsteğe bağlı USD/ilçe hattı, toplu CSV/ZIP aktarımı, kimlik doğrulaması ve karantina. |
-| Model ve 1–12 aylık tahmin | Açık | Geliştirme verisi, sabit origin, sürüm, hash ve model/fallback kaydı. |
-| Dış veri, aralık, senaryo | Açık | Kaynak ve bilinirlik, kalibrasyon, bağımsız kayıt ve varsayım açıklamaları. |
-| Dashboard ve dayanıklılık | Açık | Gerçek PostgreSQL sonuçları, mevcut Online Retail II regresyonu ve isteğe bağlı arayüz. |
-| Büyük veri ve kurulum | Açık | Önce sentetik uçtan uca, sonra doğrulanmış gerçek Iowa örneği. |
-| Final teslim ve devir | Açık | Belgeler ve görsel materyaller ayrı klasörde. [Açık kararlar](docs/finalization/DECISIONS.md) |
+| Korunan Git referansları | Doğrulandı | `main` = `ca590b5`, `research/phase-5` = `5ec78ed`. Yerel finalizasyon dalı ve izole worktree. |
+| Akademik gereksinim izlenebilirliği | Hazır | [RAD/SDD matrisi](final-delivery/REQUIREMENTS-TRACEABILITY.md) ve ekip kapsam kararları. |
+| Iowa veri profili ve aktarımı | Doğrulandı | 2.587.992 kabul edilen işlemle toplu ZIP/COPY, PostgreSQL ve karantina. |
+| Model ve 1–12 aylık tahmin | Doğrulandı | Dört Iowa kapsamı, hash ve fallback. 270.702 aylık gerçek geliştirme gözlemiyle dört Aşama 5 yöntemi çalıştı. |
+| Dış veri, aralık, senaryo | Uygulandı | Bilinirlik, geliştirme kalibrasyonu, ayrı senaryo kayıtları ve açık akademik kararlar. |
+| Dashboard ve dayanıklılık | Doğrulandı | 173 backend, 10 Chrome ve 6 sözleşme testi. |
+| Büyük veri ve kurulum | Yerel örnek doğrulandı | [Performans](final-delivery/PERFORMANCE-REPORT.md) ve CPU/RAM örneklemesi. Linux, Docker ve çok yıllı ham arşiv aktarımı açık. |
+| Final teslim ve devir | Ekip incelemesine hazır | [Final paket](final-delivery/FINAL-STATUS.md) · [Açık kararlar](docs/finalization/DECISIONS.md) |
 
 ## Bilimsel sınırlar
 
@@ -20,5 +20,5 @@
 ## Devir
 
 - Çalışma dalı: `feature/final-project-integration`.
-- Uygulama sırası: orijinal gereksinimler, Iowa veri akışı, model ve tahmin kaydı, dashboard, entegrasyon testleri, son teslim belgeleri.
+- [Devir belgesi](final-delivery/HANDOFF.md) güncel kanıtları ve açık işleri listeler.
 - Push ve merge bekler. Uygulama kapsamı kararları [ayrı kayıtta](docs/finalization/DECISIONS.md).

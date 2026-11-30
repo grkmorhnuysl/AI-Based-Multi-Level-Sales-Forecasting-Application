@@ -1,0 +1,17 @@
+sequenceDiagram
+  actor User
+  participant UI as React
+  participant API as FastAPI
+  participant DB as PostgreSQL
+  participant W as Worker
+  User->>UI: Select CSV or ZIP
+  UI->>API: Stream upload and SHA-256
+  API->>DB: COPY validated rows and aggregate
+  API-->>UI: Snapshot and counts
+  UI->>API: Scope, origin and method
+  API->>DB: Save Pending job
+  W->>DB: Acquire job lock and read history
+  W->>DB: Commit model and checksum
+  UI->>API: Request horizon 1–12
+  API->>DB: Verify artifact and persist points
+  API-->>UI: USD forecast and uncertainty

@@ -9,7 +9,9 @@ React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
 [F12 doğrulama kaydında](docs/evidence/F12.md) izleniyor.
 
 Ekip kurulumu, veri bütünlüğü ve araştırma komutları [ekip kılavuzunda](TEAM_GUIDE.md).
-Uygulama Online Retail II ile çalışıyor. Iowa, ayrı araştırma hattında inceleniyor.
+Varsayılan uygulama Online Retail II ile çalışır. Iowa için USD ve ilçe temelli
+profil `ENABLE_IOWA=1` ile etkinleştirilir. Kurulum, veri aktarımı ve doğrulama
+[final teslim kılavuzunda](final-delivery/INSTALLATION-GUIDE.md) yer alır.
 
 ## Klasörler
 

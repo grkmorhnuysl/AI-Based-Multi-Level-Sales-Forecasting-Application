@@ -1,0 +1,51 @@
+{
+  "profile": "iowa-class-e",
+  "archive_sha256": "3217c0d6abdbdbfe3e267a8a1c8cf004873d4552198b56a055bc834b1877ad69",
+  "source_bytes": 551568920,
+  "raw_rows": 2590975,
+  "accepted_rows": 2587992,
+  "exact_duplicates": 0,
+  "nonpositive_rows": 2983,
+  "unknown_county_rows": 422,
+  "aggregation_seconds": 10.715,
+  "import_seconds": 167.723,
+  "upload_wall_seconds": 170.923,
+  "training_seconds": 0.011,
+  "training_wall_seconds": 0.539,
+  "forecast_ms": 99.89,
+  "history_ms": 67.98,
+  "api_saved_result_p95_ms": 102.54,
+  "api_sample_count": 40,
+  "database_bytes_before": 13573143,
+  "database_bytes_after": 432847895,
+  "dashboard_real_history_ms": 1228,
+  "classification": "local_system_performance_no_new_holdout",
+  "resource_recheck": {
+    "upload_wall_seconds": 58.823,
+    "import_seconds": 57.011,
+    "aggregation_seconds": 4.825,
+    "api_saved_result_p95_ms": 176.37,
+    "sampling_seconds": 65.274,
+    "samples": 67,
+    "application_cpu_seconds": 21.0,
+    "postgresql_cpu_seconds_observed": 29.0,
+    "average_core_utilization_percent_observed": 76.59,
+    "application_peak_sampled_working_set_mib": 97.34,
+    "postgresql_peak_sampled_group_working_set_mib": 373.73
+  },
+  "development_model_runtime": {
+    "classification": "development_only_monthly_model_path_no_holdout",
+    "period": "2019-01 / 2023-12",
+    "monthly_rows": 270702,
+    "panel_sha256": "8a9efc65877457d31f2e7c0e863e29efdfd8b7006f4b12f7832bea67eccde9d6",
+    "cpi_sha256": "5995e39c40775cb2cfd2eb77eb7b093798701763473f4196f23db23006756ae2",
+    "monthly_seed_seconds": 4.016,
+    "origin": "2024-01-01",
+    "scopes": {
+      "company": {"method": "damped_real_level_trend", "entity_count": 1, "training_seconds": 0.102, "forecast_publish_and_read_ms": 4.41},
+      "region": {"method": "pooled_boost_calendar", "entity_count": 99, "training_seconds": 0.234, "forecast_publish_and_read_ms": 3.91},
+      "product": {"method": "pooled_boost_calendar", "entity_count": 2953, "training_seconds": 3.13, "forecast_publish_and_read_ms": 57.56},
+      "customer": {"method": "pooled_boost_sales", "entity_count": 1931, "training_seconds": 1.646, "forecast_publish_and_read_ms": 33.02}
+    }
+  }
+}

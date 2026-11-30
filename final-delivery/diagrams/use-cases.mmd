@@ -1,0 +1,19 @@
+flowchart TB
+  U([Forecast user]) --> Use
+  subgraph Use[Sales forecasting application]
+    UC01[UC-01 Upload]
+    UC02[UC-02 Review findings]
+    UC03[UC-03 Explore history]
+    UC04[UC-04 Train baseline]
+    UC05[UC-05 Company forecast]
+    UC06[UC-06 Geography forecast]
+    UC07[UC-07 Product forecast]
+    UC08[UC-08 Customer forecast]
+    UC09[UC-09 Saved forecast]
+    UC10[UC-10 Compare]
+    UC11[UC-11 Evaluation]
+    UC01 --> UC02
+    UC04 --> UC05 & UC06 & UC07 & UC08
+    UC09 --> UC10 & UC11
+  end
+  U -. Optional Iowa .-> I[Iowa profile, uncertainty and scenario]

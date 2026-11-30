@@ -1,0 +1,10 @@
+flowchart LR
+  UI[React dashboard] --> API[FastAPI v1]
+  API --> GBP[Online Retail II service]
+  API --> FLAG{ENABLE_IOWA}
+  FLAG --> IOWA[Iowa profile adapter]
+  GBP --> DB[(PostgreSQL)]
+  IOWA --> DB
+  WORKER[Worker] --> DB
+  WORKER --> ART[GBP model volume]
+  WORKER --> CORE[Optional sealed model methods]

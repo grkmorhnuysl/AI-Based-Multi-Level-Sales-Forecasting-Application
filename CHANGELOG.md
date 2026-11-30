@@ -1,5 +1,12 @@
 # Değişiklik günlüğü
 
+## feature/final-project-integration · ekip inceleme taslağı
+
+- Online Retail II satış geçmişi için trend ve mevsimsellik özeti eklendi.
+- İsteğe bağlı Iowa profili, ZIP/CSV doğrulama, PostgreSQL COPY, aylık toplulaştırma, iş kuyruğu ve kayıtlı USD tahminlerini ekler. İlçe/FIPS ve mağaza kimliği kaynak profiliyle saklanır.
+- Aşama 5 model yolları, satışa dayalı fallback, yayımlanma tarihli CPI arşivi, kalibreli aralık ve ayrı senaryo kayıtları eklendi.
+- Araştırma mühürleri ve 2025 Eylül–Aralık karantinası korunur. [Final teslim](final-delivery/FINAL-STATUS.md)
+
 ## research/phase-5 · yerel hazırlık
 
 - Ekip kurulumu, PostgreSQL aktarımı, yeniden eğitim, kaynak envanteri, indirme ve bütünlük denetimi tek kılavuza bağlandı. Uygulama ve araştırma paketleri ayrı kilitlerden kurulur. Kalıcı ham girdiler ve araştırma çıktıları Git dışında tutulur. [Ekip kılavuzu](TEAM_GUIDE.md)
