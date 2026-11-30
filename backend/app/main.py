@@ -236,7 +236,7 @@ class TrainingRequest(BaseModel):
     target: Literal["revenue"]
     experiment_version: Literal["1"]
     entity_id: str | None = None
-    method: Literal["median_12", "adaptive_median"] | None = None
+    method: Literal["median_12", "adaptive_median", "xgboost"] | None = None
 
 
 class ForecastRequest(BaseModel):

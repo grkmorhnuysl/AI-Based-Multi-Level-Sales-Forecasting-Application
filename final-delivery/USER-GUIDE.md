@@ -4,6 +4,8 @@
 
 Kanonik GBP satış CSV’si ve metadata JSON’unu **Veri Yükleme** sayfasından aktarın. Satır hataları varsa düzeltip yeniden deneyin. **Satış Geçmişi** bölümünde ay, kapsam, kimlik ve ciro/adet ölçüsünü seçin. Trend ve mevsimsellik kartı yalnız tamamlanmış gözlemleri kullanır. Model eğitimini başlatın, **Tahmin Gezgini** üzerinden şirket, ülke, ürün veya müşteri ve mali yıl seçin. Sonuçlar kayıtlı tahminlerde ve CSV dışa aktarımında bulunur.
 
+**Model Eğitimi** menüsündeki XGBoost seçeneği, uygun bir ülke, ürün veya müşteri seçildiğinde aynı kapsamın kohortunda iki baseline ile karşılaştırma yapar. En az 20 uygun seri ve 100 eğitim satırı gerekir. Tamamlanan işin **Model değerlendirmesini aç** bağlantısı aday ve baseline metriklerini gösterir. **Mali yıl tahmini oluştur** bağlantısı yayımlanmış demo modelini kullanır. Adayın doğrulama sonucu bağımsız test performansı olarak kullanılamaz.
+
 ## İsteğe bağlı Iowa
 
 1. Menüde **Iowa** sekmesini açın. Kaynak sürümü ve veri kümesi adıyla CSV ya da ZIP seçin. Yayıncı veya ekip manifestindeki SHA-256’yı girin.

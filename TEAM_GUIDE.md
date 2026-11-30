@@ -18,7 +18,7 @@ cd AI-Based-Multi-Level-Sales-Forecasting-Application
 - PostgreSQL 16. Yerel PostgreSQL veya Docker Compose v2 kullanabilirsin. Git ve curl da PATH üzerinde olmalı.
 - İlk paket kurulumu ağ erişimi ister. Sentetik fixture ile ayrıca veri arşivi indirmeden başlatabilirsin.
 
-İlk kurulumda `.env.example` dosyasını `.env` olarak kopyala. `POSTGRES_PASSWORD` için yerel ve benzersiz bir değer gir. Mevcut `.env` varsa kendi ayarlarını koru. Docker Compose aynı dosyayı depo kökünden okur. Native uv komutları dosyayı açıkça yükler.
+İlk kurulumda `.env.example` dosyasını `.env` olarak kopyala. `POSTGRES_PASSWORD` ve `APP_DB_PASSWORD` için birbirinden farklı yerel parolalar gir. Mevcut `.env` kullanıyorsan sahibi ve veritabanı ayarlarını koru, yeni `APP_DB_*` alanlarını ekle. Compose, API ve worker konteynerlerine yalnız uygulama kimliğini verir.
 
 ### Docker Compose
 
@@ -35,23 +35,25 @@ Windows'ta `curl.exe`, Linux'ta `curl` ile `http://127.0.0.1:8000/api/v1/health/
 PostgreSQL 16 çalışırken yerel PostgreSQL yöneticisi olarak `psql -h 127.0.0.1 -U postgres -d postgres` ile bağlan. Linux dağıtımında yerel yönetici kimlik doğrulaması farklıysa, kendi dağıtımındaki PostgreSQL yönetici hesabıyla oturum aç. Yeni makinede aşağıdakileri bir kere çalıştır. `\password` parolayı etkileşimli alır. Aynı değeri `.env` dosyasına gir.
 
 ```sql
-CREATE ROLE sales_forecasting LOGIN;
+CREATE ROLE sales_forecasting LOGIN CREATEROLE;
 \password sales_forecasting
 CREATE DATABASE sales_forecasting OWNER sales_forecasting;
 ```
 
-Depo kökünden paketleri kur ve veritabanı şemasını oluştur. Kalan üç servis komutunu ayrı terminallerde çalıştır.
+Mevcut native kurulumda göç rolünü bir PostgreSQL yöneticisi kontrol eder. `CREATEROLE` yetkisi, uygulama rolünü ilk kez yaratan ve yöneten göç rolüne gerekir. Bu yetkiyi uygulama oturumuna vermeyin.
+
+Depo kökünden paketleri kur ve şemayı oluştur. Göç komutu `APP_DB_USER` ile belirtilen ayrı oturumu oluşturur ve gerekli izinleri verir. API ve worker için `.env.runtime` oluştur. Bu dosyaya yalnız `PGHOST`, `PGPORT`, `POSTGRES_DB`, `APP_DB_USER`, `APP_DB_PASSWORD` ve kullanıyorsan `ENABLE_IOWA` yaz. Uygulama değerlerini `.env` dosyasındaki karşılıklarıyla eşleştir. Kalan üç servis komutunu ayrı terminallerde çalıştır.
 
 ```text
-uv sync --project backend --locked --extra data
+uv sync --project backend --locked --extra data --extra forecasting
 npm --prefix frontend ci
-uv run --project backend --locked --env-file .env python -m app.migrate
-uv run --project backend --locked --env-file .env python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-uv run --project backend --locked --env-file .env python -m app.worker
+uv run --project backend --locked --extra data --extra forecasting --env-file .env python -m app.migrate
+uv run --project backend --locked --extra data --extra forecasting --env-file .env.runtime python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+uv run --project backend --locked --extra data --extra forecasting --env-file .env.runtime python -m app.worker
 npm --prefix frontend run dev
 ```
 
-`PGHOST`, `PGPORT`, `POSTGRES_DB` ve `POSTGRES_USER` yerel PostgreSQL bağlantısıyla eşleşmeli. Native API portu üstteki `--port` argümanından, Compose host portu `API_PORT` değerinden gelir.
+`PGHOST`, `PGPORT` ve `POSTGRES_DB` yerel PostgreSQL bağlantısıyla eşleşmeli. Native API portu üstteki `--port` argümanından, Compose host portu `API_PORT` değerinden gelir. Aynı PostgreSQL kümesinde birden fazla kurulum için farklı `APP_DB_USER` adları kullan. [Linux ve Compose doğrulaması](final-delivery/INSTALLATION-GUIDE.md#linux-ve-compose-doğrulaması)
 
 ## PostgreSQL veri aktarımı
 

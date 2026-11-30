@@ -1,15 +1,15 @@
 # Final teknik denetim
 
-30 Kasım 2026. İnceleme `912e37c` tabanlı `codex/final-validation` worktree'sinde yapıldı. Değişiklikler bir isteğe bağlı veri okuma hata yolu ve regresyon testleriyle sınırlı. Canlı örnekler yeni yerel PostgreSQL ve sentetik kayıtlarla çalıştırıldı.
+30 Kasım 2026. İlk inceleme `912e37c` tabanında yapıldı. Kapanış, `codex/final-validation` dalında özgün ileri eğitim yolunu ve ayrılmış PostgreSQL rolünü tamamladı. Canlı uygulama denemeleri yerel PostgreSQL ve sentetik kayıtlarla çalıştı.
 
 ## Bulgular
 
 | Önem | Bulgu | Sonuç ve durum |
 | --- | --- | --- |
 | Critical | İncelenen native akışlarda veri kaybı veya korunmuş model değişikliği saptanmadı | Sonuç yerel kapsama ait. Kurulum ve üretim ağındaki bütün olasılıklar için güvence vermez. |
-| High | Compose varsayılanında migration ve çalışma servisleri aynı PostgreSQL rolüne bağlı. Uygulama oturumu RAD FR-19 Could. | NFR-07 asgari yetki kısmi. Ortak ağ kullanımı için ayrı rol ve erişim kararı gerekir. Mimari değiştirilmedi. |
+| High | Önceki Compose varsayılanında migration ve çalışma servisleri aynı PostgreSQL rolüne bağlıydı. | NFR-07 kapatıldı. Yerel uygulama rolünde DDL, silme, TRUNCATE ve migration günlüğü engellendi. Genel ağ erişimi, FR-19 kararına tabidir. |
 | Medium | Iowa sıkıştırma okumasındaki DeflateError/EOFError, mevcut okunamadı sınıflandırmasına düşmeyebiliyordu. | Düzeltildi. Kitaplık hata ayrıntısı açığa çıkmadan 422 ve rollback doğrulandı. |
-| Medium | Özgün UC-04 ekranı gelişmiş XGBoost seçeneğini kapatıyor. Çekirdek API baseline yolunu doğruluyor. | FR-07 kısmi. F09 deney ve baseline koruma kararı mevcut. Akademik yorum onay gerektiriyor. |
+| Medium | Önceki UC-04 ekranı F09 baseline kararı nedeniyle XGBoost eğitim seçeneğini de kapatmıştı. | FR-07 kapatıldı. Web ve worker uygun kohortta adayı eğitir, iki baseline ile karşılaştırır ve sonucu doğrulama olarak kaydeder. |
 | Medium | Temiz Docker, Compose ve Linux koşusu için motor/dağıtım yok. | BLOCKED. Yerel Windows koşusu doğrulandı. |
 | Medium | Online Retail II multipart aktarımı uygulama sınırı kadar belleğe okuyor. | Küçük/orta canonical kullanım ve geçmiş ölçüm kapsandı. Eşzamanlı maksimum gövde baskısı ve üretim kaynak bütçesi açık. |
 | Low | TestClient httpx deprecation ve Vite'ın bağımlılık directive uyarısı. | Final testler geçti. Sürüm güncellemesi bu denetimde yapılmadı. |
@@ -27,5 +27,9 @@
 ## Düzeltme kaydı
 
 **QA-01** · `backend/app/iowa_import.py`, `backend/tests/test_iowa_extension.py`. NFR-02, NFR-07 ve opt-in EXT-01 ile ilişkili. İki okuma istisnası mevcut IowaUnreadableFile 422 yoluna eşlendi. İki yeni test tabanda 500, düzeltmeden sonra 422 gözledi. DB kesintisi regresyonu mevcut 503 davranışını doğruladı. Tam test, üretim derlemesi ve OpenAPI eşitliği geçti. Geri alma için yayımlanmamış düzeltme commit'i bu dalda geri çevrilebilir. Veritabanı göçü ve model sürümü değişmez.
+
+**QA-02** · RAD T3 ve UC-04 T7 ile SDD §4.5.1 karşılaştırıldı. Ülke, ürün ve müşteri için aynı 20 seri/100 satır kapısı, dört dondurulmuş yapılandırma, özyinelemeli tahmin ve aynı %5 MAE ile artmayan RMSE koşulu uygulandı. Karar ve özet `training_run.cohort`, en iyi adayın hash'li booster'ı ve karşılaştırma ayrıntıları mevcut doğrulama dosyasına yazılır. Bu yol bağımsız test satırı eklemez. Şirket, F09 veya normal baseline demo akışları mevcut yayın politikasını izler.
+
+**QA-03** · Ayrı API/worker kimliği, SCRAM giriş ve kullanılan tablolara sınırlı izinler. Migration sahibiyle bir defalık kurulum ve yinelenen çalıştırma doğrulandı. Var olan şema geçişi gerekmiyor. Rolleri kaldırmadan servis yapılandırmasını eski yerel ayara çevirmek için aynı worktree'de bu değişikliğin geri alma commit'i alınabilir. Bekleyen XGBoost doğrulama işlerini dönüşten önce tamamlayın.
 
 [Yerel kanıt](native-evidence.json) · [Gereksinimler](REQUIREMENTS-TRACEABILITY-MATRIX.md) · [Test raporu](FINAL-TEST-REPORT.md)

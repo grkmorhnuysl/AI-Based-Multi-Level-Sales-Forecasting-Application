@@ -293,10 +293,11 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
         <option value="adaptive_median">Seriye göre mevsimsel tahmin veya medyan · Online Retail II ürün ve müşteri</option>
         <option value="median_12">Deneysel 12 aylık medyan · Online Retail II ürün ve müşteri</option>
         <option disabled>SARIMA · {experiment.sarima.required_complete_training_months} tam eğitim ayı gerekir</option>
-        <option disabled>XGBoost · F09 doğrulamasında baseline korundu</option>
+        <option value="xgboost">XGBoost ve baseline karşılaştırması · ülke, ürün, müşteri</option>
       </select>
     </label>
     <p>Medyan yöntemi altı aylık tarihsel testte değerlendirildi. 12 aylık hata oranı henüz ölçülmedi.</p>
+    <p>XGBoost için en az 20 uygun seri ve 100 eğitim satırı gerekir. Adayın doğrulama sonucu demo tahmininden ayrı gösterilir.</p>
     <dl className="summary">
       {periods.map(([label, period]) => <div key={label}>
         <dt>{label}</dt><dd>{period.start} – {period.end}</dd>
@@ -324,7 +325,7 @@ export function Training() {
     const method = fields.get("method");
     const created = await action.execute(() => post<Run>("/training-runs", {
       ...series, experiment_version: experiment.version,
-      ...((method === "median_12" || method === "adaptive_median") ? { method } : {}),
+      ...((method === "median_12" || method === "adaptive_median" || method === "xgboost") ? { method } : {}),
     }));
     if (created) {
       active.selectDataset(series.dataset_id);
@@ -336,7 +337,7 @@ export function Training() {
       <SeriesFields key={dataset} initialDataset={dataset} />
       <QueryNotice query={experimentQuery} loading="Deney planı yükleniyor…" />
       {experiment && <TrainingPlan experiment={experiment} />}
-      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
+      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Model eğitimini başlat"}</button>
       <ActionError error={action.error} />
     </form>}
     {id && <QueryNotice query={query} loading="Eğitim durumu alınıyor…" />}

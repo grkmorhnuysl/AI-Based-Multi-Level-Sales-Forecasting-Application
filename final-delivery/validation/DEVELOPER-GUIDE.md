@@ -6,7 +6,7 @@ Temiz Windows kurulumunda Python 3.12, uv 0.11.7, Node 24 ve PostgreSQL 16 kulla
 
 - `backend/app/main.py` özgün v1 API ve isteğe bağlı rotalara giriş. `backend/app/worker.py` farklı süreçte kuyruk işler. `frontend/src/routes` kullanıcı akışları. `frontend/src/api.ts` hata, polling, iptal ve API adaptörü.
 - Varsayılan Online Retail II için `ENABLE_IOWA=0`. Iowa için `ENABLE_IOWA=1` hem API hem worker süreç ömrü boyunca aynı ayarlanır. Farklı para birimleri ve coğrafya alanları profil sözleşmesinden gelir. [Özgün API](../../docs/contracts/api-v1.md) · [Iowa API](../../docs/contracts/iowa-api-v1.md)
-- Şema `python -m app.migrate` ile sırayla uygulanır. PostgreSQL'de özgün veri, model, evaluation ve forecast kayıtları kaynak profiliyle ilişkilidir. Iowa ham ve özet tabloları ayrıdır. Göç ve runtime rollerinin ayrılması paylaşılmış dağıtım öncesi ele alınmalıdır. [ER ve sıra diyagramları](../SDD-DRAFT.md)
+- Şema `python -m app.migrate` ile sırayla uygulanır. API ve worker için ayrı runtime rolü, yalnız kullanılan tablolara okuma ve ekleme ile iş durumlarına gerektiğinde sütun bazında güncelleme yetkisi alır. Iowa COPY için geçici tablo açabilir. Şema oluşturma, silme, TRUNCATE ve migration kaydı erişimi verilmez. [Kurulum](../INSTALLATION-GUIDE.md) · [ER ve sıra diyagramları](../SDD-DRAFT.md)
 
 ## Model ve kaynak doğrulama
 
@@ -16,12 +16,12 @@ Eğitim penceresi, seri kimliği, sürüm, eğitim hedefi ve SHA-256 mevcut mode
 
 ## Test
 
-Uygulamadan ayrı bir PostgreSQL veritabanı ve ayrı model klasörü seçin. `TEST_DATABASE_URL` test DB'sine işaret etmeli. Windows'ta mühür testi için kısa ve benzersiz bir `--basetemp` kullanın. Repo kökünden çalıştırın.
+Uygulamadan ayrı bir PostgreSQL veritabanı ve model klasörü seçin. `TEST_DATABASE_URL` test DB'sine işaret etmeli. Rol entegrasyon testi için `TEST_DATABASE_ADMIN_URL` değerini de yalnız geçici veritabanı ve rol oluşturulabilen test kümesine yöneltin. Windows'ta mühür testi için kısa ve benzersiz bir `--basetemp` kullanın. Repo kökünden çalıştırın.
 
 ```text
-uv sync --project backend --locked --extra data
+uv sync --project backend --locked --extra data --extra forecasting
 npm --prefix frontend ci
-uv run --project backend --locked --extra data --with-requirements docs/reproducibility/requirements-research.lock.txt python -m pytest backend/tests -q
+uv run --project backend --locked --extra data --extra forecasting --with-requirements docs/reproducibility/requirements-research.lock.txt python -m pytest backend/tests -q
 node --test scripts/contracts.test.mjs
 npm --prefix frontend run build
 npm --prefix frontend run test:e2e

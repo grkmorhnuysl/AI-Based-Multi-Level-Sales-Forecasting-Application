@@ -2,11 +2,11 @@
 
 Işık Üniversitesi · Bilgisayar Mühendisliği Bitirme Projesi · Final akademik rapor
 
-30 Kasım 2026 · Ekip ve danışman incelemesi için · Teknik temel 912e37c
+30 Kasım 2026 · Ekip ve danışman incelemesi için · Finalizasyon kapanışı
 
 ## 1. Abstract
 
-This project implements a reproducible monthly sales forecasting workflow for company, country, product and customer levels. The approved Online Retail II application keeps model selection, forecast creation and PostgreSQL persistence traceable. An optional Iowa Liquor Sales profile extends the architecture to USD, counties and retail stores. This final quality review verifies frozen results, training and forecast provenance, error concentration, native deployment and persistence. The Iowa customer model shows the most stable improvement over Seasonal Naive across the evaluated development years and historical test periods. Product WAPE improves while a small group of high-revenue products increases RMSE. The 2025 historical evaluation covers January to August due to transaction identifier conflicts in the final four months. Technical readiness is established for the isolated Windows demonstration. Container execution, least-privilege deployment and academic scope decisions remain explicit acceptance items.
+This project implements a reproducible monthly sales forecasting workflow for company, country, product and customer levels. The approved Online Retail II application keeps model selection, forecast creation and PostgreSQL persistence traceable. An optional Iowa Liquor Sales profile extends the architecture to USD, counties and retail stores. The quality review verifies frozen results, training and forecast provenance, error concentration and native persistence. The Iowa customer model shows the most stable improvement over Seasonal Naive. Product WAPE improves while a small group of high-revenue products increases RMSE. Transaction identifier conflicts restrict the 2025 historical evaluation to January through August. The isolated Windows demonstration verifies web-based candidate training and a least-privilege application login. Container execution and academic approval remain open.
 
 Keywords: sales forecasting, time series, Seasonal Naive, CatBoost, XGBoost, reproducibility, data leakage.
 
@@ -40,7 +40,7 @@ Xu ve Xie zaman serisinde aralık kapsamasının model ve bağımlılık varsay�
 
 RAD v1.1'in FR-01–20 ve NFR-01–12 maddeleri, SDD v1.1 Tablo 10 ve Tablo 14 ile eşleştirildi. Gereksinim matrisi her satır için RAD, SDD, UML, kaynak kod, API, PostgreSQL ve test kanıtı içerir. UI alt sistemi, geçmiş görünümü ile servise bağlanan React istemcisini kapsar. Model yaşam döngüsü, uzun hesaplamayı kuyruk üzerinden yürütür.
 
-FR-07'nin baseline web eğitimi ve F09 ileri model deney kanıtı var. Özgün eğitim ekranında XGBoost adayı doğrulama kararı gereği kapalı kaldığı için bu kapsam yoruma açık ve matris kısmi işaretli. NFR-07'de yerel erişim kısıtları uygulanıyor. Ayrı, asgari yetkili PostgreSQL runtime rolü doğrulanmadı. FR-19 ve FR-20 özgün RAD'da Could maddeleridir. [İzlenebilirlik matrisi](REQUIREMENTS-TRACEABILITY-MATRIX.md)
+FR-07 web akışı uygun ülke, ürün ve müşteri kapsamlarında XGBoost adayı ile iki baseline'ı eğitir ve karşılaştırır. NFR-07 için ayrı PostgreSQL uygulama rolü, mevcut yerel erişim kısıtlarıyla birlikte doğrulandı. 32 özgün maddenin 27'si tamamlandı. FR-18 ve NFR-08 kısmi, NFR-12 ortam nedeniyle açık. FR-19 ve FR-20 özgün RAD'da Could önceliğindedir. [İzlenebilirlik matrisi](REQUIREMENTS-TRACEABILITY-MATRIX.md)
 
 ## 7. Dataset Description
 
@@ -96,7 +96,7 @@ Naive son uygun ayı referans alır. Seasonal Naive bir önceki yılın ilgili a
 
 ## 15. XGBoost and CatBoost
 
-XGBoost özgün Online Retail II araştırma adayları arasındadır. F09 doğrulamasında uygulama baseline'ı korudu. Akademik kanıt, ileri yöntemin araştırma hattında denendiğini ve özgün web menüsünde seçilemediğini ayrı kaydeder.
+XGBoost özgün Online Retail II araştırma adayları arasındadır. F09 doğrulaması baseline'ı korudu. Web menüsü aynı kronolojik düzende, uygun kohortta XGBoost ve baseline karşılaştırmasını çalıştırır. Seçim kapısı en az %5 MAE iyileşmesi ve artmayan RMSE ister. Web aday kaydı doğrulamayla sınırlıdır. F09 ve demo seçimleri ayrı kalır.
 
 Iowa CatBoost havuzlanmış sayısal özellikler, göreli satış hedefi ve MAE kaybı kullanır. Ürün ve ilçe yönteminde iş günü oranı da vardır. Çalıştırma, isteğe bağlı bağımlılıklar ve yeterli tarihçe ile mümkündür. Uygulama sabit başlangıç tahmin paketini ve parametre açıklamasını saklar. Bağımsız yeniden kullanılabilir ağırlık dosyasının dışa aktarımı mevcut değildir.
 
@@ -166,9 +166,9 @@ Iowa isteğe bağlı menü, kaynak ve para birimi bilgisi, kayıtlı sonuç, var
 
 ## 25. Software Testing
 
-İzole Windows ortamı, temiz kilitli paket kurulumu, yeni PostgreSQL test şeması, bağımsız model klasörü ve yerel tarayıcı hizmetleriyle kullanıldı. Final koşuda 176 backend, 6 sözleşme ve 10 Chrome testi geçti. Hatalı dosya, kimlik çelişkisi, karantina, parser hatası, atomik rollback, as-of CPI, model hash, worker lease, API hata sözleşmesi, üretim derlemesi ve ekran akışları kapsandı.
+İzole Windows ortamında geçici PostgreSQL 16 ve ayrı bir model klasörü kullanıldı. Kapanış koşusunda 181 backend, 6 sözleşme ve 11 Chrome testi geçti. Hatalı giriş ve karantina, atomik işlem, as-of CPI, model hash'i, worker sahipliği, ayrı uygulama rolü ve canlı eğitim/tahmin akışı kapsandı.
 
-İki profilde saklı tahminler API, worker ve PostgreSQL yeniden başlatıldıktan sonra aynı kimlik ve içerikle döndü. İlk koşunun psql rol varsayımı hatası ayrı kaydedildi. Temiz Docker, Compose çalıştırma ve Linux doğrulaması için ortam bulunmadı. [Final test raporu](FINAL-TEST-REPORT.md)
+Önceki kalite koşusunda iki profilde saklı tahminler servisler yeniden başlatıldıktan sonra aynı kimlik ve içerikle döndü. Docker Compose dosyaları statik kontrolden geçti. Docker ve Linux çalışma ortamı bulunmadığı için temiz koşu BLOCKED. [Final test raporu](FINAL-TEST-REPORT.md)
 
 ## 26. Performance Evaluation
 
@@ -182,7 +182,7 @@ Bu nihai denetim 2019 ve 2020'nin resmî, doğrulanmış ham işlem satırların
 
 CSV ve ZIP girdilerinde boyut, biçim, içerik, hash ve kimlik denetimi vardır. Iowa ZIP üyeleri dizine çıkarılmaz. Parametreli SQL ve ilişkisel kısıtlar kullanılır. Hata yanıtı veritabanı veya arşiv kitaplığının iç ayrıntısını açığa çıkarmaz. Yerel servisler loopback erişimiyle doğrulandı.
 
-Paylaşılan ağda kullanım için kimlik ve asgari yetki kararları gerekiyor. Varsayılan Compose migration ve runtime aynı rolü kullanır. Ham kaynaklar ile şifreler Git dışında tutulur. SHA-256 denetimi içerik bütünlüğünü kapsar. Yayıncı lisansı ve veri erişim yetkisi ayrı belgelerdir.
+Compose migration ve çalışma rollerini ayırır. Native testte PostgreSQL uygulama rolü yalnız gereken veri işlemlerini ve geçici COPY işlemini yapabildi. Paylaşılan ağda uygulama erişimi ayrı bir karar gerektirir. Ham kaynaklar ile şifreler Git dışında tutulur. SHA-256 denetimi içerik bütünlüğünü kapsar.
 
 ## 28. Limitations
 
@@ -194,7 +194,7 @@ Eğitim hatası ve gelişmiş model öğrenme eğrisi arşivi, kesin overfitting
 
 Ürünlerin üst ciro dilimi için önceden tanımlanmış RMSE, en kötü ay ve kalibrasyon izlemi tasarlanabilir. Hibrit referans, ağırlıklı hata veya fallback seçenekleri ayrı geliştirme protokolünde değerlendirilmelidir. Kullanılmış 2018, 2024 ve 2025 ayları gelecekte yeni bağımsız model seçiminin kanıtı olarak yeniden kullanılmamalıdır.
 
-Asgari yetkili veritabanı rolü, temiz Docker/Linux çalıştırması, kapsam ve akademik kabul kararları öncelikli tamamlanma kapılarıdır. Iowa uzantısının akademik kapsama alınması, ileri yöntem eğitim menüsü yorumu, senaryo kullanımı ve özel dataset paylaşımı ekip ve danışman onayı gerektirir.
+Temiz Docker/Linux çalıştırması ile akademik kabul açık kalır. Iowa uzantısının akademik kapsama alınması, senaryo kullanımı ve özel veri paylaşımı ekip ve danışman onayı gerektirir.
 
 ## 30. Conclusion
 

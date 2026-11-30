@@ -98,7 +98,7 @@
 - **Teknik açıklama** · F09'da lag, rolling ve eğitimde kurulan kod sözlüğü ile adaylar aynı doğrulama kesitinde karşılaştırıldı. Baseline seçimi daha sonra korunarak kilitli testte kullanıldı.
 - **Kanıt** · F09 aday seçimi ve UC-11 ekranı.
 - **Kod veya belge** · backend/app/f09-selection.json · backend/app/pooled_experiment.py
-- **Sınırlama** · Özgün web eğitim menüsünde XGBoost seçeneği kapalı · FR-07 kısmi.
+- **Sınırlama** · Web eğitim menüsü XGBoost doğrulamasını çalıştırır. Bağımsız F09 test kanıtı ve demo seçimi kendi kayıtlarıyla korunur.
 
 ### 13. CatBoost neden incelendi?
 
@@ -372,15 +372,15 @@
 - **Teknik açıklama** · RAD'ın FR/NFR ve kullanım vakaları, SDD Tablo 14 ile UML bileşen ve sınıf ilişkilerine bağlandı. Kapsam dışı uzantılar ayrı maddeler.
 - **Kanıt** · REQUIREMENTS-TRACEABILITY-MATRIX.md
 - **Kod veya belge** · docs/delivery/rapor.pdf · backend/app · frontend/src
-- **Sınırlama** · FR-07 arayüz yolu, NFR-07 en az yetki ve dağıtım doğrulaması açık.
+- **Sınırlama** · FR-07 ve NFR-07 Windows'ta doğrulandı. Compose ve Linux çalışma testi açık.
 
-### 47. Çekirdek sistemde XGBoost'u neden etkinleştirmediniz?
+### 47. XGBoost karşılaştırması neden demo tahminini değiştirmiyor?
 
-- **Kısa cevap** · F09 kabul kuralı baseline'ı korudu.
-- **Teknik açıklama** · Doğrulama adayları karşılaştırıldı. İleride sunulacak diğer yöntemler için önce model davranışı ve danışman kapsam kararı gereklidir.
-- **Kanıt** · Özgün değerlendirme ve Chrome UC-04/11.
+- **Kısa cevap** · F09 kurallarıyla baseline korundu.
+- **Teknik açıklama** · Önceki menü F09 seçim sonucu nedeniyle eğitimi de kapatmıştı. Şimdi aday uygun kohortta eğitilip doğrulamada karşılaştırılıyor. En az %5 MAE kazanımı ve artmayan RMSE şartı geçerli. Bağımsız test kanıtı adayın demo tahmininde kullanılması için gerekir.
+- **Kanıt** · Özgün F09 değerlendirmesi, üç kapsamda worker testi ve Chrome UC-04.
 - **Kod veya belge** · backend/app/f09-selection.json · frontend/src/routes/CompanyPages.tsx
-- **Sınırlama** · Araştırma eğitiminin varlığı uçtan uca gelişmiş eğitim anlamına gelmez.
+- **Sınırlama** · Web çalışması doğrulama dönemiyle sınırlıdır. Yeni bağımsız test açılmaz.
 
 ### 48. Temiz Docker ve Linux testleri neden ayrı?
 

@@ -4,7 +4,8 @@ from importlib.resources import files
 
 import psycopg
 
-from app.config import Settings
+from app.config import Settings, runtime_credentials
+from app.db_permissions import provision
 
 MIGRATION_LOCK = 453100120101
 
@@ -37,7 +38,7 @@ def migrate(connection: psycopg.Connection) -> list[str]:
 
 
 def main() -> None:
-    settings = Settings.from_environment()
+    settings = Settings.from_environment(for_migration=True)
     with psycopg.connect(
         host=settings.db_host,
         port=settings.db_port,
@@ -48,6 +49,10 @@ def main() -> None:
     ) as connection:
         for name in migrate(connection):
             print(f"Applied {name}")
+        if (runtime := runtime_credentials()) is not None:
+            connection.execute("SELECT pg_advisory_xact_lock(%s)", (MIGRATION_LOCK,))
+            provision(connection, *runtime)
+            print("Configured application database role")
 
 
 if __name__ == "__main__":

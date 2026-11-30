@@ -71,8 +71,8 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
   await expect(plan).toContainText("2010-12 – 2011-05");
   await expect(plan).toContainText("2011-06 – 2011-11");
   await expect(plan.getByRole("option", { name: /SARIMA.*36/ })).toBeDisabled();
-  await expect(plan.getByRole("option", { name: /XGBoost.*baseline korundu/ })).toBeDisabled();
-  await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await expect(plan.getByRole("option", { name: /XGBoost ve baseline/ })).toBeEnabled();
+  await page.getByRole("button", { name: "Model eğitimini başlat" }).click();
   await expect(page.getByRole("link", { name: "Model değerlendirmesini aç" })).toBeVisible({ timeout: 15_000 });
   await capture("uc-04-training");
   await page.getByRole("link", { name: "Model değerlendirmesini aç" }).click({ timeout: 15_000 });
@@ -125,12 +125,12 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
     await page.getByLabel("Tahmin kapsamı").selectOption(scope);
     if (scope === "customer") {
       await page.getByLabel("Müşteri kimliği").fill("DEMO-SPARSE");
-      await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+      await page.getByRole("button", { name: "Model eğitimini başlat" }).click();
       await expect(page.getByRole("alert")).toContainText("Series is ineligible");
       await capture("uc-08-sparse-customer");
     }
     await page.getByLabel(label + " kimliği").fill(entity);
-    await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+    await page.getByRole("button", { name: "Model eğitimini başlat" }).click();
     await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
     await expect(page.getByLabel(label + " kimliği")).toHaveValue(entity);
     await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
@@ -145,7 +145,7 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
   await page.getByRole("link", { name: "Model eğitimine geç" }).click();
   await page.getByLabel("Tahmin kapsamı").selectOption("product");
   await page.getByLabel("Ürün kimliği").fill("001");
-  await page.getByRole("button", { name: "Baseline eğitimi başlat" }).click();
+  await page.getByRole("button", { name: "Model eğitimini başlat" }).click();
   await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click({ timeout: 15_000 });
   await expect(page.getByLabel("Ürün kimliği")).toHaveValue("001");
   await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
@@ -189,4 +189,42 @@ test("keyboard navigation and narrow upload layout", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByLabel("Metadata JSON")).toBeFocused();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+
+test("UC-04 trains and compares an eligible XGBoost candidate via the web", async ({ page, request }) => {
+  const [header, ...sample] = csv.toString().trimEnd().split(/\r?\n/);
+  const invoice = randomUUID();
+  const rows = sample.flatMap((line, month) => Array.from({ length: 20 }, (_, id) => {
+    const date = line.split(",", 1)[0];
+    const price = 100 + month % 12 + id;
+    const key = month * 20 + id + 2;
+    return `${date},${invoice}-${key},P${id},,,1,${price},${price},Pooled test,${key},Synthetic`;
+  }));
+  const data = Buffer.from([header, ...rows, ""].join("\n"));
+  const uploaded = await request.post("/api/v1/datasets/import", {
+    multipart: {
+      file: { name: "pooled.csv", mimeType: "text/csv", buffer: data },
+      metadata: JSON.stringify({ ...metadata, canonical_sha256: createHash("sha256").update(data).digest("hex") }),
+    },
+  });
+  expect(uploaded.status(), await uploaded.text()).toBe(201);
+  const { dataset_id: dataset } = await uploaded.json();
+  await page.goto("/training?dataset=" + dataset);
+  await page.getByLabel("Tahmin kapsamı").selectOption("product");
+  await page.getByLabel("Ürün kimliği").fill("P0");
+  await page.getByLabel("Eğitim yöntemi").selectOption("xgboost");
+  await page.getByRole("button", { name: "Model eğitimini başlat" }).click();
+  await page.getByRole("link", { name: "Model değerlendirmesini aç" }).click({ timeout: 20_000 });
+  const metrics = page.getByRole("table", { name: "XGBoost kapsam doğrulaması · 20 seri" });
+  await expect(metrics.getByRole("rowheader", { name: "xgboost", exact: true })).toBeVisible();
+  await expect(metrics.getByRole("rowheader", { name: "naive", exact: true })).toBeVisible();
+  await expect(metrics.getByRole("rowheader", { name: "seasonal_naive", exact: true })).toBeVisible();
+  await expect(page.getByText(/Karşılaştırmada seasonal_naive korundu/)).toBeVisible();
+  await page.goBack();
+  await page.getByRole("link", { name: "Mali yıl tahmini oluştur" }).click();
+  await expect(page.getByLabel(/Mali yıl başlangıcı/)).toHaveValue("2011");
+  await page.getByRole("button", { name: "Tahmin oluştur" }).click();
+  await expect(page.getByRole("table", { name: "Aylık ürün gerçekleşen ve tahmini ciro (GBP)" })
+    .locator("tbody tr")).toHaveCount(24, { timeout: 15_000 });
 });

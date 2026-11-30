@@ -81,6 +81,7 @@ def test_company_training_forecast_and_model_integrity(
     assert set(result["evaluations"][0]["metrics"]) == {"naive", "seasonal_naive"}
     assert [row["partition"] for row in result["evaluations"]] == ["validation"]
     assert result["pooled"] is None
+    assert "xgboost_comparison" not in result
     assert client.get(f"/api/v1/models/{uuid4()}/evaluation").status_code == 404
     date, filename, predictions = database.execute(
         "SELECT fit_end, artifact_path, predictions_path FROM model_version JOIN evaluation "
@@ -215,6 +216,92 @@ def seed_series(database, rows, complete, partial=(), canonical_sha256=None):
             [(dataset_id, *row, number) for number, row in enumerate(rows, start=2)],
         )
     return dataset_id
+
+
+@pytest.mark.parametrize(
+    ("scope", "entity_id", "regime_change", "gate"),
+    [
+        ("country", "R0", False, "BaselineRetained"),
+        ("customer", "C0", False, "BaselineRetained"),
+        ("product", "P0", False, "BaselineRetained"),
+        ("product", "P0", True, "PromotionThresholdsMet"),
+    ],
+)
+def test_web_xgboost_uses_frozen_development_split(
+    client, database, connect_to_test_schema, tmp_path, scope, entity_id, regime_change, gate
+):
+    xgb = pytest.importorskip("xgboost")
+    months = future_months("2009-11", 24)
+    rows = []
+    for index, month in enumerate(months):
+        for entity in range(20):
+            revenue = (100 if index % 2 == 0 else 200) + entity
+            if regime_change and index < 6:
+                revenue = 5 + entity
+            if index >= 18:
+                revenue = 1_000_000
+            rows.append(
+                (
+                    month + "-01",
+                    f"P{entity}",
+                    f"C{entity}",
+                    f"R{entity}",
+                    1,
+                    str(revenue),
+                    str(revenue),
+                )
+            )
+    rows.append(("2010-12-01", "INTRO", "INTRO", "INTRO", 1, "8", "8"))
+    dataset = seed_series(database, rows, months)
+    request = {
+        "dataset_id": str(dataset),
+        "scope": scope,
+        "entity_id": entity_id,
+        "target": "revenue",
+        "experiment_version": "1",
+        "method": "xgboost",
+    }
+    path = "/api/v1/training-runs"
+    company = client.post(path, json={**request, "scope": "company", "entity_id": None})
+    assert company.status_code == 422
+    assert company.json()["error"]["code"] == "ExperimentalMethodUnavailable"
+    sparse = seed_series(database, [row for row in rows if row[1] == "P0"], months)
+    rejected = client.post(path, json={**request, "dataset_id": str(sparse)})
+    assert rejected.status_code == 422
+    assert rejected.json()["error"]["code"] == "InsufficientHistory"
+    assert database.execute("SELECT count(*) FROM training_run").fetchone() == (0,)
+
+    accepted = client.post(path, json=request)
+    assert accepted.status_code == 202, accepted.json()
+    worker = uuid4()
+    assert process_once(connect_to_test_schema, worker, tmp_path)
+    run = client.get(f"{path}/{accepted.json()['id']}").json()
+    assert run["status"] == "Completed", run
+    model_id = run["model_ids"][0]
+    evaluation = client.get(f"/api/v1/models/{model_id}/evaluation").json()
+    assert evaluation["algorithm"] in ("naive", "seasonal_naive")
+    assert [row["partition"] for row in evaluation["evaluations"]] == ["validation"]
+    summary = evaluation["xgboost_comparison"]
+    assert summary["series_count"] == 20
+    assert summary["excluded_series_count"] == 0
+    assert summary["fit_feature_rows"] == 180
+    assert summary["selection"]["reason"] == gate
+    assert summary["candidate_status"] == "ValidationOnly"
+    assert set(summary["metrics"]) == {"naive", "seasonal_naive", "xgboost"}
+    assert all(metric["observations"] == 120 for metric in summary["metrics"].values())
+
+    filename = database.execute("SELECT predictions_path FROM evaluation").fetchone()[0]
+    artifact = json.loads((tmp_path / filename).read_text(encoding="utf-8"))["xgboost_comparison"]
+    assert artifact["summary"] == summary
+    assert [row["hyperparameters"] for row in artifact["candidates"]] == EXPERIMENT[
+        "pooled_xgboost"
+    ]["grid"]
+    booster = bytearray(artifact["booster_json"].encode())
+    assert hashlib.sha256(booster).hexdigest() == summary["artifact_sha256"]
+    assert xgb.Booster(model_file=booster).num_features() == 7
+    for candidate in artifact["candidates"]:
+        assert {row["target_month"] for row in candidate["predictions"]} == set(months[12:18])
+        assert max(row["actual_units"] for row in candidate["predictions"]) < 1_000_000 * 10000
 
 
 def test_experimental_median_is_opt_in_and_hash_scoped(

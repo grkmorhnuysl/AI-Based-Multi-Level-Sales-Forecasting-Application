@@ -32,6 +32,14 @@ interface ModelEvaluation {
     selection: { reason: string; relative_mae_improvement: number | null };
     partitions: Record<Partition, { cohort_size: number; metrics: MetricsByMethod }>;
   } | null;
+  xgboost_comparison?: {
+    fit: { start: string; end: string };
+    series_count: number;
+    excluded_series_count: number;
+    fit_feature_rows: number;
+    metrics: MetricsByMethod;
+    selection: { baseline: string; method: string; relative_mae_improvement: number };
+  };
 }
 
 const partitionLabels = { validation: "Doğrulama", test: "Bağımsız test" } as const;
@@ -46,8 +54,8 @@ const reasons: Record<string, string> = {
 
 function percentage(value: number | null | undefined, reason?: string | null) {
   if (typeof value === "number") return number.format(value) + "%";
-  if (reason === "ZeroActualTotal") return "Hesaplanamad� � ger�ekle�en toplam s�f�r";
-  return "Kaydedilmemi�";
+  if (reason === "ZeroActualTotal") return "Hesaplanamadı · gerçekleşen toplam sıfır";
+  return "Kaydedilmemiş";
 }
 
 function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {
@@ -75,6 +83,7 @@ export function Evaluation() {
   const id = params.get("model");
   const query = useQuery<ModelEvaluation>(id ? `/models/${encodeURIComponent(id)}/evaluation` : null);
   const model = query?.data;
+  const comparison = model?.xgboost_comparison;
   return <section className="workspace">
     <h1>Değerlendirme</h1>
     <form key={id} className="panel form" onSubmit={(event) => {
@@ -106,6 +115,16 @@ export function Evaluation() {
           {rows.map(({ origin, horizon, metrics, evidence_kind, unit, series_count }) => <MetricTable key={`${origin}/${horizon}`}
             title={`Model serisi · eğitim bitişi ${origin.slice(0, 7)} · ${horizon} ay`} metrics={metrics} />)}
           {rows.length === 0 && <Notice kind="empty">Bu model serisi için sonuç kaydedilmemiş.</Notice>}
+          {partition === "validation" && comparison && <>
+            <MetricTable title={`XGBoost kapsam doğrulaması · ${comparison.series_count} seri`}
+              metrics={comparison.metrics} />
+            <p>Eğitim {comparison.fit.start} – {comparison.fit.end}. {comparison.fit_feature_rows} eğitim satırı,
+              {" "}{comparison.excluded_series_count} uygun olmayan seri.</p>
+            <p>{comparison.selection.method === "xgboost"
+              ? "XGBoost doğrulama eşiğini geçti. Tahminlerde kullanılabilmesi için bağımsız test kanıtı gerekir."
+              : `XGBoost doğrulama eşiğini geçemedi. Karşılaştırmada ${comparison.selection.baseline} korundu.`}
+              {" "}MAE iyileşmesi: %{number.format(100 * comparison.selection.relative_mae_improvement)}.</p>
+          </>}
           {pooled && <MetricTable
             title={`F09 kapsam kohortu · ${pooled.cohort_size} seri · cutoff ${model.pooled?.cutoff}`}
             metrics={pooled.metrics} />}

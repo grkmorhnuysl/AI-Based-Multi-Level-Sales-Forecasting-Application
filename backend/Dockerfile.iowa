@@ -8,7 +8,7 @@ COPY backend/app ./app
 COPY docs/reproducibility/requirements-research.lock.txt ./research.lock.txt
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 \
     && rm -rf /var/lib/apt/lists/*
-RUN uv sync --locked --no-dev --no-editable \
+RUN uv sync --locked --no-dev --no-editable --extra forecasting \
     && uv pip install --python .venv/bin/python --constraint research.lock.txt numpy pandas catboost
 COPY scripts/iowa_history_source.py scripts/iowa_history_experiment.py scripts/iowa_phase_five.py scripts/iowa_phase_five_models.py /opt/research/scripts/
 COPY docs/contracts/iowa-phase-five-v1.json docs/contracts/iowa-long-history-v1.json /opt/research/docs/contracts/

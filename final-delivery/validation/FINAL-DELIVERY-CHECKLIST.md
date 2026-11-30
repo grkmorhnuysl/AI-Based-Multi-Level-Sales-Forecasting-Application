@@ -8,8 +8,9 @@
 | Çekirdek v1 API ve iş kalıcılığı | PASS | [Native ve OpenAPI kanıtı](native-evidence.json) · [API sözleşmesi](../../docs/contracts/api-v1.md) |
 | 24 aylık çok yıllı Iowa işletim kanıtı | PASS | [Performans](FINAL-PERFORMANCE-REPORT.md) |
 | Özgün RAD/SDD/UML izlenebilirliği | İncelendi | [32 özgün gereksinim ve üç uzantı](REQUIREMENTS-TRACEABILITY-MATRIX.md) |
-| Asgari yetkili ayrı çalışma rolü | Açık | [Teknik bulgu](FINAL-TECHNICAL-AUDIT.md) · [Durum](FINAL-PROJECT-STATUS.md) |
-| Docker, Compose ve Linux | BLOCKED | Yerel motor ve Linux dağıtımı yok. [Test kapsamı](FINAL-TEST-REPORT.md) |
+| FR-07 web eğitimi | PASS | Üç uygun kapsamda worker karşılaştırması ve canlı ürün testi. [Test kapsamı](FINAL-TEST-REPORT.md) |
+| Asgari yetkili ayrı çalışma rolü | PASS | İki profil altında gerçek bağlantı, izin retleri ve geçici COPY. [Test kapsamı](FINAL-TEST-REPORT.md) |
+| Docker, Compose ve Linux | BLOCKED | Statik kontroller geçti. Yerel motor ve Linux dağıtımı yok. [Ekip doğrulaması](../INSTALLATION-GUIDE.md#linux-ve-compose-doğrulaması) |
 | Ayrı akademik rapor ve özgün yönetici özeti | Hazır | [Akademik rapor](ACADEMIC-FINAL-REPORT.pdf) · [Korunan dört sayfalık özet](../FINAL-PROJECT-REPORT.pdf) |
 | Jüri hazırlığı | Hazır | [Soru-cevap ve kanıtları](DEFENSE-QA.md) |
 | Ekip ve danışman onayı | Açık | [Yetki ve kapsam kararları](FINAL-PROJECT-STATUS.md) |
@@ -27,8 +28,8 @@
 ## Onay sonrası işlem sırası
 
 1. İzole Windows demosunu ekipçe tekrarlayın ve akademik rapor metnini kontrol edin.
-2. Danışman, FR-07 ileri eğitim yolunun akademik karşılığını ve Iowa uzantısının sunum sınırını karara bağlasın.
-3. Konteyner ve Linux zorunlu teslim kapısıysa, yetkili makinede temiz Compose doğrulamasını kaydedin. Paylaşımlı ağ için runtime veritabanı rolünü ayrıca değerlendirin.
+2. Danışman ve ekip Iowa uzantısının sunumdaki yerini ve özel veri erişimini karara bağlasın.
+3. Temiz Compose ve Linux doğrulamasını yetkili makinede kaydedin. Dış ağ erişimi talep edilirse uygulama düzeyindeki erişim kararını ayrıca değerlendirin.
 4. Onaylı final paketi belirlenince varsa GitHub işlemi ayrı kullanıcı izniyle yürütülür.
 
-[Başlangıç bütünlüğü](integrity-start.json) · [Bitiş bütünlüğü](integrity-final.json) · [Akademik kaynak bütünlüğü](academic-source-integrity.json)
+[Başlangıç bütünlüğü](integrity-start.json) · [Kapanış bütünlüğü](closure-integrity.json) · [Akademik kaynak bütünlüğü](academic-source-integrity.json)

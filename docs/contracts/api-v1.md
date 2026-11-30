@@ -15,7 +15,7 @@ UUID kaynak kimlikleri, ISO tarihleri, UTC created_at; decimal değerler JSON st
 | GET | /experiments/1 | Eğitim ve değerlendirme dönemleri, yöntemler ve deney politikası |
 | POST | /training-runs | 202 + id/status |
 | GET | /training-runs/{id} | durum, stage, reason, model_ids |
-| GET | /models/{id}/evaluation | Tamamlanan modelin demo fit dönemi, seçim gerekçesi, kayıtlı partition metrikleri ve varsa eşleşen F09 kapsam kohortu |
+| GET | /models/{id}/evaluation | Demo eğitim dönemi, seçim gerekçesi, dönem metrikleri, varsa F09 kohortu ve isteğe bağlı XGBoost karşılaştırması |
 | POST | /forecast-runs | 202 + id/status; uyumsuzluk 422/409 |
 | GET | /forecast-runs/{id} | durum ve Completed ise değişmez noktalar |
 | GET | /forecast-runs | Completed kayıtlar, dataset/scope/target filtreleri |
@@ -38,6 +38,21 @@ canonical veri kümesindeki uygun ürün ve müşteri serilerine açılan
 deneysel seçenektir. Uygun olmayan veri veya kapsam
 `422 ExperimentalMethodUnavailable` döndürür. Alan boş bırakıldığında
 otomatik model seçimi kullanılır.
+
+`method: "xgboost"`, ülke, ürün ve müşteri kapsamlarında GBP ciro için
+mevcut worker üzerinden kapsam adayı ile iki baseline'ı karşılaştırır.
+Geliştirme kesiminde en az 20 uygun seri ve 100 özellik satırı gerekir.
+Yetersiz tarihçe `422 InsufficientHistory` döndürür. Şirket baseline
+yöntemlerini kullanır ve XGBoost isteği `422 ExperimentalMethodUnavailable` döndürür.
+
+Bu çalışmanın değerlendirme yanıtındaki `xgboost_comparison` alanı ortak
+doğrulama dönemi, kohort büyüklüğü, GBP metrikleri, aday hash'i, seçim
+kararı ve `ValidationOnly` aday durumunu içerir. Mühürlü F09 seçiminden
+ve mevcut demo modelinden ayrı kaydedilir. Doğrulama eşiği mevcut
+sözleşmeye göre en iyi baseline'a karşı en az %5 MAE kazanımı, artmayan
+RMSE ve sıfır olmayan baseline MAE gerektirir. Bağımsız test bu web
+işinde yürütülmez. Aday, bu iş üzerinden tahmin modeli olarak yayımlanmaz.
+
 Forecast isteği: dataset_id, model_id, scope, entity_id, target, fiscal_start.
 company entity_id=null; diğer scope'larda zorunlu string. İlk hedef revenue.
 fiscal_start Aralık ayının ilk günü ve fit_end'den sonraki ay veya daha ilerisi olmalı.

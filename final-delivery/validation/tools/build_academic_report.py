@@ -320,7 +320,7 @@ def build(output):
         Paragraph("Akademik final raporu ve bilimsel güvenilirlik denetimi", style["body"]),
         Spacer(1, 61),
         Paragraph("30 Kasım 2026", style["body"]),
-        Paragraph("Teknik temel 912e37c · Ekip ve danışman incelemesi", style["cap"]),
+        Paragraph("Finalizasyon kapanışı · Ekip ve danışman incelemesi", style["cap"]),
         PageBreak(),
         Paragraph("İçindekiler", style["cover"]),
     ]

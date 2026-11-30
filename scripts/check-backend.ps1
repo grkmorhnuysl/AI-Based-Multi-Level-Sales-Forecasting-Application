@@ -1,7 +1,7 @@
 $ErrorActionPreference = 'Stop'
 Push-Location (Join-Path $PSScriptRoot '../backend')
 try {
-    & uv sync --locked --extra data
+    & uv sync --locked --extra data --extra forecasting
     if ($LASTEXITCODE -ne 0) { throw 'Backend dependency sync failed.' }
     & uv run --locked --no-sync ruff check .
     if ($LASTEXITCODE -ne 0) { throw 'Backend lint failed.' }

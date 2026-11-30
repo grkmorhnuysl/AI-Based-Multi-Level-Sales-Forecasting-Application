@@ -28,7 +28,7 @@ profil `ENABLE_IOWA=1` ile etkinleştirilir. Kurulum, veri aktarımı ve doğrul
 ## Yerel servisler (Windows PowerShell)
 
 Docker Desktop'ta Linux motorunu başlat. Depo kökünde ilk kurulumda `.env.example` dosyasını
-`.env` olarak kopyala ve `POSTGRES_PASSWORD` değerini yerel bir parolayla değiştir.
+`.env` olarak kopyala ve `POSTGRES_PASSWORD` ile `APP_DB_PASSWORD` için farklı yerel parolalar gir. Migration ilk rolü, API ve worker ayrı uygulama rolünü kullanır. Native kurulum için [ekip rehberine](TEAM_GUIDE.md#yerel-postgresql-ve-servisler) bak.
 
 ```powershell
 docker compose up --build -d --wait
@@ -90,14 +90,14 @@ Proje kökünde PowerShell ile tüm backend kontrolleri:
 ./scripts/check-backend.ps1
 ```
 
-Script önce `uv sync --locked --extra data` ile backend sanal ortamını kurar; ardından Ruff lint, format kontrolü ve Pytest çalıştırır. Bir adım başarısızsa durur.
+Script önce `uv sync --locked --extra data --extra forecasting` ile backend sanal ortamını kurar. Ardından Ruff lint, format kontrolü ve Pytest çalıştırır. Bir adım başarısızsa durur.
 Bağımlılık çözümü `backend/uv.lock` ile takip edilir. Sanal ortam Git'e eklenmez.
 
 Tek tek çalıştırmak veya biçimlendirmeyi uygulamak için:
 
 ```powershell
 cd backend
-uv sync --locked --extra data
+uv sync --locked --extra data --extra forecasting
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync ruff format .
 uv run --locked --no-sync pytest

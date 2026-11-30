@@ -1,0 +1,105 @@
+{
+  "date": "2026-11-30",
+  "closure_parent": "31bd1ec403948b36d0757827c8c2d35e6c38a343",
+  "runtime": {
+    "os": "Windows native",
+    "python": "3.12.14",
+    "node": "24.22.3",
+    "postgresql": "16.16",
+    "xgboost": "3.4.1",
+    "datasets": "synthetic fixtures",
+    "database_connection": "loopback/SCRAM",
+    "browser": "Chrome"
+  },
+  "tests": {
+    "targeted": {
+      "passed": 11,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "junit_sha256": "cae8a629bbb41fde7a84b1aac8d497763b4756eb4fa6331ee9bc6ee63eb87c94"
+    },
+    "backend": {
+      "passed": 181,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "junit_sha256": "f29eb36ab949996ada828233f31a75365c8776b1390ed3f279ae5186720a1c36"
+    },
+    "browser": {
+      "passed": 11,
+      "failure": 0,
+      "error": 0,
+      "skipped": 0,
+      "junit_sha256": "9ddaa759defc9141a51284c7d8e0f344829ef963a44e5969ba74a180a5bf6404"
+    },
+    "node_contracts_passed": 6,
+    "ruff_lint": "PASS",
+    "ruff_format": "PASS",
+    "typescript_vite": "PASS"
+  },
+  "xgboost": {
+    "scopes_worker_verified": [
+      "country",
+      "product",
+      "customer"
+    ],
+    "web_scope": "product",
+    "candidate_status": "ValidationOnly",
+    "gate_cases_verified": [
+      "BaselineRetained",
+      "PromotionThresholdsMet"
+    ],
+    "openapi_schema_delta": "Added xgboost to TrainingRequest.method enum",
+    "forecast_release_baseline_preserved": true
+  },
+  "database_role": {
+    "tested_both_profiles": true,
+    "idempotent_provisioning": true,
+    "migration_owner_without_superuser": true,
+    "temporary_copy_permitted": true,
+    "schema_create_delete_truncate_migration_read_unrelated_update_denied": true
+  },
+  "compose": {
+    "static": "PASS",
+    "runtime": "BLOCKED",
+    "reason": "Docker and Podman binaries unavailable; WSL not installed",
+    "static_checks": [
+      "three YAML documents and anchor merge",
+      "separated credentials",
+      "service dependencies and readiness",
+      "loopback ports",
+      "persistent volume targets",
+      "Linux Dockerfile inputs and lock options"
+    ]
+  },
+  "protected_files": {
+    "verified": 120,
+    "mismatches": 0,
+    "references": {
+      "main": "ca590b50dfb3a22caa6176583b4c5422174e9aa7",
+      "research/phase-5": "5ec78ed080e8827fe0b49607a5f7be995bbd0b19",
+      "feature/final-project-integration": "912e37cf2c7349a419381eb026af8ff704e8fd5f"
+    }
+  },
+  "verified_files_sha256": {
+    "backend/app/web_xgboost.py": "a2e5cb8057b9f228884b71480b6ff63aa66ebea8b69ce2fa192aef5888bb3aac",
+    "backend/app/forecast_jobs.py": "7634b021a468eb807931b5c4b7765c62c3f644ebd7936637967180509176b9cc",
+    "backend/app/main.py": "d85e863c05c9c9c3c0e07e745b9af8e9e65a918929d9cb7c50199f9dcb6a224b",
+    "backend/app/db_permissions.py": "f3a7eaffe052d1e878090e876fb264df2324387e301b331db63b58e941943da8",
+    "backend/app/config.py": "d4a4b476834cec435941ff59ae3c960a769395a4eb2fc4a20669b0a9b4a38311",
+    "backend/app/migrate.py": "6b36600a6dcce1afe86b9310090a261b0a4beb4172db3022c6087fc9ba7524d7",
+    "backend/tests/test_db_permissions.py": "7c3aaaf2e78a74e8332b54b21c9055e1d36056bfe611e07dcf157a494c927ef9",
+    "backend/tests/test_forecast_jobs.py": "1bbfe72028ec0e8a9a9d28a1f7f81359ca56ed331c30c032d47bec8f2e747488",
+    "frontend/src/routes/CompanyPages.tsx": "e5e53688a2bf8906e6e28d8ed547f9295fa91449ca96cc1f1fa140035f5c8e5c",
+    "frontend/src/routes/Evaluation.tsx": "6c8f0780d6ca23baa1e541ff97e9cbe6354d36e4a48237e73ea1d60617542d69",
+    "frontend/tests/company-flow.spec.ts": "eeaa1b54c6d8b61789d94ed3d9b31033e3e30c9f91629184ff480469a6051250",
+    "compose.yaml": "52861ba3dfb82d229daca75e1a7d853018a788f84e20c926f15cfde475343fdd",
+    "compose.iowa.yaml": "0281cf793ada472ca12d828399064e83cbe8aed13e263337b6ebe25d08489a6d",
+    "compose.test.yaml": "82fd4dfb0d4dade978adf5155d00a6c15063cc2fcb1a3afc18e228ad9254d160",
+    "backend/Dockerfile": "f5fad1692ca5ba9d4ff4116ee5e0f0fbc58c5bc1570dfbc5395d2d45b33921d7",
+    "backend/Dockerfile.iowa": "6b4ac9f32d141dbbbde5e272a3de964a90b6be3abcf2216456b286f3d7a8c575",
+    "frontend/Dockerfile": "ba6c618bc7189f11e910e26e43056b55b91648b0029c924a99fb6ee85f0e058d",
+    "final-delivery/validation/ACADEMIC-FINAL-REPORT.pdf": "c3968b7af7d56ccdd9e9cc95929e5146a25481e913c2c9314351fb1f5b27bcec"
+  }
+}

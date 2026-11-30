@@ -29,6 +29,7 @@ from app.monthly_sales import (
     validate_selection,
 )
 from app.run_queue import OWNED, Claim, Queue, complete_forecast
+from app.web_xgboost import XGBOOST, compare, development_data
 
 EXPERIMENT_BYTES = contract_bytes("1")
 EXPERIMENT = load_contract("1")
@@ -70,6 +71,9 @@ def enqueue_training(
             raise SeriesError(
                 422, "InsufficientHistory", "Series is ineligible at the development cutoff"
             )
+    if method == XGBOOST:
+        development_data(connection, dataset_id, scope, entity_id, experiment)
+        experiment = {**experiment, "requested_method": method}
     row = connection.execute(
         """
         INSERT INTO training_run (dataset_id, scope, target, entity_id, experiment_version, split)
@@ -253,7 +257,7 @@ def read_model_evaluation(connection, model_id):
             """
             SELECT m.id, m.dataset_id, m.scope, m.target, m.entity_id, m.algorithm,
                    m.selection_reason, m.fit_start, m.fit_end, t.experiment_version,
-                   t.split, d.canonical_sha256
+                   t.split, t.cohort, d.canonical_sha256
             FROM model_version m
             JOIN training_run t ON t.id = m.training_run_id
             JOIN dataset d ON d.id = m.dataset_id
@@ -272,6 +276,10 @@ def read_model_evaluation(connection, model_id):
         ).fetchall()
     experiment = model.pop("split")
     dataset_hash = model.pop("canonical_sha256")
+    cohort = model.pop("cohort") or {}
+    comparison = cohort.get("xgboost_comparison")
+    if comparison:
+        experiment = {key: value for key, value in experiment.items() if key != "requested_method"}
     lock = locked_selection(dataset_hash, experiment, model["scope"], model["target"])
     pooled = None
     if (
@@ -299,6 +307,7 @@ def read_model_evaluation(connection, model_id):
             for row in rows
         ],
         "pooled": pooled,
+        **({"xgboost_comparison": comparison} if comparison else {}),
     }
 
 
@@ -312,6 +321,12 @@ def train(connect, claim: Claim, root: Path):
             """,
             (claim.run_id,),
         ).fetchone()
+        requested = experiment.get("requested_method")
+        pooled_data = (
+            development_data(connection, dataset_id, scope, entity_id, experiment)
+            if requested == XGBOOST
+            else None
+        )
         start = month_date(experiment["development_fit"]["start"] + "-01")
         end = month_date(future_months(experiment["demo_fit"]["end"], 1)[0] + "-01")
         history = monthly_history(
@@ -327,15 +342,22 @@ def train(connect, claim: Claim, root: Path):
         point["month"].isoformat()[:7] for point in points if point["coverage"] == "complete"
     )
     snapshot = Snapshot(complete, frozenset(), {scope: {entity_id or "company": observations}})
-    requested = experiment.get("requested_method")
     algorithms = (
         (*ALGORITHMS, MEDIAN_12) if requested in (MEDIAN_12, "adaptive_median") else ALGORITHMS
     )
     validation = evaluate(
         snapshot, experiment, "validation", algorithms, scope=scope, entity_id=entity_id
     )
-    locked = locked_selection(dataset_hash, experiment, scope, target)
-    selected = requested or (locked["method"] if locked else choose_baseline(validation))
+    comparison = None
+    serving_experiment = experiment
+    if pooled_data is not None:
+        comparison, candidate_artifact = compare(*pooled_data, experiment, dataset_hash)
+        validation["xgboost_comparison"] = candidate_artifact
+        serving_experiment = {k: v for k, v in experiment.items() if k != "requested_method"}
+    locked = locked_selection(dataset_hash, serving_experiment, scope, target)
+    selected = locked["method"] if locked else choose_baseline(validation)
+    if requested in (MEDIAN_12, "adaptive_median"):
+        selected = requested
     selection_reason = "historical_median_preview" if requested == MEDIAN_12 else "validation_mae"
     if requested == "adaptive_median":
         reference = validation["results"]["seasonal_naive"]["metrics"]
@@ -362,10 +384,12 @@ def train(connect, claim: Claim, root: Path):
     with connect() as connection:
         row = connection.execute(
             sql.SQL(
-                "UPDATE training_run SET status = 'Completed', stage = 'Published' WHERE {} "
+                "UPDATE training_run SET status = 'Completed', stage = 'Published', "
+                "cohort = COALESCE(%s, cohort) "
+                "WHERE {} "
                 "RETURNING id"
             ).format(OWNED),
-            claim.owner,
+            (Jsonb({"xgboost_comparison": comparison}) if comparison else None, *claim.owner),
         ).fetchone()
         if row is None:
             return False
