@@ -15,6 +15,10 @@ from app.model_series import lag_windows, load_snapshot, month_index
 from app.pooled_features import FeatureRow, _write_frozen, prepare_pooled_features
 
 FEATURE_TYPES = ("c", "q", "q", "q", "q", "q", "q")
+SEALED_XGBOOST = {
+    "xgboost_depth2_50": {"max_depth": 2, "n_estimators": 50},
+    "xgboost_depth3_100": {"max_depth": 3, "n_estimators": 100},
+}
 
 
 def feature_vector(code, month, previous):
@@ -119,6 +123,24 @@ def xgboost_predictions(model, series, codes, months):
         return model.predict(matrix, validate_features=True)
 
     return recursive_forecast(series, codes, months, predict)
+
+
+def sealed_predictions(series, months, methods, seed):
+    selected = [method for method in methods if method in SEALED_XGBOOST]
+    if not selected:
+        return {}
+    from app.experiment_contracts import load_contract
+
+    config = load_contract("1")
+    config["pooled_xgboost"]["random_state"] = seed
+    codes = {entity: index for index, entity in enumerate(sorted(series))}
+    inputs = list(fit_rows(series, codes))
+    return {
+        method: xgboost_predictions(
+            fit_booster(inputs, SEALED_XGBOOST[method], config), series, codes, months
+        )
+        for method in selected
+    }
 
 
 def partition_data(snapshot, scope, codes, fit, scoring):

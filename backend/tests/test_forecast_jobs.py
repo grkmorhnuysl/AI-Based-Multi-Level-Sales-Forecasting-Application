@@ -13,6 +13,38 @@ from app.baselines import future_months
 from app.forecast_jobs import EXPERIMENT, F09_SELECTION, locked_selection, reconcile_artifacts
 from app.run_queue import Queue, claim_next
 from app.worker import process_once
+from tests.test_monthly_sales import seed
+
+
+def test_annual_training_and_fiscal_forecast_follow_recent_dataset(
+    client, database, connect_to_test_schema, tmp_path
+):
+    months = future_months("2021-12", 36)
+    rows = [(f"{month}-01", "A", None, "UK", 1, "1", "1") for month in months]
+    dataset = seed(database, rows, months)
+    experiment = client.get("/api/v1/experiments/1", params={"dataset_id": dataset}).json()
+    assert experiment["demo_fit"] == {"start": "2023-01", "end": "2024-12"}
+    assert experiment["demo_forecast"]["start"] == "2025-12"
+    criteria = {
+        "dataset_id": str(dataset),
+        "scope": "product",
+        "target": "revenue",
+        "entity_id": "A",
+    }
+    pending = client.post("/api/v1/training-runs", json={**criteria, "experiment_version": "1"})
+    assert pending.status_code == 202, pending.text
+    assert process_once(connect_to_test_schema, uuid4(), tmp_path)
+    model = client.get(f"/api/v1/training-runs/{pending.json()['id']}").json()["model_ids"][0]
+    run = client.post(
+        "/api/v1/forecast-runs", json={**criteria, "model_id": model, "fiscal_start": "2025-12-01"}
+    )
+    assert run.status_code == 202, run.text
+    assert process_once(connect_to_test_schema, uuid4(), tmp_path)
+    result = client.get(f"/api/v1/forecast-runs/{run.json()['id']}").json()
+    assert [result["points"][0]["target_month"], result["points"][-1]["target_month"]] == [
+        "2025-12-01",
+        "2026-11-01",
+    ]
 
 
 def test_worker_contract_matches_documented_experiment():

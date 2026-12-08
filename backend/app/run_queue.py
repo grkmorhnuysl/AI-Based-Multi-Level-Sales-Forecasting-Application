@@ -124,7 +124,8 @@ def complete_forecast(
     with connection.transaction():
         owned = connection.execute(
             sql.SQL(
-                "UPDATE forecast_run SET status = 'Completed', provenance = %s "
+                "UPDATE forecast_run SET status = 'Completed', provenance = %s, "
+                "completed_at = clock_timestamp() "
                 "WHERE {} RETURNING fiscal_start"
             ).format(OWNED),
             (Jsonb(provenance) if provenance is not None else None, *claim.owner),

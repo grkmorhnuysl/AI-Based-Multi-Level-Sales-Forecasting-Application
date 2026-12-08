@@ -1,7 +1,7 @@
 import { useSearchParams } from "react-router";
 import { useQuery } from "../api";
 import { Notice, QueryNotice } from "./Notice";
-import { scopeLabels, type Scope } from "./SeriesFields";
+import { SeriesCoverageSummary, scopeLabels, type Scope } from "./SeriesFields";
 
 type Partition = "validation" | "test";
 interface Metrics {
@@ -95,6 +95,7 @@ export function Evaluation() {
           <div><dt>Demo eğitim dönemi</dt><dd>{model.fit_start.slice(0, 7)} – {model.fit_end.slice(0, 7)}</dd></div>
         </dl>
         <p>{reasons[model.selection_reason] ?? model.selection_reason}</p>
+        <SeriesCoverageSummary dataset={model.dataset_id} scope={model.scope} fitEnd={model.fit_end} />
       </div>
       {partitions.map((partition) => {
         const window = model.windows[partition];

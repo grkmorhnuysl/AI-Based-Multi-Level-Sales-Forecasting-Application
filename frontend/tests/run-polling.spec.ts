@@ -52,7 +52,7 @@ test("leaving a pending run cancels its next poll", async ({ page }) => {
   await page.goto(`/training/${id}`);
   await expect(page.getByText(/Durum\s*İşleniyor/)).toBeVisible();
   const nextPoll = page.waitForRequest(endpoint, { timeout: 1500 });
-  await page.getByRole("link", { name: "Genel Bakış" }).click();
-  await expect(page.getByRole("heading", { name: "Şirket satış tahmini" })).toBeVisible();
+  await page.getByRole("link", { name: "Veri seç" }).click();
+  await expect(page.getByRole("heading", { name: "Hangi satış verisiyle başlayalım?" })).toBeVisible();
   await expect(nextPoll).rejects.toThrow(/Timeout/);
 });

@@ -1,5 +1,7 @@
+import json
 import logging
 import re
+from datetime import date
 from time import perf_counter
 from typing import Annotated, Literal
 from uuid import UUID, uuid4
@@ -15,8 +17,10 @@ from starlette.exceptions import HTTPException
 
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
+from app.day21_revenue import available_months, estimate, read_baseline
 from app.experiment_contracts import load_contract
 from app.forecast_jobs import (
+    dataset_training_contract,
     enqueue_forecast,
     enqueue_training,
     list_forecasts,
@@ -29,8 +33,10 @@ from app.monthly_sales import (
     month_date,
     monthly_eligibility,
     monthly_history,
+    series_coverage,
 )
 from app.observability import configure_logging
+from app.ready_datasets import available_datasets, data_root
 from app.run_queue import Queue
 
 settings = Settings.from_environment()
@@ -153,12 +159,46 @@ def upload_dataset(
         summary = import_csv(open_database, raw, metadata, idempotency_key)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
+    return import_response(request, summary)
+
+
+def import_response(request: Request, summary):
     payload = jsonable_encoder(summary)
     code = summary["error_code"]
     if code is None:
         return payload
     status, message = IMPORT_ERRORS[code]
     return error_response(request, status, code, message, payload)
+
+
+@app.get("/api/v1/datasets/ready")
+def list_ready_datasets():
+    return {"items": [item.id for item in available_datasets(data_root())]}
+
+
+@app.post("/api/v1/datasets/ready/{key}")
+def select_ready_dataset(request: Request, key: str):
+    root = data_root()
+    item = next((item for item in available_datasets(root) if item.id == key), None)
+    if item is None:
+        raise HTTPException(status_code=404, detail="Hazır veri seti bulunamadı.")
+    metadata = item.metadata(root)
+    try:
+        with open_database() as connection:
+            saved = connection.execute(
+                "SELECT id FROM dataset WHERE canonical_sha256 = %s",
+                (metadata["canonical_sha256"],),
+            ).fetchone()
+        if saved is not None:
+            return {"dataset_id": saved[0]}
+        with (root / item.csv_path).open("rb") as csv_file:
+            raw = csv_file.read(MAX_CSV_BYTES + 1)
+        summary = import_csv(open_database, raw, json.dumps(metadata))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+    if summary["error_code"] in (None, "DuplicateImport"):
+        return {"dataset_id": summary["dataset_id"]}
+    return import_response(request, summary)
 
 
 @app.get("/api/v1/imports/{attempt_id}")
@@ -170,6 +210,33 @@ def read_import_attempt(attempt_id: UUID):
     if summary is None:
         raise HTTPException(status_code=404, detail="Import attempt not found")
     return summary
+
+
+@app.post("/api/v1/datasets/{dataset_id}/day21-revenue")
+def day21_revenue(
+    request: Request,
+    dataset_id: UUID,
+    month: Annotated[str, Form(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$")],
+    baseline: Annotated[UploadFile, File()],
+    complete_through: Annotated[date | None, Form()] = None,
+    method: Annotated[Literal["day21_calendar_v1", "day21_tempo_v1"], Form()] = "day21_calendar_v1",
+):
+    try:
+        start = month_date(month + "-01")
+        if not 2 <= start.year <= 9998:
+            raise ValueError("Tahmin ayı desteklenen tarih aralığında olmalı.")
+        raw = baseline.file.read(5 * 1024 * 1024 + 1)
+        if len(raw) > 5 * 1024 * 1024:
+            raise ValueError("Ay başı tahmin dosyası en fazla 5 MB olabilir.")
+        forecasts = read_baseline(raw, month)
+        with open_database() as connection:
+            return estimate(connection, dataset_id, start, complete_through, forecasts, method)
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except ValueError as error:
+        return error_response(request, 422, "InvalidBaseline", str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
 @app.get("/api/v1/datasets/{dataset_id}/sales")
@@ -216,6 +283,17 @@ def dataset_eligibility(
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+@app.get("/api/v1/datasets/{dataset_id}/series-coverage")
+def dataset_series_coverage(request: Request, dataset_id: UUID, scope: str, cutoff: str):
+    try:
+        with open_database() as connection:
+            return series_coverage(connection, dataset_id, scope, month_date(cutoff))
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
 Scope = Literal["company", "country", "product", "customer"]
 
 
@@ -240,9 +318,17 @@ class ForecastRequest(BaseModel):
 
 
 @app.get("/api/v1/experiments/{version}")
-def experiment_contract(version: str):
+def experiment_contract(request: Request, version: str, dataset_id: UUID | None = None):
     try:
+        if dataset_id is not None:
+            with open_database() as connection:
+                _, experiment = dataset_training_contract(connection, dataset_id, version)
+                return experiment
         return load_contract(version)
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
     except ValueError as error:
         raise HTTPException(status_code=404, detail=str(error)) from error
 
@@ -342,6 +428,7 @@ def dataset_details(dataset_id: UUID):
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     if row is None:
         raise HTTPException(status_code=404, detail="Dataset not found")
+    row["day21_months"] = available_months(row["coverage"])
     return row
 
 

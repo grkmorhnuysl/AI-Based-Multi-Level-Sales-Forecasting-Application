@@ -3,22 +3,24 @@ from uuid import uuid4
 from psycopg.types.json import Jsonb
 
 
-def seed(database, rows, complete, partial=()):
+def seed(database, rows, complete, partial=(), partial_through=None, source=None):
     dataset_id = database.execute(
         """
         INSERT INTO dataset (
             canonical_sha256, schema_version, policy_version, currency,
             date_convention, source, coverage
-        ) VALUES (%s, '1', 'positive-sales-gbp-v1', 'GBP', 'source-local-calendar-date', '{}', %s)
+        ) VALUES (%s, '1', 'positive-sales-gbp-v1', 'GBP', 'source-local-calendar-date', %s, %s)
         RETURNING id
         """,
         (
             uuid4().hex * 2,
+            Jsonb(source or {}),
             Jsonb(
                 {
                     "complete_months": complete,
                     "partial_months": partial,
                     "unknown_months": [],
+                    "partial_complete_through": partial_through or {},
                 }
             ),
         ),
@@ -155,3 +157,32 @@ def test_entity_search_pagination_and_dataset_isolation(client, database):
     assert client.get(endpoint, params={"scope": "country", "query": "%"}).json()["total"] == 0
     assert client.get(endpoint, params={"scope": "company"}).status_code == 400
     assert client.get(endpoint, params={"scope": "product", "limit": 101}).status_code == 400
+
+
+def test_series_coverage_excludes_future_entities_and_counts_missing_identifiers(client, database):
+    rows = [(f"2020-{month:02d}-01", "A", "C1", "UK", 1, "1", "1") for month in range(1, 7)]
+    rows += [
+        ("2020-12-01", "B", None, None, 1, "1", "1"),
+        ("2021-01-01", "C", "C2", "DE", 1, "1", "1"),
+    ]
+    dataset = seed(database, rows, [f"2020-{month:02d}" for month in range(1, 13)])
+    reply = client.get(
+        f"/api/v1/datasets/{dataset}/series-coverage",
+        params={"scope": "product", "cutoff": "2020-12-01"},
+    )
+    assert reply.status_code == 200
+    body = reply.json()
+    assert (
+        body["eligible_series"],
+        body["observed_series"],
+        body["insufficient_nonzero_months"],
+    ) == (1, 2, 1)
+    customer = client.get(
+        f"/api/v1/datasets/{dataset}/series-coverage",
+        params={"scope": "customer", "cutoff": "2020-12-01"},
+    ).json()
+    assert (
+        customer["eligible_series"],
+        customer["observed_series"],
+        customer["missing_identifier_rows"],
+    ) == (1, 1, 1)

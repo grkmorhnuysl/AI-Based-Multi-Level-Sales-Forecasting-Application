@@ -1,45 +1,50 @@
 import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
+import { Day21Revenue } from "./Day21Revenue";
+import { ForecastGuide } from "./ForecastGuide";
 import { useEffect, useState } from "react";
-import { Link, NavLink, Outlet, Route, Routes, useSearchParams } from "react-router";
-
-const pages = [
-  { path: "/", title: "Genel Bakış" },
-  { path: "/upload", title: "Veri Yükleme" },
-  { path: "/history", title: "Satış Geçmişi" },
-  { path: "/training", title: "Model Eğitimi" },
-  { path: "/evaluation", title: "Değerlendirme" },
-  { path: "/forecast", title: "Tahmin Gezgini" },
-  { path: "/saved-forecasts", title: "Kayıtlı Tahminler" },
-];
+import { Link, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } from "react-router";
 
 function Layout() {
   const [params] = useSearchParams();
+  const { pathname } = useLocation();
   const linkedDataset = params.get("dataset");
-  const [selectedDataset, selectDataset] = useState<string | null>(linkedDataset);
+  const [selectedDataset, setSelectedDataset] = useState<string | null>(linkedDataset);
+  const [datasetLabels, setDatasetLabels] = useState<Record<string, string>>({});
   const dataset = linkedDataset ?? selectedDataset;
+  const datasetLabel = dataset ? datasetLabels[dataset] ?? "Seçili veri seti" : null;
+  function selectDataset(id: string, name?: string) {
+    setSelectedDataset(id);
+    if (name) setDatasetLabels((labels) => ({ ...labels, [id]: name }));
+  }
   useEffect(() => {
-    if (linkedDataset) selectDataset(linkedDataset);
+    if (linkedDataset) setSelectedDataset(linkedDataset);
   }, [linkedDataset]);
   const search = dataset ? "?" + new URLSearchParams({ dataset }) : "";
-  const datasetPages = ["/history", "/training", "/forecast", "/saved-forecasts"];
+  const forecasting = pathname.startsWith("/training") || pathname.startsWith("/forecast") || pathname === "/day21-revenue";
   return (
     <>
       <a className="skip-link" href="#main-content">Ana içeriğe geç</a>
       <header>
         <Link className="brand" to="/">Satış Tahmini</Link>
         <nav aria-label="Ana menü">
-          {pages.map(({ path, title }) => (
-            <NavLink key={path} to={path + (datasetPages.includes(path) ? search : "")} end>{title}</NavLink>
-          ))}
+          <NavLink to="/" end>Veri seç</NavLink>
+          <NavLink to={"/history" + search}>Satış geçmişi</NavLink>
+          <Link to={"/forecast-guide" + search} aria-current={forecasting ? "page" : undefined}>Tahmin oluştur</Link>
         </nav>
-        <p className="active-dataset">
-          <strong>Aktif veri kümesi</strong>{" "}
-          {dataset ? <Link to={"/history" + search}>{dataset}</Link> : "Seçilmedi"}
-        </p>
+        <details className="workspace-menu" key={pathname}>
+          <summary>Diğer işlemler</summary>
+          <div>
+            <Link to={"/saved-forecasts" + search}>Kayıtlı tahminler</Link>
+            <Link to="/evaluation">Model değerlendirmesi</Link>
+          </div>
+        </details>
+        {datasetLabel && <p className="active-dataset">
+          <Link to={"/history" + search}>{datasetLabel}</Link>
+        </p>}
       </header>
       <main id="main-content" tabIndex={-1}>
-        <Outlet context={{ dataset, selectDataset }} />
+        <Outlet context={{ dataset, datasetLabel, selectDataset }} />
       </main>
     </>
   );
@@ -54,8 +59,10 @@ export function AppRoutes() {
         <Route path="/history" element={<History />} />
         <Route path="/training" element={<Training />} />
         <Route path="/training/:id" element={<Training />} />
+        <Route path="/forecast-guide" element={<ForecastGuide />} />
         <Route path="/forecast" element={<Forecast />} />
         <Route path="/forecast/:id" element={<Forecast />} />
+        <Route path="/day21-revenue" element={<Day21Revenue />} />
         <Route path="/saved-forecasts" element={<SavedForecastsPage />} />
         <Route path="/evaluation" element={<Evaluation />} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />

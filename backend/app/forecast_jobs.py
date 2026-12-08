@@ -15,7 +15,7 @@ from psycopg.types.json import Jsonb
 
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
-from app.experiment_contracts import contract_bytes, fiscal_policy, load_contract
+from app.experiment_contracts import contract_bytes, dataset_contract, fiscal_policy, load_contract
 from app.experimental_artifact import decode_artifact
 from app.forecast_promotion import passes_gate
 from app.median_model import MEDIAN_12, MEDIAN_SCOPES, decode_median, fit_median
@@ -40,22 +40,36 @@ class ArtifactError(ValueError):
     pass
 
 
+def dataset_training_contract(connection, dataset_id, version):
+    try:
+        original = load_contract(version)
+    except ValueError as error:
+        raise SeriesError(422, "UnsupportedExperiment", str(error)) from error
+    dataset = connection.execute(
+        "SELECT canonical_sha256, coverage FROM dataset WHERE id = %s", (dataset_id,)
+    ).fetchone()
+    if dataset is None:
+        raise SeriesError(404, "NotFound", "Dataset not found")
+    try:
+        adapted = dataset_contract(version, dataset[1])
+        if (
+            dataset[0] == F09_SELECTION["identity"]["canonical_sha256"]
+            and adapted["demo_fit"] == original["demo_fit"]
+        ):
+            return dataset[0], original
+        return dataset[0], adapted
+    except ValueError as error:
+        raise SeriesError(422, "InsufficientHistory", str(error)) from error
+
+
 def enqueue_training(
     connection, dataset_id, scope, target, entity_id, method=None, *, experiment_version="1"
 ):
     validate_selection(scope, target, entity_id)
-    try:
-        experiment = load_contract(experiment_version)
-    except ValueError as error:
-        raise SeriesError(422, "UnsupportedExperiment", str(error)) from error
+    dataset_hash, experiment = dataset_training_contract(connection, dataset_id, experiment_version)
     if method in (MEDIAN_12, "adaptive_median"):
-        dataset = connection.execute(
-            "SELECT canonical_sha256 FROM dataset WHERE id = %s", (dataset_id,)
-        ).fetchone()
-        if dataset is None:
-            raise SeriesError(404, "NotFound", "Dataset not found")
         if scope not in MEDIAN_SCOPES or not locked_selection(
-            dataset[0], experiment, scope, target
+            dataset_hash, experiment, scope, target
         ):
             raise SeriesError(
                 422,
@@ -150,7 +164,7 @@ def read_run(connection, queue: Queue, run_id):
             """
             SELECT id, dataset_id, model_id, scope, target, entity_id, fit_end, fiscal_start,
                    returned_horizon, total_horizon, status, reason, error_code, created_at,
-                   provenance, 'GBP' AS currency FROM forecast_run WHERE id = %s
+                   completed_at, provenance, 'GBP' AS currency FROM forecast_run WHERE id = %s
             """,
             (run_id,),
         ).fetchone()

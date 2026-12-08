@@ -32,7 +32,11 @@ services:
   api:
     image: sales-forecasting-backend:local
     pull_policy: never
-    environment: *backend-environment
+    environment:
+      <<: *backend-environment
+      READY_DATASETS_DIR: /app/data
+    volumes:
+      - ./data:/app/data:ro
     depends_on:
       db:
         condition: service_healthy

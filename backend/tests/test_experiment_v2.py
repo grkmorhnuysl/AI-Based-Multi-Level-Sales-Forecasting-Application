@@ -132,7 +132,7 @@ def test_missing_partial_and_latest_month_checks(experiment):
     experiment["data"]["partial_months"] = ["2022-06"]
     assert "incomplete_month_coverage" in readiness(experiment, REGISTRY)
     experiment["data"]["complete_months"].append("2022-12")
-    assert "test_is_not_latest_twelve_complete_months" in readiness(experiment, REGISTRY)
+    assert "test_is_not_latest_complete_fiscal_year" in readiness(experiment, REGISTRY)
     with pytest.raises(ValueError, match="Test blocked"):
         seal(experiment)
 
@@ -209,7 +209,7 @@ def test_project_thresholds_and_missing_business_decision(experiment):
         readiness(experiment, REGISTRY)
 
 
-@pytest.mark.parametrize("mode", ["fixed_origin", "rolling_origin"])
+@pytest.mark.parametrize("mode", ["fixed_origin", "rolling_origin", "batch", "xgboost"])
 def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     experiment, tmp_path, monkeypatch, mode
 ):
@@ -218,6 +218,14 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
 
     from app.sealed_backtest import main
 
+    if mode == "xgboost":
+        pytest.importorskip("xgboost")
+        from app.pooled_experiment import SEALED_XGBOOST
+
+        experiment.update(
+            candidates=["seasonal_naive", "median_12", *SEALED_XGBOOST],
+            feature_version="baselines-xgboost-v2.1",
+        )
     if mode == "rolling_origin":
         experiment.update(mode=mode, horizon=1, experiment_id="monthly-fixture")
         experiment["origins"] = {
@@ -256,9 +264,50 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     output = tmp_path / "output"
     args = [str(path) for path in (plan, registry, csv, profile, output, provenance)]
     args += ["--ledger", str(tmp_path / "ledger")]
+    if mode == "batch":
+        scopes = {"company": "company", "country": "GB", "product": "item", "customer": "buyer"}
+        plans = []
+        for scope, entity in scopes.items():
+            current = copy.deepcopy(experiment)
+            current.update(scope=scope, experiment_id=f"fixture-annual-{scope}")
+            current["cohort"]["sha256"] = digest(
+                {
+                    "scope": scope,
+                    "cutoff": current["cohort"]["cutoff"],
+                    "entities": [entity],
+                }
+            )
+            plan.write_text(json.dumps(current))
+            monkeypatch.setattr(
+                sys,
+                "argv",
+                ["sealed_backtest", "select", *args[:4], str(output / scope), *args[5:]],
+            )
+            main()
+            plans.append(current)
+        plan.write_text(json.dumps({"experiments": plans}))
+        monkeypatch.setattr(sys, "argv", ["sealed_backtest", "test-batch", *args])
+        main()
+        receipts = [
+            json.loads((output / scope / "test-receipt.json").read_text()) for scope in scopes
+        ]
+        assert len({receipt["batch"] for receipt in receipts}) == 1
+        assert len(list((tmp_path / "ledger").glob("*/*.json"))) == 1
+        for scope in scopes:
+            report = json.loads((output / scope / "test.json").read_text())
+            if scope == "company":
+                assert "high_volume" not in report["checks"] and report["critical_segments"] == {}
+            candidate = report["horizon_comparison"]["7-12"]["seasonal_naive"]["candidate"]
+            assert candidate["observations"] == 6
+        with pytest.raises(FileExistsError):
+            main()
+        return
     monkeypatch.setattr(sys, "argv", ["sealed_backtest", "select", *args])
     main()
     assert not (output / "test.json").exists()
+    if mode == "xgboost":
+        validation = json.loads((output / "validation.json").read_bytes())
+        assert set(validation["comparison"]) == set(experiment["candidates"])
     monkeypatch.setattr(sys, "argv", ["sealed_backtest", "test", *args])
     main()
     result = json.loads((output / "test.json").read_bytes())
@@ -266,6 +315,10 @@ def test_sealed_runner_keeps_test_separate_and_consumes_receipt(
     assert result["promotion"].startswith("blocked")
     assert len(result["largest_errors_by_month"]) == 12
     assert "1" in result["intervals"]
+    if mode != "rolling_origin":
+        result_7_to_12 = result["horizon_comparison"]["7-12"]["seasonal_naive"]["candidate"]
+        assert result_7_to_12["observations"] == 6
+        assert result["horizon_comparison"]["1-12"] == result["comparison"]
     result_receipt = json.loads((output / "test-result-receipt.json").read_bytes())
     assert (
         result_receipt["report_sha256"]
@@ -347,6 +400,54 @@ def test_plan_uses_latest_window_and_ledger_rejects_another_mode(experiment, tmp
     claim_test_period(tmp_path, plan, "a" * 64)
     with pytest.raises(FileExistsError, match="overlaps"):
         claim_test_period(tmp_path, {**plan, "experiment_id": "monthly"}, "b" * 64)
+
+
+def test_fiscal_plan_keeps_december_origin_when_newer_months_exist(experiment):
+    from app.model_series import Snapshot
+    from app.prepare_experiment_v2 import make_plan
+
+    complete = [*experiment["data"]["complete_months"], "2022-12", "2023-01"]
+    snapshot = Snapshot(
+        frozenset(complete), frozenset(), {"product": {"p": dict.fromkeys(complete[:12], 10_000)}}
+    )
+    plan = make_plan(
+        experiment,
+        snapshot,
+        {"canonical_sha256": "a" * 64},
+        "b" * 64,
+        "synthetic-aligned",
+        "fixture",
+    )
+    assert plan["windows"]["test"] == {"start": "2021-12", "end": "2022-11"}
+    assert readiness(plan, REGISTRY) == []
+
+
+def test_sealed_xgboost_scores_same_rows_without_using_scoring_sales(experiment):
+    pytest.importorskip("xgboost")
+    from app.model_series import Snapshot
+    from app.pooled_experiment import SEALED_XGBOOST
+    from app.sealed_backtest import _rows, verify_candidate_support
+
+    methods = ("seasonal_naive", *SEALED_XGBOOST)
+    experiment.update(candidates=list(methods), feature_version="baselines-xgboost-v2.1")
+    verify_candidate_support(experiment)
+    months = experiment["data"]["complete_months"]
+    history = {month: (index + 1) * 10_000 for index, month in enumerate(months)}
+    changed = {
+        month: (amount if month <= "2020-11" else amount * 10) for month, amount in history.items()
+    }
+
+    def predictions(values):
+        snapshot = Snapshot(frozenset(months), frozenset(), {"product": {"p": values}})
+        return _rows(snapshot, {"entities": ["p"]}, experiment, "validation", methods)
+
+    first, second = predictions(history), predictions(changed)
+    for method in methods:
+        assert len(first[method]) == len(second[method]) == 12
+        assert [row.prediction for row in first[method]] == [
+            row.prediction for row in second[method]
+        ]
+        assert [row.actual for row in first[method]] != [row.actual for row in second[method]]
 
 
 def test_refit_bundle_writes_verified_models_once(experiment, tmp_path):

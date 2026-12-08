@@ -7,6 +7,7 @@ import json
 import re
 from collections.abc import Callable
 from dataclasses import asdict
+from datetime import date
 from typing import Annotated, Literal
 
 import psycopg
@@ -34,18 +35,23 @@ class Source(MetadataModel):
     license: str | None = None
     adapter_version: str | None = None
     exclusion_manifest: JsonValue = None
+    series_source_id: Annotated[str, Field(pattern=r"^[a-zA-Z0-9_.-]{1,128}$")] | None = None
 
 
 class Coverage(MetadataModel):
     complete_months: list[Month]
     partial_months: list[Month]
     unknown_months: list[Month]
+    partial_complete_through: dict[Month, date] = Field(default_factory=dict)
 
     @model_validator(mode="after")
     def distinct_months(self):
         months = self.complete_months + self.partial_months + self.unknown_months
         if len(months) != len(set(months)):
             raise ValueError("Coverage months must be distinct")
+        for month, through in self.partial_complete_through.items():
+            if month not in self.partial_months or through.isoformat()[:7] != month:
+                raise ValueError("Partial coverage date must belong to its declared partial month")
         return self
 
 
@@ -110,7 +116,12 @@ def _reject(connect, digest, *issues):
 
 
 def _claim_key(connection, key, metadata):
-    normalized = json.dumps(metadata.model_dump(mode="json"), sort_keys=True, separators=(",", ":"))
+    payload = metadata.model_dump(mode="json")
+    if not metadata.coverage.partial_complete_through:
+        payload["coverage"].pop("partial_complete_through")
+    if metadata.source.series_source_id is None:
+        payload["source"].pop("series_source_id")
+    normalized = json.dumps(payload, sort_keys=True, separators=(",", ":"))
     fingerprint = hashlib.sha256(normalized.encode("utf-8")).hexdigest()
     inserted = connection.execute(
         """
@@ -147,7 +158,7 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
             metadata.currency,
             metadata.date_convention,
             Jsonb(metadata.source.model_dump()),
-            Jsonb(metadata.coverage.model_dump()),
+            Jsonb(metadata.coverage.model_dump(mode="json", exclude_defaults=True)),
         ),
     ).fetchone()
     if inserted is None:

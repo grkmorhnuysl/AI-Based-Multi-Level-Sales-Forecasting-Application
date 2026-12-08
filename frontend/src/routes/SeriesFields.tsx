@@ -6,6 +6,42 @@ import { Notice, QueryNotice } from "./Notice";
 export const scopeLabels = { company: "Şirket", country: "Ülke", product: "Ürün", customer: "Müşteri" };
 export type Scope = keyof typeof scopeLabels;
 
+interface SeriesCoverage {
+  observed_series: number;
+  eligible_series: number;
+  insufficient_covered_months: number;
+  insufficient_nonzero_months: number;
+  missing_identifier_rows: number;
+  required_covered_months: number;
+  required_nonzero_months: number;
+}
+
+const count = new Intl.NumberFormat("tr-TR");
+
+export function SeriesCoverageSummary({ dataset, scope, fitEnd }: {
+  dataset: string; scope: Scope; fitEnd?: string;
+}) {
+  const query = useQuery<SeriesCoverage>(fitEnd
+    ? `/datasets/${encodeURIComponent(dataset)}/series-coverage?` + new URLSearchParams({
+      scope, cutoff: fitEnd.slice(0, 7) + "-01",
+    }) : null);
+  if (!fitEnd) return null;
+  const coverage = query?.data;
+  return <section aria-label="Tahmin kapsamı ve uygunluk">
+    <QueryNotice query={query} loading="Tahmin kapsamı hesaplanıyor…" />
+    {coverage && <details className="more-options">
+      <summary>Tahmin kapsamı · {count.format(coverage.eligible_series)} / {count.format(coverage.observed_series)} uygun seri</summary>
+      <p>{fitEnd.slice(0, 7)} eğitim kesiminde gözlenen {scopeLabels[scope].toLocaleLowerCase("tr-TR")} serileri.</p>
+      <ul>
+        <li>{coverage.required_covered_months} tam ay eşiğinin altında {count.format(coverage.insufficient_covered_months)} seri</li>
+        <li>{coverage.required_nonzero_months} satışlı tam ay eşiğinin altında {count.format(coverage.insufficient_nonzero_months)} seri</li>
+        {coverage.missing_identifier_rows > 0 && <li>Kimliği eksik {count.format(coverage.missing_identifier_rows)} satış satırı</li>}
+      </ul>
+      <p className="form-hint">Bir seri iki koşulda da sayılabilir. Uygunluk, bu kapsamdaki geçmiş veriyi ölçer.</p>
+    </details>}
+  </section>;
+}
+
 interface EntityPage {
   items: { entity_id: string; label: string }[];
 }
@@ -34,12 +70,13 @@ export function TargetField({ revenueOnly = false }: { revenueOnly?: boolean }) 
   </label>;
 }
 
-export function SeriesFields({ initialDataset, initialScope, initialEntity, history, onSeriesChange }: {
+export function SeriesFields({ initialDataset, initialScope, initialEntity, history, onSeriesChange, onDatasetChange }: {
   initialDataset?: string | null;
   initialScope?: string | null;
   initialEntity?: string | null;
   history?: boolean;
   onSeriesChange?: () => void;
+  onDatasetChange?: (dataset: string) => void;
 }) {
   const [dataset, setDataset] = useState(initialDataset ?? "");
   const [scope, setScope] = useState<Scope>(
@@ -56,6 +93,7 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
     {history ? <input name="dataset" type="hidden" value={dataset} /> : <label>Dataset kimliği
       <input name="dataset" value={dataset} onChange={(event) => {
         setDataset(event.target.value);
+        onDatasetChange?.(event.target.value.trim());
         setEntity("");
         onSeriesChange?.();
       }} required />
@@ -98,7 +136,9 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
   const response = useQuery<SavedForecasts>("/forecast-runs?" + params);
 
   return <section className="panel">
-    <form className="form" onSubmit={(event) => {
+    <details className="more-options">
+      <summary>Tahminleri filtrele</summary>
+      <form className="form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
       setOffset(0);
@@ -116,16 +156,16 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
         <select name="target"><option value="">Tümü</option><option value="revenue">Ciro</option><option value="quantity">Miktar</option></select>
       </label>
       <button>Filtrele</button>
-    </form>
+      </form>
+    </details>
     <QueryNotice query={response} loading="Kayıtlar alınıyor…" />
     {response?.data && <>
       {response.data.items.length === 0 ? <Notice kind="empty">Bu filtreye uyan tahmin bulunamadı.</Notice> :
         <div className="table-scroll" role="region" aria-label="Tahmin sonuçları" tabIndex={0}><table>
           <caption>Kaydedilen tahmin çalışmaları</caption>
-          <thead><tr><th>Kapsam</th><th>Veri kümesi</th><th>Hedef</th><th>Mali başlangıç</th><th>Tahmin</th></tr></thead>
+          <thead><tr><th>Kapsam</th><th>Hedef</th><th>Başlangıç</th><th>Tahmin</th></tr></thead>
           <tbody>{response.data.items.map((item) => <tr key={item.id}>
             <td>{scopeLabels[item.scope]}{item.entity_id && " · " + item.entity_id}</td>
-            <td className="identifier">{item.dataset_id}</td>
             <td>{item.target === "revenue" ? "Ciro" : "Miktar"}</td>
             <td>{item.fiscal_start}</td>
             <td><Link to={"/forecast/" + item.id}>Aç</Link></td>

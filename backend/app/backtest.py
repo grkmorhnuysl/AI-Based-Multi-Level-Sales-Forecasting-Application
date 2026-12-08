@@ -18,7 +18,9 @@ def complete_training_cohort(snapshot, scope, entities, start, end):
     return cohort
 
 
-def fixed_origin_rows(snapshot, scope, entities, fit, scoring, predict, *, experiment_id):
+def fixed_origin_rows(
+    snapshot, scope, entities, fit, scoring, predict, *, experiment_id, pooled_predict=None
+):
     months = future_months(fit["end"], scoring["horizon"])
     if not months or (months[0], months[-1]) != (scoring["start"], scoring["end"]):
         raise ValueError("Expected a complete scoring window immediately after fit")
@@ -29,9 +31,14 @@ def fixed_origin_rows(snapshot, scope, entities, fit, scoring, predict, *, exper
     rows = {}
     methods = None
     cohort = complete_training_cohort(snapshot, scope, entities, fit["start"], fit["end"])
+    pooled = pooled_predict(cohort, months) if pooled_predict is not None else {}
+    if any(set(forecasts) != set(cohort) for forecasts in pooled.values()):
+        raise ValueError("Pooled methods must forecast every frozen cohort member")
     for entity, training in cohort.items():
         source = snapshot.series[scope][entity]
-        forecasts = predict(training, len(months))
+        forecasts = predict(training, len(months)) | {
+            method: predictions[entity] for method, predictions in pooled.items()
+        }
         if not forecasts or (methods is not None and forecasts.keys() != methods):
             raise ValueError("Every entity must have the same forecast methods")
         methods = forecasts.keys()

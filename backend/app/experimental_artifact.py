@@ -47,10 +47,13 @@ def build_artifact(experiment, registry, seal, report, training):
     payload = seal["payload"]
     selected = payload["selected"]
     checks = report.get("checks", {})
+    required_checks = (
+        CHECKS - {"high_volume", "sparse"} if experiment["scope"] == "company" else CHECKS
+    )
     if (
         report.get("selection_sha256") != seal["sha256"]
         or report.get("promotion") != "blocked_pending_release_review"
-        or set(checks) != CHECKS
+        or set(checks) != required_checks
         or any(passed is not True for passed in checks.values())
         or payload["fitted_parameters"]
         or selected not in CANDIDATES

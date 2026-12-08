@@ -177,6 +177,62 @@ def monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff
     }
 
 
+def series_coverage(connection, dataset_id, scope, cutoff):
+    if scope not in {"company", *DIMENSIONS}:
+        raise SeriesError(400, "InvalidFilter", "Unknown scope")
+    coverage, _ = _dataset(connection, dataset_id)
+    complete = sorted(month for month in coverage["complete_months"] if month <= _month_key(cutoff))
+    through = cutoff.replace(day=monthrange(cutoff.year, cutoff.month)[1])
+    dimension = (
+        sql.SQL("'company'::text") if scope == "company" else sql.Identifier(DIMENSIONS[scope])
+    )
+    observed, eligible, short_covered, short_nonzero, missing_rows = connection.execute(
+        sql.SQL(
+            """
+            WITH by_month AS (
+                SELECT {dimension} AS entity, to_char(sale_date, 'YYYY-MM') AS month,
+                       count(*) AS rows
+                FROM sale WHERE dataset_id = %s AND sale_date <= %s GROUP BY 1, 2
+            ), by_entity AS (
+                SELECT entity, min(month) AS first_month, sum(rows) AS rows,
+                       count(*) FILTER (WHERE month = ANY(%s)) AS nonzero
+                FROM by_month GROUP BY entity
+            ), eligibility AS (
+                SELECT entity, rows, nonzero, (
+                    SELECT count(*) FROM unnest(%s::text[]) AS month WHERE month >= first_month
+                ) AS covered FROM by_entity
+            )
+            SELECT count(entity), count(entity) FILTER (WHERE covered >= %s AND nonzero >= %s),
+                   count(entity) FILTER (WHERE covered < %s),
+                   count(entity) FILTER (WHERE nonzero < %s),
+                   coalesce(sum(rows) FILTER (WHERE entity IS NULL), 0)::bigint
+            FROM eligibility
+            """
+        ).format(dimension=dimension),
+        (
+            dataset_id,
+            through,
+            complete,
+            complete,
+            REQUIRED_MONTHS,
+            REQUIRED_NONZERO_MONTHS,
+            REQUIRED_MONTHS,
+            REQUIRED_NONZERO_MONTHS,
+        ),
+    ).fetchone()
+    return {
+        "scope": scope,
+        "cutoff": cutoff,
+        "observed_series": observed,
+        "eligible_series": eligible,
+        "insufficient_covered_months": short_covered,
+        "insufficient_nonzero_months": short_nonzero,
+        "missing_identifier_rows": missing_rows,
+        "required_covered_months": REQUIRED_MONTHS,
+        "required_nonzero_months": REQUIRED_NONZERO_MONTHS,
+    }
+
+
 def list_entities(connection, dataset_id, scope, query, offset, limit):
     if scope not in DIMENSIONS:
         raise SeriesError(400, "InvalidFilter", "Expected country, product or customer scope")

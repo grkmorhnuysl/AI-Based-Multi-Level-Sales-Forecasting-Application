@@ -53,6 +53,14 @@ def number(value):
     return type(value) in (int, float) and math.isfinite(value) and value >= 0
 
 
+def latest_fiscal_end(complete):
+    """Return the latest November ending a fully covered December–November year."""
+    return max(
+        (end for end in complete if end % 12 == 10 and set(range(end - 11, end + 1)) <= complete),
+        default=None,
+    )
+
+
 def readiness(experiment, seen_registry):
     """Reject malformed plans; return reasons a valid draft cannot open a test.
 
@@ -201,7 +209,11 @@ def readiness(experiment, seen_registry):
         )
     if test & seen:
         blockers.append("test_period_already_seen")
-    if complete and max(test) != max(complete):
+    if e["mode"] == "fixed_origin":
+        require(min(test) % 12 == 11, "Annual test must start in December")
+        if max(test) != latest_fiscal_end(complete):
+            blockers.append("test_is_not_latest_complete_fiscal_year")
+    elif complete and max(test) != max(complete):
         blockers.append("test_is_not_latest_twelve_complete_months")
     return blockers
 
