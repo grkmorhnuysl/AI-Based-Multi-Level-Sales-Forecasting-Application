@@ -98,7 +98,9 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
   const response = useQuery<SavedForecasts>("/forecast-runs?" + params);
 
   return <section className="panel">
-    <form className="form" onSubmit={(event) => {
+    <details className="more-options">
+      <summary>Tahminleri filtrele</summary>
+      <form className="form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);
       setOffset(0);
@@ -116,16 +118,16 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
         <select name="target"><option value="">Tümü</option><option value="revenue">Ciro</option><option value="quantity">Miktar</option></select>
       </label>
       <button>Filtrele</button>
-    </form>
+      </form>
+    </details>
     <QueryNotice query={response} loading="Kayıtlar alınıyor…" />
     {response?.data && <>
       {response.data.items.length === 0 ? <Notice kind="empty">Bu filtreye uyan tahmin bulunamadı.</Notice> :
         <div className="table-scroll" role="region" aria-label="Tahmin sonuçları" tabIndex={0}><table>
           <caption>Kaydedilen tahmin çalışmaları</caption>
-          <thead><tr><th>Kapsam</th><th>Veri kümesi</th><th>Hedef</th><th>Mali başlangıç</th><th>Tahmin</th></tr></thead>
+          <thead><tr><th>Kapsam</th><th>Hedef</th><th>Başlangıç</th><th>Tahmin</th></tr></thead>
           <tbody>{response.data.items.map((item) => <tr key={item.id}>
             <td>{scopeLabels[item.scope]}{item.entity_id && " · " + item.entity_id}</td>
-            <td className="identifier">{item.dataset_id}</td>
             <td>{item.target === "revenue" ? "Ciro" : "Miktar"}</td>
             <td>{item.fiscal_start}</td>
             <td><Link to={"/forecast/" + item.id}>Aç</Link></td>

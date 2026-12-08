@@ -30,6 +30,19 @@ def counts(database):
     ).fetchone()
 
 
+def test_selecting_ready_dataset_reuses_snapshot(client, database):
+    assert "company-demo" in client.get("/api/v1/datasets/ready").json()["items"]
+    path = "/api/v1/datasets/ready/company-demo"
+    selected = client.post(path)
+    assert selected.status_code == 200
+    dataset_id = selected.json()["dataset_id"]
+    assert client.post(path).json() == {"dataset_id": dataset_id}
+    details = client.get(f"/api/v1/datasets/{dataset_id}").json()
+    assert details["sale_count"] > 0
+    assert counts(database) == (1, details["sale_count"])
+    assert client.post("/api/v1/datasets/ready/unknown").status_code == 404
+
+
 def test_successful_import_and_replay(client, database):
     response = submit(client, VALID)
     assert response.status_code == 201

@@ -1,0 +1,196 @@
+import { useState, type FormEvent } from "react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { errorMessage, request } from "../api";
+import { useActiveDataset } from "./ActiveDataset";
+import { Notice } from "./Notice";
+
+interface Estimate {
+  month: string;
+  sales_through: string;
+  currency: string;
+  minor_unit_scale: number;
+  metrics: { wape_percent: number | null; bias_percent: number | null } | null;
+  products: {
+    product: string;
+    observed_units: number;
+    remaining_forecast_units: number;
+    forecast_units: number;
+    actual_units?: number;
+  }[];
+}
+
+const PAGE_SIZE = 15;
+const dateLabel = (value: string, options: Intl.DateTimeFormatOptions) =>
+  new Intl.DateTimeFormat("tr-TR", { ...options, timeZone: "UTC" }).format(new Date(value));
+const percent = (value: number) => new Intl.NumberFormat("tr-TR", {
+  style: "percent", maximumFractionDigits: 2,
+}).format(value / 100);
+
+export function Day21Revenue() {
+  const { dataset } = useActiveDataset();
+  const [params] = useSearchParams();
+  const { state } = useLocation();
+  const requestedMonth = params.get("month") ?? "";
+  const initialMonth = /^[0-9]{4}-(0[1-9]|1[0-2])$/.test(requestedMonth) ? requestedMonth : "";
+  const confirmed = initialMonth !== "" && state?.dataset === dataset && state?.confirmedMonth === initialMonth;
+  return <section className="workspace month-update" aria-labelledby="month-update-title">
+    <h1 id="month-update-title">Ay sonu ciro tahmini</h1>
+    <p className="month-update-intro">
+      Ay başında bir tahmin hazırladıysan, ilk 21 günün satışlarını kullanarak o tahmini güncelleyebilirsin.
+    </p>
+    {dataset ? <RevenueForm key={dataset + initialMonth} dataset={dataset} initialMonth={initialMonth} confirmed={confirmed} /> : <div className="panel">
+      <h2>Satış verisi gerekli</h2>
+      <p>Önce güncellemede kullanılacak satış verisini seç.</p>
+      <Link className="button" to="/">Veri seç</Link>
+    </div>}
+  </section>;
+}
+
+function RevenueForm({ dataset, initialMonth, confirmed }: { dataset: string; initialMonth: string; confirmed: boolean }) {
+  const [month, setMonth] = useState(initialMonth);
+  const [salesConfirmed, setSalesConfirmed] = useState(confirmed);
+  const [result, setResult] = useState<Estimate | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+  const cutoffLabel = month ? dateLabel(`${month}-21`, { day: "numeric", month: "long" }) : null;
+  const template = `month,product,forecast_units\n${month || "2011-11"},URUN-001,1000000\n`;
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    form.set("complete_through", `${month}-21`);
+    setPending(true);
+    setResult(null);
+    setError("");
+    try {
+      setResult(await request<Estimate>(`/datasets/${dataset}/day21-revenue`, {
+        method: "POST", body: form,
+      }));
+    } catch (problem) {
+      setError(errorMessage(problem));
+    } finally {
+      setPending(false);
+    }
+  }
+
+  return <>
+    <div className="panel month-update-panel">
+      <h2>Tahmini hazırla</h2>
+      <form className="form month-update-form" onSubmit={submit}>
+        <fieldset disabled={pending}>
+          <label>Tahmin edilecek ay
+            <input name="month" type="month" min="0002-01" max="9998-12" value={month} required
+              onChange={(event) => { setMonth(event.target.value); setSalesConfirmed(false); setResult(null); setError(""); }} />
+          </label>
+          <div>
+            <label>Ay başı tahmin dosyası
+              <input name="baseline" type="file" accept=".csv,text/csv" required
+                aria-describedby="month-update-file-hint" onChange={() => { setResult(null); setError(""); }} />
+            </label>
+            <p className="month-update-hint" id="month-update-file-hint">
+              Ay başlamadan hazırlanmış ürün tahminlerini CSV olarak yükleyin.
+            </p>
+            <details className="month-update-format">
+              <summary>CSV örneği ve dosya biçimi</summary>
+              <p>Her ürün için bir satır girin. Örnekteki 1000000 değeri 100 £ anlamına gelir.</p>
+              <pre>{template.trim()}</pre>
+              <a href={`data:text/csv;charset=utf-8,${encodeURIComponent(template)}`}
+                download="ay-basi-tahmin-ornegi.csv">Örnek CSV’yi indir</a>
+            </details>
+          </div>
+          <label className="month-update-check">
+            <input type="checkbox" checked={salesConfirmed} onChange={(event) => setSalesConfirmed(event.target.checked)} required />
+            <span>{cutoffLabel ? `Satış verisi ${cutoffLabel} dahil eksiksiz.` :
+              "Seçilen ayın ilk 21 gününe ait satış verisi eksiksiz."}</span>
+          </label>
+          <button disabled={pending}>{pending ? "Hesaplanıyor…" : "Tahmini hesapla"}</button>
+        </fieldset>
+      </form>
+      {pending && <Notice kind="loading">Satışlar ve ürün tahminleri işleniyor.</Notice>}
+      {error && <Notice kind="failed">{error}</Notice>}
+    </div>
+    {result && <RevenueResults estimate={result} />}
+  </>;
+}
+
+function RevenueResults({ estimate }: { estimate: Estimate }) {
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(1);
+  const formatter = new Intl.NumberFormat("tr-TR", { style: "currency", currency: estimate.currency });
+  const money = (value: number) => formatter.format(value / estimate.minor_unit_scale);
+  const totals = estimate.products.reduce((sum, row) => ({
+    observed: sum.observed + row.observed_units,
+    remaining: sum.remaining + row.remaining_forecast_units,
+    forecast: sum.forecast + row.forecast_units,
+    actual: sum.actual + (row.actual_units ?? 0),
+  }), { observed: 0, remaining: 0, forecast: 0, actual: 0 });
+  const month = dateLabel(`${estimate.month}-01`, { month: "long", year: "numeric" });
+  const through = dateLabel(estimate.sales_through, { day: "numeric", month: "long" });
+  const share = totals.forecast ? 100 * totals.observed / totals.forecast : 0;
+  const filtered = estimate.products.filter((row) => row.product.toLowerCase().includes(query.trim().toLowerCase()));
+  const pages = Math.ceil(filtered.length / PAGE_SIZE);
+  const first = (page - 1) * PAGE_SIZE;
+  const bias = estimate.metrics?.bias_percent;
+  const biasText = bias == null ? "Hesaplanamadı" :
+    bias === 0 ? "Sapma yok" : `${percent(Math.abs(bias))} ${bias < 0 ? "düşük" : "yüksek"}`;
+
+  return <div className="month-update-results">
+    <section className="panel month-update-panel month-update-result" aria-labelledby="month-result-title">
+      <h2 id="month-result-title">{month} sonucu</h2>
+      <p className="month-update-hint">{through} kapanışı · Yüklenen tahmindeki {estimate.products.length} ürün</p>
+      <div className="month-update-total" role="status">
+        <span>Beklenen ay sonu cirosu</span>
+        <strong>{money(totals.forecast)}</strong>
+      </div>
+      {totals.forecast > 0 && <div className="month-update-bar" aria-hidden="true">
+        <span style={{ width: `${share}%` }} />
+      </div>}
+      <dl className="month-update-breakdown">
+        <div><dt><i className="month-update-dot observed" />İlk 21 gün gerçekleşen</dt>
+          <dd>{money(totals.observed)}</dd></div>
+        <div><dt><i className="month-update-dot remaining" />Ayın kalanı için tahmin</dt>
+          <dd>{money(totals.remaining)}</dd></div>
+      </dl>
+      {estimate.metrics ? <div className="month-update-review">
+        <h3>Ay kapanışıyla karşılaştırma</h3>
+        <dl className="summary">
+          <div><dt>Gerçekleşen toplam</dt><dd>{money(totals.actual)}</dd></div>
+          <div><dt>Ürün tahmin hatası</dt><dd>{estimate.metrics.wape_percent == null ?
+            "Hesaplanamadı" : percent(estimate.metrics.wape_percent)}</dd></div>
+          <div><dt>Toplam tahmin sapması</dt><dd>{biasText}</dd></div>
+        </dl>
+        <p className="month-update-hint">Ürün tahmin hatası (WAPE) küçüldükçe tahminler gerçekleşen değerlere yaklaşır.</p>
+      </div> : <p className="month-update-hint">Tahmin hatası ayın satışları tamamlandığında hesaplanabilir.</p>}
+    </section>
+    <section className="panel month-update-panel" aria-labelledby="product-results-title">
+      <h2 id="product-results-title">Ürün ayrıntıları</h2>
+      <label className="month-update-search">Ürün kodu
+        <input type="search" placeholder="Örn. 85048" value={query}
+          onChange={(event) => { setQuery(event.target.value); setPage(1); }} />
+      </label>
+      {filtered.length ? <>
+        <div className="table-scroll"><table className="month-update-table" aria-labelledby="product-results-title">
+          <thead><tr>
+            <th scope="col">Ürün</th><th scope="col">İlk 21 gün</th>
+            <th scope="col">Kalan tahmin</th><th scope="col">Ay sonu tahmini</th>
+            {estimate.metrics && <th scope="col">Gerçekleşen ay sonu</th>}
+          </tr></thead>
+          <tbody>{filtered.slice(first, first + PAGE_SIZE).map((row) => <tr key={row.product}>
+            <th scope="row">{row.product}</th>
+            <td>{money(row.observed_units)}</td>
+            <td>{money(row.remaining_forecast_units)}</td>
+            <td>{money(row.forecast_units)}</td>
+            {estimate.metrics && <td>{row.actual_units === undefined ? "—" : money(row.actual_units)}</td>}
+          </tr>)}</tbody>
+        </table></div>
+        <div className="month-update-pagination">
+          <span aria-live="polite">{first + 1}–{Math.min(first + PAGE_SIZE, filtered.length)} / {filtered.length} ürün</span>
+          {pages > 1 && <div className="actions">
+            <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Önceki</button>
+            <button type="button" disabled={page === pages} onClick={() => setPage(page + 1)}>Sonraki</button>
+          </div>}
+        </div>
+      </> : <Notice kind="empty">Bu koda uyan ürün bulunamadı.</Notice>}
+    </section>
+  </div>;
+}

@@ -56,8 +56,24 @@ interface ForecastRun extends Run {
   total_horizon: number;
   fiscal_start: string;
   currency: string;
+  provenance?: { algorithm?: string } | null;
   points: { target_month: string; value: string }[] | null;
 }
+
+const forecastMethods: Record<string, { name: string; explanation: string }> = {
+  seasonal_naive: {
+    name: "Geçen yılın aynı ayı",
+    explanation: "Model son 12 tam ayın cirosunu aynı ay sırasıyla tekrar eder. Trend veya büyüme tahmini eklemez.",
+  },
+  naive: {
+    name: "Son tam ay",
+    explanation: "Model son tam ayın cirosunu her tahmin ayı için kullanır.",
+  },
+  median_12: {
+    name: "Son 12 ayın ortanca cirosu",
+    explanation: "Model son 12 tam ayın ortanca cirosunu her tahmin ayı için kullanır.",
+  },
+};
 
 const money = new Intl.NumberFormat("tr-TR", {
   style: "currency", currency: "GBP", maximumFractionDigits: 4,
@@ -68,6 +84,20 @@ const coverageLabels = { complete: "Tam", partial: "Kısmi", unknown: "Bilinmiyo
 
 function Page({ title, children }: { title: string; children: ReactNode }) {
   return <section className="workspace"><h1>{title}</h1>{children}</section>;
+}
+
+function MoreOptions({ title, children }: { title: string; children: ReactNode }) {
+  return <details className="more-options">
+    <summary>{title}</summary>
+    <div className="form">{children}</div>
+  </details>;
+}
+
+function ChooseData({ children }: { children: ReactNode }) {
+  return <div className="panel guide-panel">
+    <p>{children}</p>
+    <Link className="button" to="/">Veri seç</Link>
+  </div>;
 }
 
 function ActionError({ error }: { error: Error | null }) {
@@ -103,12 +133,54 @@ function useAction<T>() {
   return { busy, error, execute };
 }
 
+const readyDatasets = [
+  { id: "company-demo", name: "Şirket demosu", description: "Uygulamayı öğrenmek için küçük bir örnek satış dosyası.", action: "Demoyla başla" },
+  { id: "online-retail-ii", name: "Online Retail II", description: "Gerçek mağaza satışlarını incele. İlk açılış biraz sürebilir.", action: "Gerçek satışları aç" },
+] as const;
+
+export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void }) {
+  const query = useQuery<{ items: string[] }>("/datasets/ready");
+  const action = useAction<{ dataset_id: string }>();
+  const [opening, setOpening] = useState<string | null>(null);
+  const { selectDataset } = useActiveDataset();
+  const navigate = useNavigate();
+  const available = readyDatasets.filter((item) => query?.data?.items.includes(item.id));
+
+  async function openDataset({ id, name }: (typeof readyDatasets)[number]) {
+    setOpening(id);
+    const selected = await action.execute(() => request("/datasets/ready/" + id, { method: "POST" }));
+    if (selected) {
+      selectDataset(selected.dataset_id, name);
+      if (onOpen) onOpen(selected.dataset_id);
+      else navigate(historyUrl(selected.dataset_id));
+    }
+  }
+
+  return <section aria-label="Hazır veri setleri">
+    <QueryNotice query={query} loading="Hazır veri setleri yükleniyor…" />
+    {query?.data && !available.length && <p>Hazır veri seti bulunamadı.</p>}
+    {available.length > 0 && <div className="ready-datasets">
+      {available.map((item) => <article className="panel ready-dataset" key={item.id}>
+        <h2>{item.name}</h2>
+        <p>{item.description}</p>
+        <button className={item.id === "company-demo" ? undefined : "secondary-button"} type="button"
+          disabled={action.busy} onClick={() => void openDataset(item)}>
+          {action.busy && opening === item.id ? "Açılıyor…" : item.action}
+        </button>
+      </article>)}
+    </div>}
+    {action.busy && <Notice kind="loading">Veri seti hazırlanıyor…</Notice>}
+    <ActionError error={action.error} />
+  </section>;
+}
+
 export function Overview() {
-  return <Page title="Şirket satış tahmini">
-    <p>Canonical satış dosyasını yükleyin, aylık cironuzu inceleyin ve mali yıl tahmini oluşturun.</p>
-    <div className="panel actions">
-      <Link className="button" to="/upload">Veri yükle</Link>
-      <Link to="/saved-forecasts">Kayıtlı tahmini aç</Link>
+  return <Page title="Hangi satış verisiyle başlayalım?">
+    <p className="page-intro">Bir veri seti seç. Geçmiş satışları gördükten sonra gelecek 12 ay için tahmin oluşturabilirsin.</p>
+    <ReadyDatasets />
+    <div className="page-links actions">
+      <Link to="/upload">Kendi satış dosyamı yükle</Link>
+      <Link to="/saved-forecasts">Kayıtlı tahminlere bak</Link>
     </div>
   </Page>;
 }
@@ -128,13 +200,14 @@ export function Upload() {
       return request<ImportResult>("/datasets/import", { method: "POST", body: fields });
     });
     if (imported) {
-      selectDataset(imported.dataset_id);
+      selectDataset(imported.dataset_id, "Yüklediğin satış verisi");
       setResult(imported);
     }
   }
   const details = action.error instanceof ApiError ? action.error.details : undefined;
   const validationFailed = action.error instanceof ApiError && action.error.code === "ValidationFailure";
   return <Page title="Veri yükleme">
+    <p className="page-intro">Satışları içeren CSV dosyasını ve aynı veriye ait JSON bilgi dosyasını seç.</p>
     <form className="panel form" onSubmit={handleSubmit}>
       <label>Canonical satış CSV <input name="file" type="file" accept=".csv,text/csv" required /></label>
       <label>Metadata JSON <input name="metadata" type="file" accept=".json,application/json" required /></label>
@@ -147,6 +220,7 @@ export function Upload() {
       </ul>}
       {details?.dataset_id && <Link to={historyUrl(details.dataset_id)}>Mevcut veriyi aç</Link>}
     </form>
+    <Link to="/">Hazır bir veri setiyle başla</Link>
     {result && <div className="panel">
       <Notice kind="completed">{counts.format(result.committed_count)} satış kaydedildi.</Notice>
       <Link className="button" to={historyUrl(result.dataset_id)}>Satış geçmişini aç</Link>
@@ -184,17 +258,23 @@ export function History() {
   const dataset = useQuery<Dataset>(id ? "/datasets/" + encodeURIComponent(id) : null);
   const details = dataset?.data;
   return <Page title="Satış geçmişi">
-    <Lookup label="Dataset kimliği" action={(key) => setParams({ dataset: key })} />
+    {!id && <ChooseData>Aylık satışları görmek için önce bir veri seti seç.</ChooseData>}
     {id && <QueryNotice query={dataset} loading="Veri yükleniyor…" />}
-    {details && <div className="panel">
+    {details && <div className="panel guide-panel">
+      <h2>{active.datasetLabel ?? "Satış kayıtları"}</h2>
       <dl className="summary">
-        <div><dt>Dataset</dt><dd>{details.id}</dd></div>
-        <div><dt>Satış satırı</dt><dd>{counts.format(details.sale_count)}</dd></div>
-        <div><dt>Tam ay</dt><dd>{details.coverage.complete_months.length}</dd></div>
+        <div><dt>Satış kaydı</dt><dd>{counts.format(details.sale_count)}</dd></div>
+        <div><dt>Verisi eksiksiz ay</dt><dd>{details.coverage.complete_months.length}</dd></div>
       </dl>
-      <Link className="button" to={"/training?dataset=" + details.id}>Model eğitimine geç</Link>
+      <div className="actions">
+        <Link className="button" to={"/forecast-guide?" + new URLSearchParams({ dataset: details.id })}>Uygun tahmin yöntemini seç</Link>
+        <Link to="/">Başka veri seç</Link>
+      </div>
     </div>}
     {details?.first_sale && <HistorySeries key={details.id} dataset={details} />}
+    <MoreOptions title="Veri kimliğiyle aç">
+      <Lookup label="Veri seti kimliği" action={(key) => setParams({ dataset: key })} />
+    </MoreOptions>
   </Page>;
 }
 
@@ -217,7 +297,8 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
   const quantity = filters.target === "quantity";
   const targetLabel = quantity ? "Miktar" : "Ciro";
   return <>
-    <form className="panel form" onSubmit={(event) => {
+    <MoreOptions title="Satışları filtrele">
+    <form className="form" onSubmit={(event) => {
       event.preventDefault();
       const fields = new FormData(event.currentTarget);
       const { scope, target, entity_id } = seriesPayload(fields);
@@ -232,12 +313,13 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
       <label>Bitiş ayı <input name="end" type="month" defaultValue={filters.end} required /></label>
       <button>Satış geçmişini filtrele</button>
     </form>
+    </MoreOptions>
     <QueryNotice query={history} loading="Satış geçmişi yükleniyor…" />
     {history?.data?.points.length === 0 && <Notice kind="empty">Bu filtreye uyan satış geçmişi bulunamadı.</Notice>}
     {!!history?.data?.points.length && <div className="panel table-scroll" role="region" aria-label="Satış geçmişi sonuçları" tabIndex={0}>
       <table>
         <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
-        <thead><tr><th>Ay</th><th>Ay durumu</th><th>{targetLabel}</th></tr></thead>
+      <thead><tr><th>Ay</th><th>Veri durumu</th><th>{targetLabel}</th></tr></thead>
         <tbody>{history.data.points.map((point) => <tr key={point.month}>
           <td>{point.month.slice(0, 7)}</td><td>{coverageLabels[point.coverage]}</td>
           <td>{point.actual === null ? "—" : (quantity ? counts : money).format(Number(point.actual))}</td>
@@ -301,25 +383,36 @@ export function Training() {
       navigate("/training/" + created.id);
     }
   }
-  return <Page title="Model eğitimi">
-    {!id && <form className="panel form" onSubmit={start}>
-      <SeriesFields key={dataset} initialDataset={dataset} />
-      <QueryNotice query={experimentQuery} loading="Deney planı yükleniyor…" />
-      {experiment && <TrainingPlan experiment={experiment} />}
-      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Baseline eğitimi başlat"}</button>
+  const form = <form className="panel form" onSubmit={start}>
+      <p className="form-hint">Şirket cirosu için uygulama iki basit yöntemi geçmiş satışlarla karşılaştırır. Tahminde son tam ayın cirosunu veya geçen yılın aynı ayındaki ciroyu tekrar eder.</p>
+      <QueryNotice query={experimentQuery} loading="Tahmin ayarları yükleniyor…" />
+      {!dataset && <SeriesFields initialDataset={dataset} />}
+      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Tahmini hazırla"}</button>
       <ActionError error={action.error} />
-    </form>}
-    {id && <QueryNotice query={query} loading="Eğitim durumu alınıyor…" />}
-    {run && <div className="panel">
-      <p className="identifier">Eğitim {run.id}</p>
+      <MoreOptions title="Kapsam ve model ayarları">
+        {dataset && <SeriesFields key={dataset} initialDataset={dataset} />}
+        {experiment && <TrainingPlan experiment={experiment} />}
+      </MoreOptions>
+    </form>;
+  return <Page title="Tahmin hazırlığı">
+    {!id && (dataset ? form : <>
+      <ChooseData>Tahminin dayanacağı satış verisini seç. Hazır bir veri setiyle hemen başlayabilirsin.</ChooseData>
+      <MoreOptions title="Veri kimliğiyle devam et">{form}</MoreOptions>
+    </>)}
+    {id && <QueryNotice query={query} loading="Tahmin hazırlığının durumu alınıyor…" />}
+    {run && <div className="panel guide-panel">
       <Status run={run} />
-      {run.status === "Completed" && run.model_ids[0] && <p>
-        <Link to={"/evaluation?model=" + encodeURIComponent(run.model_ids[0])}>Model değerlendirmesini aç</Link>
-      </p>}
-      {run.status === "Completed" && run.model_ids[0] && <Link className="button"
-        to={"/forecast?" + new URLSearchParams({
-          dataset: run.dataset_id, model: run.model_ids[0], scope: run.scope, entity: run.entity_id ?? "",
-        })}>Mali yıl tahmini oluştur</Link>}
+      {waiting(run) && <p>Geçmiş satışlar işleniyor. Bu sayfa otomatik güncellenir.</p>}
+      {run.status === "Failed" && <Link to={"/training?" + new URLSearchParams({ dataset: run.dataset_id })}>Ayarları kontrol et ve tekrar dene</Link>}
+      {run.status === "Completed" && run.model_ids[0] && <>
+        <p>Tahmin modeli hazır. Şimdi başlangıç yılını seçebilirsin.</p>
+        <div className="actions">
+          <Link className="button" to={"/forecast?" + new URLSearchParams({
+            dataset: run.dataset_id, model: run.model_ids[0], scope: run.scope, entity: run.entity_id ?? "",
+          })}>Tahmin dönemini seç</Link>
+          <Link to={"/evaluation?model=" + encodeURIComponent(run.model_ids[0])}>Model değerlendirmesini aç</Link>
+        </div>
+      </>}
     </div>}
   </Page>;
 }
@@ -336,8 +429,10 @@ export function SavedForecastsPage() {
   const dataset = params.get("dataset") ?? active.dataset;
   const navigate = useNavigate();
   return <Page title="Kayıtlı tahminler">
-    <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
     <ForecastHistory key={dataset} initialDataset={dataset} />
+    <MoreOptions title="Tahmin kimliğiyle aç">
+      <Lookup label="Kayıtlı tahmin kimliği" action={(key) => navigate("/forecast/" + encodeURIComponent(key))} />
+    </MoreOptions>
   </Page>;
 }
 
@@ -348,6 +443,7 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
   const query = useQuery<ForecastRun>(id ? "/forecast-runs/" + encodeURIComponent(id) : null, waiting);
   const [model, setModel] = useState(params.get("model") ?? "");
   const [year, setYear] = useState<string | null>(null);
+  const guided = !!params.get("model");
   const validModelId = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(model.trim());
   const modelQuery = useQuery<{ fit_end: string }>(!id && validModelId
     ? `/models/${encodeURIComponent(model.trim())}/evaluation` : null);
@@ -372,44 +468,65 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
       navigate("/forecast/" + created.id);
     }
   }
-  return <Page title={id ? "Mali yıl tahmini" : "Tahmin Gezgini"}>
-    {!id && <>
-      <form className="panel form" onSubmit={start}>
-        <SeriesFields initialDataset={params.get("dataset") ?? active.dataset} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => changeModel("")} />
-        <TargetField revenueOnly />
-        <label>Model kimliği <input name="model" value={model} onChange={(event) => changeModel(event.target.value)} required /></label>
-        <label>Mali yıl başlangıcı (1 Aralık)
+  const form = <form className="panel form" onSubmit={start}>
+        <label>Tahmin hangi yıl başlasın?
           <input name="fiscal" type="number" min={firstYear ?? 1} max={9998}
-            value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} required />
+            value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} aria-describedby="forecast-period" required />
         </label>
-        {validModelId && !modelQuery && <Notice kind="loading">Modelin eğitim dönemi alınıyor…</Notice>}
-        <button disabled={action.busy}>{action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}</button>
+        <p id="forecast-period" className="form-hint">Tahmin, seçtiğin yılın 1 Aralık tarihinden başlayarak 12 ayı kapsar.</p>
+        {validModelId && !modelQuery && <Notice kind="loading">Önerilen başlangıç yılı hesaplanıyor…</Notice>}
+        <button disabled={action.busy || (guided && (!model || (validModelId && !modelQuery)))}>
+          {action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}
+        </button>
         <ActionError error={action.error} />
+        <details className="more-options" open={guided ? undefined : true}>
+          <summary>Veri ve model ayarları</summary>
+          <div className="form">
+            <SeriesFields initialDataset={params.get("dataset") ?? active.dataset} initialScope={params.get("scope")} initialEntity={params.get("entity")} onSeriesChange={() => changeModel("")} />
+            <TargetField revenueOnly />
+            <label>Model kimliği <input name="model" value={model} onChange={(event) => changeModel(event.target.value)} required /></label>
+          </div>
+        </details>
       </form>
-      <Link to="/saved-forecasts">Kayıtlı tahminleri aç</Link>
-    </>}
+  return <Page title={id ? "12 aylık satış tahmini" : "Tahmin dönemini seç"}>
+    {!id && (guided ? form : <>
+      <div className="panel guide-panel">
+        <p>Yeni tahmin oluşturmak için önce geçmiş satışlardan bir model hazırla.</p>
+        <Link className="button" to="/forecast-guide">Uygun tahmin yöntemini seç</Link>
+      </div>
+      <MoreOptions title="Mevcut modelle tahmin oluştur">{form}</MoreOptions>
+    </>)}
     {id && <QueryNotice query={query} loading="Tahmin durumu alınıyor…" />}
     {query?.data && <ForecastResult result={query.data} />}
   </Page>;
 }
 
 function ForecastResult({ result }: { result: ForecastRun }) {
+  const algorithm = result.provenance?.algorithm;
+  const method = algorithm && Object.hasOwn(forecastMethods, algorithm) ? forecastMethods[algorithm] : null;
   return <div className="panel">
-    <dl className="summary">
-      <div><dt>Dataset</dt><dd>{result.dataset_id}</dd></div>
-      <div><dt>Model</dt><dd>{result.model_id}</dd></div>
-      <div><dt>Tahmin</dt><dd>{result.id}</dd></div>
-      <div><dt>Kapsam</dt><dd>{scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</dd></div>
-    </dl>
     <Status run={result} />
-    {result.status === "Completed" && <p>
-      <Link to={"/evaluation?model=" + encodeURIComponent(result.model_id)}>Model değerlendirmesini aç</Link>
-    </p>}
-    <Link to={"/saved-forecasts?" + new URLSearchParams({ dataset: result.dataset_id })}>
-      Bu veri kümesinin kayıtlı tahminleri
-    </Link>
-    <p>Kapsamlar bağımsız tahminlerdir. Toplam ciro için şirket tahminini kullanın.</p>
+    <p><strong>Kapsam</strong> {scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</p>
+    {waiting(result) && <p>12 aylık tahmin hesaplanıyor. Sonuç hazır olduğunda burada görünecek.</p>}
+    {method && <div className="forecast-method">
+      <p><strong>Tahmin yöntemi</strong> {method.name}</p>
+      <p>{method.explanation}</p>
+    </div>}
     {result.points?.length ? <ForecastComparison result={result} points={result.points} /> : null}
+    <div className="actions">
+      <Link to={"/saved-forecasts?" + new URLSearchParams({ dataset: result.dataset_id })}>
+        Bu veri kümesinin kayıtlı tahminleri
+      </Link>
+      <Link to={"/forecast-guide?" + new URLSearchParams({ dataset: result.dataset_id })}>Başka tahmin yöntemi seç</Link>
+    </div>
+    <MoreOptions title="Tahmin ayrıntıları">
+      <dl className="summary">
+        <div><dt>Veri seti</dt><dd>{result.dataset_id}</dd></div>
+        <div><dt>Model</dt><dd>{result.model_id}</dd></div>
+        <div><dt>Tahmin</dt><dd>{result.id}</dd></div>
+      </dl>
+      {result.status === "Completed" && <Link to={"/evaluation?model=" + encodeURIComponent(result.model_id)}>Model değerlendirmesini aç</Link>}
+    </MoreOptions>
   </div>;
 }
 
@@ -452,6 +569,7 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
   }
   const forecastStart = x(months.indexOf(result.fiscal_start));
   return <>
+    <p className="forecast-total"><strong>12 aylık tahmin toplamı</strong> <span>{money.format(forecastTotal)}</span></p>
     <QueryNotice query={history} loading="Gerçekleşen satışlar yükleniyor…" />
     <figure className="forecast-comparison">
       <figcaption>Aylık ciro (GBP) · Tahmin başlangıcı {result.fiscal_start.slice(0, 7)}</figcaption>
@@ -474,7 +592,6 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
         </g>)}
       </svg>
     </figure>
-    <p><strong>12 aylık tahmin toplamı</strong> {money.format(forecastTotal)}</p>
     {history?.data && <p>
       <strong>Önceki mali yıla göre tahmini büyüme</strong>{" "}
       {growth !== null
