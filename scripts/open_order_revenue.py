@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 import xgboost as xgb
+from verify_day_seven_target import CONTROL_MONTHS, KEYS, read_panel
 
 EVENT_COLUMNS = {
     "order_line_id": "string",
@@ -67,7 +68,39 @@ def open_orders(events, month, products):
     )
 
 
-def evaluate(source, order_events, coverage, output):
+def use_control_reference(rows, control_reference):
+    reference = read_panel(control_reference, "forecast")
+    control = rows.month.isin(CONTROL_MONTHS)
+    values = rows.loc[control, KEYS + ["observed", "actual"]].reset_index(drop=True)
+    pd.testing.assert_frame_equal(values, reference[values.columns])
+    rows.loc[control, "forecast"] = reference.forecast.to_numpy()
+
+
+def choose_order_increment(scored):
+    scored = scored.copy()
+    selection = scored.month.le("2011-05")
+    remaining = scored.forecast - scored.observed
+    rank = remaining.groupby(scored.month).rank(method="first", ascending=False)
+    delta = scored.with_orders - scored.without_orders
+    candidates = [(0, 0)] + [(count, gain) for count in (100, 481, 2403) for gain in (0.25, 0.5, 1)]
+    options = {
+        (count, gain): scored.observed + (remaining + gain * delta.where(rank.le(count), 0)).clip(lower=0)
+        for count, gain in candidates
+    }
+    actual = scored.loc[selection, "actual"]
+    baseline_bias = abs((scored.loc[selection, "forecast"] - actual).sum())
+    tolerance = max(0.05 * actual.sum(), baseline_bias)
+    losses = {}
+    for setting, forecast in options.items():
+        error = forecast.loc[selection] - actual
+        if abs(error.sum()) <= tolerance:
+            losses[setting] = error.abs().sum()
+    chosen = min(losses, key=losses.get)
+    print("Order-only adjustment selected before control:", chosen)
+    return options[chosen]
+
+
+def evaluate(source, order_events, coverage, output, control_reference=None, goal_baseline=None):
     rows = pd.read_csv(source, dtype={"month": str, "product": str}).sort_values(
         ["month", "product"], ignore_index=True
     )
@@ -77,6 +110,17 @@ def evaluate(source, order_events, coverage, output):
         )
     if not rows.observed_days.eq(7).all():
         raise ValueError("Expected forecasts issued after the seventh day")
+    if goal_baseline and not control_reference:
+        raise ValueError("The five-point comparison requires a control reference")
+    if control_reference:
+        rows = rows.loc[rows.month.le("2011-05") | rows.month.isin(CONTROL_MONTHS)].copy()
+        use_control_reference(rows, control_reference)
+    goal_wape = None
+    if goal_baseline:
+        target_rows = read_panel(goal_baseline, "pooled")
+        values = rows.loc[rows.month.isin(CONTROL_MONTHS), KEYS + ["observed", "actual"]]
+        pd.testing.assert_frame_equal(values.reset_index(drop=True), target_rows[values.columns])
+        goal_wape = 100 * (target_rows.pooled - target_rows.actual).abs().sum() / target_rows.actual.sum() - 5
     months = rows.month.unique()
     declared = pd.read_csv(coverage, dtype=str)
     if declared.month.duplicated().any() or not set(months).issubset(
@@ -141,18 +185,21 @@ def evaluate(source, order_events, coverage, output):
         raise ValueError("Expected scored months in both historical partitions")
     if not scored.loc[~selection, "open_order_gbp"].gt(0).any():
         raise ValueError("No open orders available within the historical control")
+    names = ["forecast", "without_orders", "with_orders"]
+    if control_reference:
+        rows["order_increment"] = choose_order_increment(scored)
+        scored = rows.dropna(subset=["with_orders"])
+        names.append("order_increment")
     for label, partition in scored.groupby(np.where(selection, "selection", "control")):
         actual = partition.actual.to_numpy()
-        for name in ("forecast", "without_orders", "with_orders"):
+        for name in names:
             error = partition[name].to_numpy() - actual
-            print(
-                label,
-                name,
-                "WAPE",
-                100 * abs(error).sum() / actual.sum(),
-                "bias",
-                100 * error.sum() / actual.sum(),
-            )
+            wape = 100 * abs(error).sum() / actual.sum()
+            bias = 100 * error.sum() / actual.sum()
+            print(label, name, "WAPE", wape, "bias", bias)
+            if goal_wape is not None and label == "control":
+                print(name, "target WAPE", goal_wape, "passes both gates",
+                      wape <= goal_wape and abs(bias) <= 5)
     rows[
         [
             "month",
@@ -161,8 +208,7 @@ def evaluate(source, order_events, coverage, output):
             "actual",
             "forecast",
             "open_order_gbp",
-            "without_orders",
-            "with_orders",
+            *names[1:],
         ]
     ].to_csv(output, index=False, mode="x")
 
@@ -171,4 +217,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("source", "order_events", "coverage", "output"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--control-reference", type=Path)
+    parser.add_argument("--goal-baseline", type=Path)
     evaluate(**vars(parser.parse_args()))
