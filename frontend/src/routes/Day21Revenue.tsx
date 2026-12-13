@@ -5,7 +5,7 @@ import { useActiveDataset } from "./ActiveDataset";
 import { Notice, QueryNotice } from "./Notice";
 
 interface Estimate {
-  method: "day21_calendar_v1" | "day21_tempo_v1";
+  method: "day21_calendar_v1" | "day21_tempo_v1" | "early_tempo_v1";
   month: string;
   sales_through: string;
   verified_sales_through: string;
@@ -47,7 +47,7 @@ export function Day21Revenue() {
   return <section className="workspace month-update" aria-labelledby="month-update-title">
     <h1 id="month-update-title">Ay sonu ciro tahmini</h1>
     <p className="month-update-intro">
-      Ay başında bir tahmin hazırladıysan, ilk 21 günün satışlarını kullanarak o tahmini güncelleyebilirsin.
+      Ay başında bir tahmin hazırladıysan, ilk 17 veya 21 günün satışlarını kullanarak o tahmini güncelleyebilirsin.
     </p>
     {dataset ? <RevenueForm key={dataset + initialMonth} dataset={dataset} initialMonth={initialMonth} /> : <div className="panel">
       <h2>Satış verisi gerekli</h2>
@@ -59,8 +59,10 @@ export function Day21Revenue() {
 
 function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth: string }) {
   const [month, setMonth] = useState(initialMonth);
-  const availability = useQuery<{ day21_months: string[] }>(`/datasets/${encodeURIComponent(dataset)}`);
-  const salesConfirmed = availability?.data?.day21_months.includes(month) ?? false;
+  const [early, setEarly] = useState(false);
+  const days = early ? 17 : 21;
+  const availability = useQuery<{ day21_months: string[]; day17_months: string[] }>(`/datasets/${encodeURIComponent(dataset)}`);
+  const salesConfirmed = availability?.data?.[early ? 'day17_months' : 'day21_months']?.includes(month) ?? false;
   const [result, setResult] = useState<Estimate | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -111,15 +113,16 @@ function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth:
             </details>
           </div>
           <label>Tahmin yöntemi
-            <select name="method" onChange={() => { setResult(null); setError(""); }}>
+            <select name="method" onChange={event => { setEarly(event.target.value === "early_tempo_v1"); setResult(null); setError(""); }}>
               <option value="day21_calendar_v1">Takvime göre güncelleme</option>
               <option value="day21_tempo_v1">Satış temposuna göre güncelleme · Deneysel</option>
+              <option value="early_tempo_v1">17. gün · Son dört haftanın satış temposu</option>
             </select>
           </label>
           <QueryNotice query={availability} loading="Satış kapsamı kontrol ediliyor…" />
           {month && availability?.data && <p className="form-hint">{salesConfirmed
-            ? "Veri kaydı ilk 21 günü ve önceki üç ayı kapsıyor."
-            : "Bu ay için ilk 21 gün ve önceki üç ay doğrulanamadı."}</p>}
+            ? `Veri kaydı ilk ${days} günü ve önceki üç ayı kapsıyor.`
+            : `Bu ay için ilk ${days} gün ve önceki üç ay doğrulanamadı.`}</p>}
           <button disabled={pending || !salesConfirmed}>{pending ? "Hesaplanıyor…" : "Tahmini hesapla"}</button>
         </fieldset>
       </form>
@@ -142,6 +145,7 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
     actual: sum.actual + (row.actual_units ?? 0),
   }), { observed: 0, remaining: 0, forecast: 0, actual: 0 });
   const month = dateLabel(`${estimate.month}-01`, { month: "long", year: "numeric" });
+  const days = Number(estimate.sales_through.slice(8, 10));
   const through = dateLabel(estimate.sales_through, { day: "numeric", month: "long" });
   const verified = dateLabel(estimate.verified_sales_through, { day: "numeric", month: "long" });
   const coverage = estimate.coverage;
@@ -157,7 +161,7 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
   return <div className="month-update-results">
     <section className="panel month-update-panel month-update-result" aria-labelledby="month-result-title">
       <h2 id="month-result-title">{month} sonucu</h2>
-      <p className="month-update-hint">{estimate.method === "day21_tempo_v1" ? "Satış temposuna göre güncelleme · Deneysel" : "Takvime göre güncelleme"}</p>
+      <p className="month-update-hint">{estimate.method === "early_tempo_v1" ? "17. gün · Son dört haftanın satış temposu" : estimate.method === "day21_tempo_v1" ? "Satış temposuna göre güncelleme · Deneysel" : "Takvime göre güncelleme"}</p>
       <p className="month-update-hint">{through} kapanışı. Kaynak satış kapsamı {verified} dahil.</p>
       <div className="month-update-total" role="status">
         <span>Beklenen ay sonu cirosu</span>
@@ -167,13 +171,13 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
         <span style={{ width: `${share}%` }} />
       </div>}
       <dl className="month-update-breakdown">
-        <div><dt><i className="month-update-dot observed" />İlk 21 gün gerçekleşen</dt>
+        <div><dt><i className="month-update-dot observed" />İlk {days} gün gerçekleşen</dt>
           <dd>{money(totals.observed)}</dd></div>
         <div><dt><i className="month-update-dot remaining" />Ayın kalanı için tahmin</dt>
           <dd>{money(totals.remaining)}</dd></div>
       </dl>
-      <p className="month-update-hint">{coverage.forecast_products} ürün tahmin edildi. İlk 21 günde satış görülen {coverage.observed_products} ürünün {coverage.observed_products_in_forecast} tanesi tahminde yer aldı.</p>
-      {coverage.dataset_observed_units > 0 && <p className="month-update-hint">Bu ürünler ilk 21 gün cirosunun {percent(100 * coverage.forecast_observed_units / coverage.dataset_observed_units)} kadarını kapsıyor.</p>}
+      <p className="month-update-hint">{coverage.forecast_products} ürün tahmin edildi. İlk {days} günde satış görülen {coverage.observed_products} ürünün {coverage.observed_products_in_forecast} tanesi tahminde yer aldı.</p>
+      {coverage.dataset_observed_units > 0 && <p className="month-update-hint">Bu ürünler ilk {days} gün cirosunun {percent(100 * coverage.forecast_observed_units / coverage.dataset_observed_units)} kadarını kapsıyor.</p>}
       {estimate.baseline_sources.length > 0 && <details className="more-options">
         <summary>Doğrulanan ay başı tahminleri</summary>
         <ul>{estimate.baseline_sources.map(({ product, run_id, model_id, issued_at }) =>
@@ -201,7 +205,7 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
       {filtered.length ? <>
         <div className="table-scroll"><table className="month-update-table" aria-labelledby="product-results-title">
           <thead><tr>
-            <th scope="col">Ürün</th><th scope="col">İlk 21 gün</th>
+            <th scope="col">Ürün</th><th scope="col">İlk {days} gün</th>
             <th scope="col">Kalan tahmin</th><th scope="col">Ay sonu tahmini</th>
             {hasActual && <th scope="col">Gerçekleşen ay sonu</th>}
           </tr></thead>

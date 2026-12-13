@@ -126,3 +126,17 @@ def test_metrics_require_matching_pre_month_runs_and_show_product_coverage(clien
         submit(client, dataset, header + f"2020-12,A,40000,{run}\n").json()["error"]["code"]
         == "UnverifiedBaseline"
     )
+
+
+def test_early_tempo_stops_at_day_17():
+    from app.day21_revenue import EARLY_METHOD
+
+    month = date(2011, 11, 1)
+    baseline = {"A": 500000}
+    sales = [(month.replace(day=17), "A", 100000)]
+    rows = predict(month, baseline, sales, method=EARLY_METHOD)
+    assert rows[0]["observed_units"] == 100000
+    assert rows[0]["remaining_forecast_units"] > 0
+    sales.append((month.replace(day=18), "A", 9999999))
+    assert predict(month, baseline, sales, method=EARLY_METHOD) == rows
+    assert predict(month, baseline, sales)[0]["observed_units"] == 10099999

@@ -1,4 +1,4 @@
-"""Calculate the current month's product revenue update from day-21 sales."""
+"""Calculate the current month's product revenue update from sales through the issue date."""
 
 import csv
 from collections import defaultdict
@@ -12,7 +12,8 @@ from app.monthly_sales import SeriesError
 
 METHOD = "day21_calendar_v1"
 TEMPO_METHOD = "day21_tempo_v1"
-METHODS = (METHOD, TEMPO_METHOD)
+EARLY_METHOD = "early_tempo_v1"
+METHODS = (METHOD, TEMPO_METHOD, EARLY_METHOD)
 PRIOR = 2000 * 10000
 
 
@@ -77,50 +78,67 @@ def has_recent_history(month, complete):
     return True
 
 
-def available_months(coverage):
+def available_months(coverage, cutoff_day=21):
     complete = set(coverage["complete_months"])
     available = []
     for label in sorted(complete | set(coverage["partial_months"]), reverse=True):
         month = date.fromisoformat(label + "-01")
         if 2 <= month.year <= 9998 and has_recent_history(month, complete):
             through = sales_coverage_through(coverage, month)
-            if through is not None and through.day >= 21:
+            if through is not None and through.day >= cutoff_day:
                 available.append(label)
     return available
 
 
-def predict(month, baseline, daily_sales, *, complete_history=None, method=METHOD):
+def issue_day(method):
+    return 17 if method == EARLY_METHOD else 21
+
+
+def predict(month, baseline, daily_sales, *, complete_history=None, method=METHOD, cutoff_day=None):
+    if cutoff_day is None:
+        cutoff_day = issue_day(method)
+    if not 1 <= cutoff_day <= 28:
+        raise ValueError("Expected cutoff day between 1 and 28")
     if method not in METHODS:
         raise ValueError("Bilinmeyen ay sonu tahmin yöntemi.")
-    cutoff = month.replace(day=21)
+    cutoff = month.replace(day=cutoff_day)
     prior_start = month.replace(year=month.year - 1)
     prior_end = next_month(prior_start)
     end = next_month(month)
     observed, history, tail = (defaultdict(int) for _ in range(3))
+    recent = defaultdict(int)
     weekday_sales = [0] * 7
     trading = set()
+    mix_start = cutoff - timedelta(days=27)
     recent_start = cutoff - timedelta(days=83)
     for day, product, revenue in daily_sales:
         if day > cutoff or product not in baseline:
             continue
+        if method == EARLY_METHOD and day >= mix_start:
+            recent[product] += revenue
         if day >= month:
             observed[product] += revenue
         elif day >= prior_start and (
             complete_history is None or day.isoformat()[:7] in complete_history
         ):
             history[product] += revenue
-            if day.day > 21:
+            if day.day > cutoff_day:
                 tail[product] += revenue
             if day < prior_end and revenue > 0:
                 trading.add(day)
         if day >= recent_start:
             weekday_sales[day.weekday()] += revenue
-    if len(trading) >= 10 and max(trading).day > 21 and (prior_end - max(trading)).days >= 6:
+    if (
+        len(trading) >= 10
+        and max(trading).day > cutoff_day
+        and (prior_end - max(trading)).days >= 6
+    ):
         end = month.replace(day=max(trading).day) + timedelta(days=1)
     remaining_exposure = sum(
         weekday_sales[(cutoff.weekday() + offset) % 7] for offset in range(1, (end - cutoff).days)
     )
-    exposure = 3 * sum(weekday_sales) + remaining_exposure
+    elapsed = sum(weekday_sales[(month.weekday() + offset) % 7] for offset in range(cutoff_day))
+    exposure = elapsed + remaining_exposure
     budget = sum(baseline.values()) * remaining_exposure / exposure if exposure else 0
     pooled = sum(tail.values()) / sum(history.values()) if history else 0.25
     planned = {
@@ -129,17 +147,21 @@ def predict(month, baseline, daily_sales, *, complete_history=None, method=METHO
     }
     plans, sales, total = sum(planned.values()), sum(observed.values()), sum(baseline.values())
     expected_observed = total - budget
-    if method == TEMPO_METHOD and expected_observed > 0:
-        # Shrink the first 21 days' observed pace toward the calendar plan.
+    if method in (TEMPO_METHOD, EARLY_METHOD) and expected_observed > 0:
+        # Shrink the observed pace toward the calendar plan.
         pace = (sales + PRIOR) / (expected_observed + PRIOR)
         budget *= 1 + 0.5 * (min(1.7, max(0.3, pace)) - 1)
+    recent_total = sum(recent.values())
     rows = []
     for product, amount in sorted(baseline.items()):
         plan_share = (
             planned[product] / plans if plans else (amount / total if total else 1 / len(baseline))
         )
         sales_share = observed[product] / sales if sales else plan_share
-        remaining = round(budget * (plan_share + sales_share) / 2)
+        share = (plan_share + sales_share) / 2
+        if method == EARLY_METHOD and recent_total:
+            share = 0.9 * (share + recent[product] / recent_total) / 2
+        remaining = round(budget * share)
         rows.append(
             {
                 "product": product,
@@ -216,7 +238,8 @@ def estimate(connection, dataset_id, month, complete_through, baseline, method=M
     if dataset is None:
         raise SeriesError(404, "NotFound", "Veri kümesi bulunamadı.")
     coverage, currency, source_id = dataset
-    cutoff = month.replace(day=21)
+    cutoff_day = issue_day(method)
+    cutoff = month.replace(day=cutoff_day)
     label = month.isoformat()[:7]
     complete = set(coverage["complete_months"])
     verified_through = sales_coverage_through(coverage, month)
@@ -226,7 +249,9 @@ def estimate(connection, dataset_id, month, complete_through, baseline, method=M
         or (complete_through is not None and complete_through < cutoff)
     ):
         raise SeriesError(
-            422, "IncompleteSales", "Kaynakta satış kapsamı en az 21. güne kadar doğrulanmalı."
+            422,
+            "IncompleteSales",
+            f"Kaynakta satış kapsamı en az {cutoff_day}. güne kadar doğrulanmalı.",
         )
     start = month.replace(year=month.year - 1)
     if not has_recent_history(month, complete):
@@ -248,6 +273,7 @@ def estimate(connection, dataset_id, month, complete_through, baseline, method=M
             ((day, product, int(value)) for day, product, value in daily),
             complete_history=complete,
             method=method,
+            cutoff_day=cutoff_day,
         )
     observed = product_totals(connection, dataset_id, month, cutoff + timedelta(days=1))
     metrics = None
