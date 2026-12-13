@@ -13,7 +13,8 @@ from app.monthly_sales import SeriesError
 METHOD = "day21_calendar_v1"
 TEMPO_METHOD = "day21_tempo_v1"
 EARLY_METHOD = "early_tempo_v1"
-METHODS = (METHOD, TEMPO_METHOD, EARLY_METHOD)
+DAILY_METHOD = "daily_tempo_v1"
+METHODS = (METHOD, TEMPO_METHOD, EARLY_METHOD, DAILY_METHOD)
 PRIOR = 2000 * 10000
 
 
@@ -111,13 +112,16 @@ def predict(month, baseline, daily_sales, *, complete_history=None, method=METHO
     trading = set()
     mix_start = cutoff - timedelta(days=27)
     recent_start = cutoff - timedelta(days=83)
+    last_sale = 0
     for day, product, revenue in daily_sales:
         if day > cutoff or product not in baseline:
             continue
-        if method == EARLY_METHOD and day >= mix_start:
+        if method in (EARLY_METHOD, DAILY_METHOD) and day >= mix_start:
             recent[product] += revenue
         if day >= month:
             observed[product] += revenue
+            if revenue > 0:
+                last_sale = max(last_sale, day.day)
         elif day >= prior_start and (
             complete_history is None or day.isoformat()[:7] in complete_history
         ):
@@ -130,7 +134,10 @@ def predict(month, baseline, daily_sales, *, complete_history=None, method=METHO
             weekday_sales[day.weekday()] += revenue
     if (
         len(trading) >= 10
-        and max(trading).day > cutoff_day
+        and (
+            max(trading).day > cutoff_day
+            or (method == DAILY_METHOD and last_sale <= max(trading).day)
+        )
         and (prior_end - max(trading)).days >= 6
     ):
         end = month.replace(day=max(trading).day) + timedelta(days=1)
@@ -147,11 +154,20 @@ def predict(month, baseline, daily_sales, *, complete_history=None, method=METHO
     }
     plans, sales, total = sum(planned.values()), sum(observed.values()), sum(baseline.values())
     expected_observed = total - budget
-    if method in (TEMPO_METHOD, EARLY_METHOD) and expected_observed > 0:
+    if method in (TEMPO_METHOD, EARLY_METHOD, DAILY_METHOD) and expected_observed > 0:
         # Shrink the observed pace toward the calendar plan.
         pace = (sales + PRIOR) / (expected_observed + PRIOR)
         budget *= 1 + 0.5 * (min(1.7, max(0.3, pace)) - 1)
     recent_total = sum(recent.values())
+    robust = {}
+    if method == DAILY_METHOD and recent_total and sales:
+        for product, amount in baseline.items():
+            # Dampen one-off bursts while retaining a contribution from new sales.
+            prior = amount / total if total else 1 / len(baseline)
+            current = observed[product] / sales
+            pace_share = recent[product] / recent_total
+            robust[product] = (prior * pace_share) ** 0.5 + 0.5 * (current + pace_share)
+    robust_total = sum(robust.values())
     rows = []
     for product, amount in sorted(baseline.items()):
         plan_share = (
@@ -161,6 +177,8 @@ def predict(month, baseline, daily_sales, *, complete_history=None, method=METHO
         share = (plan_share + sales_share) / 2
         if method == EARLY_METHOD and recent_total:
             share = 0.9 * (share + recent[product] / recent_total) / 2
+        if robust_total:
+            share = 0.93 * robust[product] / robust_total
         remaining = round(budget * share)
         rows.append(
             {
@@ -239,10 +257,19 @@ def estimate(connection, dataset_id, month, complete_through, baseline, method=M
         raise SeriesError(404, "NotFound", "Veri kümesi bulunamadı.")
     coverage, currency, source_id = dataset
     cutoff_day = issue_day(method)
-    cutoff = month.replace(day=cutoff_day)
     label = month.isoformat()[:7]
     complete = set(coverage["complete_months"])
     verified_through = sales_coverage_through(coverage, month)
+    if method == DAILY_METHOD:
+        through = (
+            min(verified_through, complete_through)
+            if verified_through and complete_through
+            else verified_through
+        )
+        cutoff_day = (
+            max(15, min(28, through.day)) if through and through.replace(day=1) == month else 15
+        )
+    cutoff = month.replace(day=cutoff_day)
     if (
         verified_through is None
         or verified_through < cutoff

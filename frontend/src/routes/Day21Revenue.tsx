@@ -5,7 +5,7 @@ import { useActiveDataset } from "./ActiveDataset";
 import { Notice, QueryNotice } from "./Notice";
 
 interface Estimate {
-  method: "day21_calendar_v1" | "day21_tempo_v1" | "early_tempo_v1";
+  method: "day21_calendar_v1" | "day21_tempo_v1" | "early_tempo_v1" | "daily_tempo_v1";
   month: string;
   sales_through: string;
   verified_sales_through: string;
@@ -47,7 +47,7 @@ export function Day21Revenue() {
   return <section className="workspace month-update" aria-labelledby="month-update-title">
     <h1 id="month-update-title">Ay sonu ciro tahmini</h1>
     <p className="month-update-intro">
-      Ay başında bir tahmin hazırladıysan, ilk 17 veya 21 günün satışlarını kullanarak o tahmini güncelleyebilirsin.
+      Ay başında bir tahmin hazırladıysan, 15. günden itibaren kaydedilen satış toplamlarını kullanarak o tahmini güncelleyebilirsin.
     </p>
     {dataset ? <RevenueForm key={dataset + initialMonth} dataset={dataset} initialMonth={initialMonth} /> : <div className="panel">
       <h2>Satış verisi gerekli</h2>
@@ -59,10 +59,12 @@ export function Day21Revenue() {
 
 function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth: string }) {
   const [month, setMonth] = useState(initialMonth);
-  const [early, setEarly] = useState(false);
-  const days = early ? 17 : 21;
-  const availability = useQuery<{ day21_months: string[]; day17_months: string[] }>(`/datasets/${encodeURIComponent(dataset)}`);
-  const salesConfirmed = availability?.data?.[early ? 'day17_months' : 'day21_months']?.includes(month) ?? false;
+  const [method, setMethod] = useState("day21_calendar_v1");
+  const daily = method === "daily_tempo_v1";
+  const early = method === "early_tempo_v1";
+  const days = daily ? 15 : early ? 17 : 21;
+  const availability = useQuery<{ day21_months: string[]; day17_months: string[]; day15_months: string[] }>(`/datasets/${encodeURIComponent(dataset)}`);
+  const salesConfirmed = availability?.data?.[daily ? 'day15_months' : early ? 'day17_months' : 'day21_months']?.includes(month) ?? false;
   const [result, setResult] = useState<Estimate | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -113,10 +115,11 @@ function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth:
             </details>
           </div>
           <label>Tahmin yöntemi
-            <select name="method" onChange={event => { setEarly(event.target.value === "early_tempo_v1"); setResult(null); setError(""); }}>
+            <select name="method" onChange={event => { setMethod(event.target.value); setResult(null); setError(""); }}>
               <option value="day21_calendar_v1">Takvime göre güncelleme</option>
               <option value="day21_tempo_v1">Satış temposuna göre güncelleme · Deneysel</option>
               <option value="early_tempo_v1">17. gün · Son dört haftanın satış temposu</option>
+              <option value="daily_tempo_v1">15–28. gün · Son doğrulanmış güne göre güncelleme</option>
             </select>
           </label>
           <QueryNotice query={availability} loading="Satış kapsamı kontrol ediliyor…" />
@@ -161,7 +164,7 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
   return <div className="month-update-results">
     <section className="panel month-update-panel month-update-result" aria-labelledby="month-result-title">
       <h2 id="month-result-title">{month} sonucu</h2>
-      <p className="month-update-hint">{estimate.method === "early_tempo_v1" ? "17. gün · Son dört haftanın satış temposu" : estimate.method === "day21_tempo_v1" ? "Satış temposuna göre güncelleme · Deneysel" : "Takvime göre güncelleme"}</p>
+      <p className="month-update-hint">{estimate.method === "daily_tempo_v1" ? "Günlük satış temposu · 15–28. gün" : estimate.method === "early_tempo_v1" ? "17. gün · Son dört haftanın satış temposu" : estimate.method === "day21_tempo_v1" ? "Satış temposuna göre güncelleme · Deneysel" : "Takvime göre güncelleme"}</p>
       <p className="month-update-hint">{through} kapanışı. Kaynak satış kapsamı {verified} dahil.</p>
       <div className="month-update-total" role="status">
         <span>Beklenen ay sonu cirosu</span>

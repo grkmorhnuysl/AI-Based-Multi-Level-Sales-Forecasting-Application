@@ -3,10 +3,13 @@
 from pathlib import Path
 
 import pandas as pd
-from app.day21_revenue import EARLY_METHOD, predict
+from app.day21_revenue import DAILY_METHOD, EARLY_METHOD, predict
 
 
-def evaluate():
+def evaluate(method=EARLY_METHOD):
+    daily_mode = method == DAILY_METHOD
+    days = range(7, 29) if daily_mode else range(1, 22)
+    target = 30 if daily_mode else 25
     root = Path("artifacts/evaluations")
     rows = pd.concat(
         [
@@ -43,28 +46,31 @@ def evaluate():
         history = list(
             daily[
                 daily.sale_date.between(
-                    start.replace(year=start.year - 1), start.replace(day=21)
+                    start.replace(year=start.year - 1), start.replace(day=days.stop - 1)
                 )
             ].itertuples(index=False, name=None)
         )
-        for day in range(1, 22):
-            result = predict(start, base, history, method=EARLY_METHOD, cutoff_day=day)
+        for day in days:
+            result = predict(start, base, history, method=method, cutoff_day=day)
             error = pd.DataFrame(result).set_index("product").forecast_units - actual
             scores.append((month, day, actual.sum(), error.abs().sum(), error.sum()))
     frame = pd.DataFrame(
         scores, columns=["month", "day", "actual", "absolute", "signed"]
     )
-    passing = set(range(1, 22))
+    passing = set(days)
     for label, part in frame.groupby(frame.month >= "2011-06"):
         totals = part.groupby("day")[["actual", "absolute", "signed"]].sum()
         print("control" if label else "selection")
         rates = 100 * totals[["absolute", "signed"]].div(totals.actual, axis=0)
         print(rates)
         passing.intersection_update(
-            rates.index[(rates.absolute <= 25) & (rates.signed.abs() <= 5)]
+            rates.index[(rates.absolute <= target) & (rates.signed.abs() <= 5)]
         )
     print("First qualifying day across both periods:", min(passing, default=None))
-    frame.to_csv(root / "daily-tempo.csv", index=False)
+    print("Passing days:", sorted(passing))
+    frame.to_csv(
+        root / ("daily-robust.csv" if daily_mode else "daily-tempo.csv"), index=False
+    )
 
 
 if __name__ == "__main__":

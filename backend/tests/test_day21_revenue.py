@@ -140,3 +140,22 @@ def test_early_tempo_stops_at_day_17():
     sales.append((month.replace(day=18), "A", 9999999))
     assert predict(month, baseline, sales, method=EARLY_METHOD) == rows
     assert predict(month, baseline, sales)[0]["observed_units"] == 10099999
+
+
+def test_daily_update_ignores_future_and_does_not_restart_after_holiday_closure():
+    from app.day21_revenue import DAILY_METHOD
+
+    month = date(2011, 12, 1)
+    baseline = {"A": 400000}
+    sales = [(date(2010, 12, d), "A", 10000) for d in range(1, 24)]
+    sales.extend((month.replace(day=d), "A", 10000) for d in range(1, 24))
+    before = predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=15)
+    assert before[0]["observed_units"] == 150000
+    assert before[0]["remaining_forecast_units"] > 0
+    after = predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=24)
+    assert after[0]["forecast_units"] == 230000
+    sales.append((month.replace(day=25), "A", 50000))
+    assert predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=24) == after
+    assert predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=25)[0][
+        "remaining_forecast_units"
+    ] > 0

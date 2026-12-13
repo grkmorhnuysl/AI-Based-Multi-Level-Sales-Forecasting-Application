@@ -220,7 +220,7 @@ def day21_revenue(
     baseline: Annotated[UploadFile, File()],
     complete_through: Annotated[date | None, Form()] = None,
     method: Annotated[
-        Literal["day21_calendar_v1", "day21_tempo_v1", "early_tempo_v1"], Form()
+        Literal["day21_calendar_v1", "day21_tempo_v1", "early_tempo_v1", "daily_tempo_v1"], Form()
     ] = "day21_calendar_v1",
 ):
     try:
@@ -430,6 +430,7 @@ def dataset_details(dataset_id: UUID):
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     if row is None:
         raise HTTPException(status_code=404, detail="Dataset not found")
+    row["day15_months"] = available_months(row["coverage"], 15)
     row["day17_months"] = available_months(row["coverage"], 17)
     row["day21_months"] = available_months(row["coverage"])
     return row
