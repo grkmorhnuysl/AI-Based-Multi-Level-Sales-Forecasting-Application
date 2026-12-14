@@ -1,0 +1,127 @@
+button.present-switch {
+  display:flex; align-items:center; gap:.55rem; margin-left:auto; padding:.55rem .85rem;
+  color:#153f74; border:1px solid #c6d7ed; border-radius:2rem; background:#f3f7ff; font-size:.92rem;
+}
+.present-switch span { width:1.65rem; padding:3px; background:#72839d; border-radius:1rem; }
+.present-switch span::before { content:""; display:block; width:.68rem; height:.68rem; background:white; border-radius:50%; }
+button.present-switch[aria-pressed=true] { background:#123360; color:white; }
+.present-switch[aria-pressed=true] span { background:#138879; }
+.present-switch[aria-pressed=true] span::before { margin-left:auto; }
+.presentation-layout {
+  display:grid; grid-template-columns:minmax(0,1fr) clamp(21rem,28vw,26rem); align-items:start;
+  max-width:99rem; margin:auto; gap:clamp(1.4rem,3vw,3rem); padding:2rem clamp(1.2rem,4vw,4rem);
+}
+.presentation-layout main { min-width:0; padding:1rem 0; }
+.presentation-layout .workspace > h1 { font-size:clamp(1.75rem,3.1vw,2.65rem); }
+.presentation-guide {
+  position:sticky; top:1rem; max-height:calc(100dvh - 2rem); overflow:auto; box-sizing:border-box;
+  background:white; border:1px solid #d8e2ee; border-radius:1.15rem; box-shadow:0 12px 36px #16365c0c;
+  padding:1.35rem; color:#183556; line-height:1.5;
+}
+.guide-heading,.deck-top,.deck-actions { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.guide-heading span,.deck-topic { font-size:.78rem; font-weight:750; color:#086b64; text-transform:uppercase; letter-spacing:.12em; }
+.guide-heading h2 { margin:.2rem 0 0; font-size:1.4rem; line-height:1.2; letter-spacing:-.03em; }
+.guide-heading button { background:#eff4fb; color:#193957; padding:0; width:2rem; height:2rem; border-radius:50%; font-size:1.2rem; flex:none; }
+.speaker { margin:.95rem 0; padding-left:.85rem; border-left:3px solid #11948a; color:#324d67; }
+button.deck-start { width:100%; background:#163a6d; border-radius:.6rem; }
+.deck-start span { color:#88e8da; margin-right:.45rem; }
+.guide-help { font-size:.83rem; color:#4c6177; margin:1.2rem 0 .4rem; }
+.guide-missing { padding:.6rem; background:#fff2d7; color:#744405; font-size:.9rem; }
+button.guide-note {
+  display:flex; align-items:flex-start; gap:.7rem; width:100%; padding:.88rem .15rem;
+  color:#425571; text-align:left; font-weight:400; font-size:.94rem; line-height:1.5;
+  background:white; border-top:1px solid #e4eaf3; border-radius:0;
+}
+.guide-note strong { color:#16365c; font-size:1rem; display:block; margin-bottom:.18rem; }
+.guide-note span:first-child { flex:none; background:#def5f0; color:#09655e; width:1.6rem; line-height:1.6rem; text-align:center; border-radius:50%; font-weight:700; }
+button.guide-note:hover { background:#f2f8ff; }
+.guide-highlight { outline:3px solid #058479; outline-offset:4px; border-radius:.45rem; box-shadow:0 0 0 9px #11948a1f; }
+body:has(.presentation-deck[open]) { overflow:hidden; }
+.presentation-deck {
+  width:min(66rem,94vw); max-width:94vw; max-height:94dvh; box-sizing:border-box; border:none;
+  padding:clamp(1rem,3.5vw,3rem); color:#122f55; background:linear-gradient(155deg,#edf6ff,white 55%);
+  border-radius:1.25rem; box-shadow:0 1.5rem 8rem #071f3d44; line-height:1.45;
+}
+.presentation-deck::backdrop { background:#0c244ace; }
+.deck-top { color:#425571; font-weight:650; }
+.deck-top button,.deck-actions button:first-child { color:#153665; background:#deebfb; }
+.deck-progress { display:flex; gap:.45rem; margin:.8rem 0 1.3rem; }
+.deck-progress button { flex:1; border-block:.65rem solid transparent; background:#ccdaee; background-clip:padding-box; height:1.6rem; padding:0; }
+.deck-progress button[aria-current],.deck-progress button:hover { background-color:#068379; }
+.deck-body h2 { font-size:clamp(1.7rem,3.6vw,3rem); line-height:1.12; letter-spacing:-.04em; margin:.6rem 0; text-wrap:balance; }
+.deck-body > p { color:#405a77; font-size:clamp(1rem,1.8vw,1.35rem); max-width:66ch; margin:1rem 0 1.6rem; }
+.deck-points { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:1rem; }
+.deck-points div { background:#eff5fa; padding:1.25rem; border-radius:.8rem; font-size:clamp(1rem,1.4vw,1.12rem); color:#364f67; }
+.deck-points strong { display:block; font-size:1.15em; color:#12355e; margin-bottom:.45rem; }
+.deck-actions { margin-top:2rem; }
+.deck-actions small { color:#516681; }
+.evidence { margin:1rem 0; font-variant-numeric:tabular-nums; }
+.bar-key,.bar-pair,.bar-pair div div { display:flex; gap:.7rem; align-items:center; font-size:.88rem; font-weight:650; }
+.bar-key { justify-content:center; gap:1.5rem; }
+.bar-key span::before { content:""; display:inline-block; margin-right:.4rem; width:1rem; height:.65rem; border-radius:3px; }
+.bar-pair { margin:.5rem 0; gap:1.2rem; }
+.bar-pair > div { flex:1; }
+.bar-pair i { height:.78rem; border-radius:0 4px 4px 0; }
+.bar-key span:first-child::before,.bar-pair > div > div:first-child i { background:#95aed0; }
+.bar-key span:last-child::before,.bar-pair > div > div:last-child i { background:#06776d; }
+@media (max-width:58rem) {
+  .presentation-layout { grid-template-columns:minmax(0,1fr); padding:1rem; gap:.8rem; }
+  .presentation-guide { grid-row:1; position:static; max-height:none; padding:1rem; }
+  .presentation-layout main { grid-row:2; }
+  .workspace-menu > div { left:auto; right:0; }
+}
+@media (max-width:40rem) {
+  .deck-actions small { display:none; }
+  .deck-top button,.deck-actions button { font-size:.85rem; padding:.55rem; }
+  .deck-top { font-size:.8rem; }
+  .bar-pair { gap:.5rem; }
+  .bar-pair div div { gap:.35rem; font-size:.77rem; }
+  button.present-switch { margin-left:0; }
+  header .workspace-menu > div { left:0; right:auto; }
+}
+.guide-questions { padding:.85rem 0 0; color:#193e6d; }
+.guide-questions summary { cursor:pointer; font-weight:650; }
+.guide-questions details { margin-top:.75rem; padding:.75rem; border-radius:.55rem; font-size:.94rem; background:#eef5fb; }
+.guide-questions p { color:#354c68; margin:.5rem 0 0; }
+.offline-cover { max-width:41rem; margin:8vh auto; padding:clamp(1.2rem,5vw,4rem); border-radius:1.2rem; background:white; box-shadow:0 15px 70px #102d5510; line-height:1.55; }
+.offline-cover h1 { font-size:clamp(2.1rem,5vw,3.8rem); line-height:1.08; letter-spacing:-.04em; margin:.55em 0; }
+.offline-cover > p { color:#405a77; font-size:1.15rem; margin-bottom:2rem; }
+.offline-cover .deck-start { padding:1rem; }
+.offline-cover .guide-questions { margin-top:1rem; }
+@media (max-height:800px) and (min-width:800px) {
+  .presentation-deck { padding:1.3rem 2rem; }
+  .deck-progress { margin:.2rem 0 .6rem; }
+  .deck-body h2 { font-size:2.2rem; }
+  .deck-body > p { margin:.5rem 0 1rem; font-size:1.1rem; }
+  .deck-points div { padding:1rem; font-size:1rem; }
+  .deck-actions { margin-top:1rem; }
+}
+@media (max-width:40rem) {
+  .bar-pair div div { padding-right:2rem; }
+  header { column-gap:.8rem; }
+  header nav { width:100%; font-size:.9rem; }
+  header nav a { padding-inline:.35rem; }
+}
+
+.guide-hint {
+  display:grid; gap:.24rem; padding:.85rem 1rem; margin:.8rem 0; border-radius:.65rem;
+  font-size:.94rem; line-height:1.52; color:#28504f; background:#ebf8f5; text-align:left;
+  white-space:normal; overflow-wrap:anywhere; font-weight:400;
+}
+.guide-hint strong {color:#09635b;}
+.ready-dataset:has(.guide-hint) {grid-template-rows:auto auto 1fr auto;}
+.ready-dataset .guide-hint {margin:0 0 1rem;}
+.guide-controls {display:flex; align-items:center; justify-content:space-between; margin-bottom:.7rem; font-variant-numeric:tabular-nums;}
+.guide-controls button {font-size:.9rem; padding:.55rem .8rem; border-radius:.5rem;}
+.guide-controls button:first-child {background:#eaf1fb;color:#153665;}
+.guide-controls span {color:#49647a; font-weight:650; font-size:.85rem;}
+button.guide-note[aria-current] {background:#edf8f5; border-color:transparent; border-radius:.55rem;}
+button.guide-note[aria-current] span:first-child {background:#087369;color:white;}
+button.guide-note {padding:.72rem .55rem;}
+.guide-questions .deck-start {margin-top:.75rem;}
+.guide-highlight {scroll-margin-top:1rem;}
+.presentation-layout .guide-highlight:focus-visible {outline-color:#193a76;}
+@media(max-width:58rem){
+  .presentation-guide {max-height:48dvh;}
+  .presentation-guide .speaker {font-size:.94rem;}
+}

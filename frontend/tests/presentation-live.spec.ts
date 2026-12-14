@@ -1,0 +1,35 @@
+import { expect, test } from "@playwright/test";
+
+test("presentation follows the live demo through evaluation and forecast", async ({ page }, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/?sunum=1");
+  const guide = page.getByRole("complementary", {name:"Sunum rehberi"});
+  await expect(guide).toBeVisible();
+  const demo = page.getByRole("button",{name:"Demoyla başla"});
+  await expect(demo).toBeVisible();
+  await page.screenshot({path:info.outputPath("home.png")});
+  await demo.click();
+  await expect(page.locator(".guide-hint").filter({hasText:"Veri kapsamı"})).toBeVisible();
+  await expect(page.getByRole("table")).toBeVisible();
+  await guide.getByRole("button",{name:/İleri/}).click();
+  await expect(page.getByLabel("Başlangıç ayı")).toBeVisible();
+  await guide.getByRole("button",{name:/Geri/}).click();
+  await page.getByRole("link",{name:"Uygun tahmin yöntemini seç"}).click();
+  await page.getByRole("radio",{name:/12 aylık/}).check();
+  await page.getByRole("link",{name:/12 aylık tahmin adımına geç/}).click();
+  await page.getByRole("button",{name:"Tahmini hazırla"}).click();
+  await page.getByRole("link",{name:"Model değerlendirmesini aç"}).click({timeout:15000});
+  await expect(page.getByRole("heading",{name:"Doğrulama"})).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("�");
+  await page.goBack();
+  await page.getByRole("link",{name:"Tahmin dönemini seç"}).click();
+  await expect(page.getByLabel("Tahmin hangi yıl başlasın?")).toHaveValue("2011");
+  await page.getByRole("button",{name:"Tahmin oluştur", exact:true}).click();
+  await expect(page.locator(".forecast-total")).toBeVisible({timeout:15000});
+  await guide.getByRole("button",{name:/Grafik ve büyüme/}).click();
+  await expect(page.locator("figure.guide-highlight")).toBeVisible();
+  await page.screenshot({path:info.outputPath("result.png")});
+  await page.getByRole("button",{name:"Sunum modu"}).click();
+  await expect(page.locator(".guide-hint, .guide-highlight")).toHaveCount(0);
+  await expect(page.locator(".forecast-total")).toBeVisible();
+});

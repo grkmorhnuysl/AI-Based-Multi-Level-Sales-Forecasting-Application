@@ -1,3 +1,4 @@
+import { GuideHint } from "./GuideHint";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "../api";
@@ -26,6 +27,7 @@ export function ForecastGuide() {
 
   return <section className="workspace forecast-guide">
     <h1>Ne tahmin etmek istiyorsun?</h1>
+    <GuideHint title="Bilgi hangi tarihte mevcut?">{goal === "annual" ? "Yıllık plan için yalnız başlangıçtan önceki satışları kullanıyoruz." : goal === "month-end" ? "Güncellemede ayın bir kısmını zaten biliyoruz. Bu akışın hata oranını yıllık tahminle kıyaslamıyoruz." : "Gelecek yılı planlamak için ilk seçeneği, içinde bulunduğun ayın kalanını hesaplamak için ikinciyi seç."}</GuideHint>
     <fieldset className="forecast-goals" aria-label="Tahmin amacı">
       <label className="panel forecast-goal">
         <input type="radio" name="goal" checked={goal === "annual"} onChange={() => setGoal("annual")} />

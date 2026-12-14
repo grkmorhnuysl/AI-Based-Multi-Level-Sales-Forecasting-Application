@@ -1,3 +1,4 @@
+import { GuideHint } from "./GuideHint";
 import { useSearchParams } from "react-router";
 import { useQuery } from "../api";
 import { Notice, QueryNotice } from "./Notice";
@@ -46,12 +47,13 @@ const reasons: Record<string, string> = {
 
 function percentage(value: number | null | undefined, reason?: string | null) {
   if (typeof value === "number") return number.format(value) + "%";
-  if (reason === "ZeroActualTotal") return "Hesaplanamad� � ger�ekle�en toplam s�f�r";
-  return "Kaydedilmemi�";
+  if (reason === "ZeroActualTotal") return "Hesaplanamadı · gerçekleşen toplam sıfır";
+  return "Kaydedilmemiş";
 }
 
 function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMethod }) {
   return <div className="table-scroll" role="region" aria-label={title} tabIndex={0}>
+    <GuideHint title="Yöntemleri aynı tabloda karşılaştır">MAE ortalama tutar hatasını, RMSE büyük hataların etkisini gösterir. WAPE ciroya göre toplam hatadır. MAPE her gözleme eşit ağırlık verir. Negatif bias eksik, pozitif bias fazla tahmindir.</GuideHint>
     <table>
       <caption>{title}</caption>
       <thead><tr><th>Yöntem</th><th>Gözlem</th><th>MAE (GBP)</th><th>RMSE (GBP)</th><th>MAPE</th><th>WAPE</th><th>Bias</th></tr></thead>
@@ -103,6 +105,10 @@ export function Evaluation() {
         const pooled = model.pooled?.partitions[partition];
         return <section key={partition} className="panel">
           <h2>{partitionLabels[partition]}</h2>
+          <GuideHint title={partition === "validation" ? "Yöntem seçimi" : "Son kontrol"}>
+            {partition === "validation" ? "Aynı dönemde hangi yöntemin daha az hata yaptığını inceliyoruz." : "Bu dönemi yöntem seçerken kullanmadıysak bağımsız sonuç olarak yorumlayabiliriz."}
+            {" "}Tablo başlığındaki ay sayısı değerlendirme ufkudur.
+          </GuideHint>
           {window && <p>{window.start} – {window.end}</p>}
           {rows.map(({ origin, horizon, metrics, evidence_kind, unit, series_count }) => <MetricTable key={`${origin}/${horizon}`}
             title={`Model serisi · eğitim bitişi ${origin.slice(0, 7)} · ${horizon} ay`} metrics={metrics} />)}

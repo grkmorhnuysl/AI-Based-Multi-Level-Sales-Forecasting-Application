@@ -1,3 +1,4 @@
+import { GuideHint } from "./GuideHint";
 import { useId, useState } from "react";
 import { Link } from "react-router";
 import { useQuery } from "../api";
@@ -105,6 +106,7 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
         onSeriesChange?.();
       }}><ScopeOptions /></select>
     </label>
+    <GuideHint title="Seçili düzey">{scope === "company" ? "Tüm şirketin kayıtları tek bir aylık seri oluşturur." : scopeLabels[scope] + " kimliğiyle yalnız seçtiğin seriyi incelersin. Yeterli geçmişi bulunmayan seriler tahmine uygun olmayabilir."}</GuideHint>
     {scope !== "company" && <>
       <label>{scopeLabels[scope]} kimliği
         <input name="entity" value={entity} onChange={(event) => {
@@ -138,6 +140,7 @@ export function ForecastHistory({ initialDataset }: { initialDataset: string | n
   return <section className="panel">
     <details className="more-options">
       <summary>Tahminleri filtrele</summary>
+      <GuideHint title="Arşiv">Filtreleri boş bırakarak tüm kayıtları listele. Aç bağlantısı daha önce üretilen tahmini getirir, yeni tahmin başlatmaz.</GuideHint>
       <form className="form" onSubmit={(event) => {
       event.preventDefault();
       const form = new FormData(event.currentTarget);

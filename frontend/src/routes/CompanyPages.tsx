@@ -1,3 +1,4 @@
+import { GuideHint } from "./GuideHint";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
@@ -161,9 +162,12 @@ export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void
     <QueryNotice query={query} loading="Hazır veri setleri yükleniyor…" />
     {query?.data && !available.length && <p>Hazır veri seti bulunamadı.</p>}
     {available.length > 0 && <div className="ready-datasets">
-      {available.map((item) => <article className="panel ready-dataset" key={item.id}>
+      {available.map((item) => <article className="panel ready-dataset" key={item.id} data-ready={item.id}>
         <h2>{item.name}</h2>
         <p>{item.description}</p>
+        <GuideHint title={item.id === "company-demo" ? "1 · Hızlı gösterim" : "2 · Gerçek veri"}>
+          {item.id === "company-demo" ? "Akışı denemek için bu örnekle başla. Buradaki sonuçları model başarısı olarak sunma." : "Mağazanın gerçek kayıtlarında ürün ve müşteri bazına inebilirsin. Tutarlar sterlin cinsinden."}
+        </GuideHint>
         <button className={item.id === "company-demo" ? undefined : "secondary-button"} type="button"
           disabled={action.busy} onClick={() => void openDataset(item)}>
           {action.busy && opening === item.id ? "Açılıyor…" : item.action}
@@ -210,6 +214,7 @@ export function Upload() {
   return <Page title="Veri yükleme">
     <p className="page-intro">Satışları içeren CSV dosyasını ve aynı veriye ait JSON bilgi dosyasını seç.</p>
     <form className="panel form" onSubmit={handleSubmit}>
+      <GuideHint title="Dosya eşleşmesi">CSV satış satırlarını, JSON ise bu dosyanın tanımını ve kontrol bilgisini taşır. İki dosya aynı aktarıma ait olmalı.</GuideHint>
       <label>Canonical satış CSV <input name="file" type="file" accept=".csv,text/csv" required /></label>
       <label>Metadata JSON <input name="metadata" type="file" accept=".json,application/json" required /></label>
       <button disabled={action.busy}>{action.busy ? "Yükleniyor…" : "Veriyi içe aktar"}</button>
@@ -267,6 +272,9 @@ export function History() {
         <div><dt>Satış kaydı</dt><dd>{counts.format(details.sale_count)}</dd></div>
         <div><dt>Verisi eksiksiz ay</dt><dd>{details.coverage.complete_months.length}</dd></div>
       </dl>
+      <GuideHint title="Veri kapsamı">
+        Bu veri setinde {counts.format(details.sale_count)} satış satırı var. Analizde {details.coverage.complete_months.length} tam ayı kısmi aylardan ayrı tutuyoruz.
+      </GuideHint>
       <div className="actions">
         <Link className="button" to={"/forecast-guide?" + new URLSearchParams({ dataset: details.id })}>Uygun tahmin yöntemini seç</Link>
         <Link to="/">Başka veri seç</Link>
@@ -310,6 +318,7 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
     }}>
       <SeriesFields initialDataset={dataset.id} history />
       <TargetField />
+      <GuideHint title="Karşılaştırma">Aynı tarih aralığında ciroyu ve adedi ayrı incele. Cirodaki artış fiyat değişiminden de kaynaklanabilir.</GuideHint>
       <label>Başlangıç ayı <input name="start" type="month" defaultValue={filters.start} required /></label>
       <label>Bitiş ayı <input name="end" type="month" defaultValue={filters.end} required /></label>
       <button>Satış geçmişini filtrele</button>
@@ -318,6 +327,7 @@ function HistorySeries({ dataset }: { dataset: Dataset }) {
     <QueryNotice query={history} loading="Satış geçmişi yükleniyor…" />
     {history?.data?.points.length === 0 && <Notice kind="empty">Bu filtreye uyan satış geçmişi bulunamadı.</Notice>}
     {!!history?.data?.points.length && <div className="panel table-scroll" role="region" aria-label="Satış geçmişi sonuçları" tabIndex={0}>
+      <GuideHint title="Tabloyu okuma">Tam aylar karşılaştırılabilir. Kısmi ayın toplamı henüz eksik olabilir. Çizgi, satış tutarının bilinmediğini gösterir.</GuideHint>
       <table>
         <caption>Aylık {scopeLabels[filters.scope].toLocaleLowerCase("tr-TR")} {quantity ? "satış miktarı" : "cirosu"}{filters.entity && " · " + filters.entity}</caption>
       <thead><tr><th>Ay</th><th>Veri durumu</th><th>{targetLabel}</th></tr></thead>
@@ -340,6 +350,7 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
   ] as const;
   return <fieldset>
     <legend>Deney planı</legend>
+    <GuideHint title="Zaman sırası">Geçmişte eğit, sonraki dönemde yöntem seç, en son test et. Demo için yeniden eğitim, yöntem seçildikten sonra eldeki geçmişi kullanır.</GuideHint>
     <label>Eğitim yöntemi
       <select name="method">
         <option value="">Otomatik baseline seçimi ({experiment.company_models.join(", ")})</option>
@@ -393,6 +404,7 @@ export function Training() {
       <QueryNotice query={experimentQuery} loading="Tahmin ayarları yükleniyor…" />
       {!dataset && <SeriesFields initialDataset={dataset}
         onDatasetChange={(value) => setEditedDataset({ original: dataset, value })} />}
+      <GuideHint title="Bir sonraki adım">Şirket cirosuyla devam edebilir veya aşağıdaki ayarlardan tek bir ürün, müşteri ya da ülke seçebilirsin. Bu işlem önce modeli hazırlar.</GuideHint>
       <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Tahmini hazırla"}</button>
       <ActionError error={action.error} />
       <MoreOptions title="Kapsam ve model ayarları">
@@ -409,6 +421,7 @@ export function Training() {
     {id && <QueryNotice query={query} loading="Tahmin hazırlığının durumu alınıyor…" />}
     {run && <div className="panel guide-panel">
       <Status run={run} />
+      <GuideHint title="Eğitim durumu">İşlem tamamlanınca değerlendirmeyi incele veya başlangıç yılını seç. Aynı modeli tekrar eğitmen gerekmez.</GuideHint>
       {waiting(run) && <p>Geçmiş satışlar işleniyor. Bu sayfa otomatik güncellenir.</p>}
       {run.status === "Failed" && <Link to={"/training?" + new URLSearchParams({ dataset: run.dataset_id })}>Ayarları kontrol et ve tekrar dene</Link>}
       {run.status === "Completed" && run.model_ids[0] && <>
@@ -480,6 +493,10 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
           <input name="fiscal" type="number" min={firstYear ?? 1} max={9998}
             value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} aria-describedby="forecast-period" required />
         </label>
+        <GuideHint title="Tahmin takvimi">
+          {Number(year ?? firstYear) > 0 ? <>Aralık {year ?? firstYear} – Kasım {Number(year ?? firstYear) + 1}. </> : null}
+          On iki ay tek seferde hesaplanır. Yıl içinde gerçekleşen satışlar bu tahmine eklenmez.
+        </GuideHint>
         <p id="forecast-period" className="form-hint">Tahmin, seçtiğin yılın 1 Aralık tarihinden başlayarak 12 ayı kapsar.</p>
         {validModelId && !modelQuery && <Notice kind="loading">Önerilen başlangıç yılı hesaplanıyor…</Notice>}
         <button disabled={action.busy || (guided && (!model || (validModelId && !modelQuery)))}>
@@ -528,6 +545,7 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       </Link>
       <Link to={"/forecast-guide?" + new URLSearchParams({ dataset: result.dataset_id })}>Başka tahmin yöntemi seç</Link>
     </div>
+    <GuideHint title="Hata oranı nerede?">Büyüme önceki yıla göre değişimdir. Modelin geçmiş hataları için tahmin ayrıntılarından değerlendirmeyi aç.</GuideHint>
     <MoreOptions title="Tahmin ayrıntıları">
       <dl className="summary">
         <div><dt>Veri seti</dt><dd>{result.dataset_id}</dd></div>
@@ -580,6 +598,7 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
   return <>
     <p className="forecast-total"><strong>12 aylık tahmin toplamı</strong> <span>{money.format(forecastTotal)}</span></p>
     <QueryNotice query={history} loading="Gerçekleşen satışlar yükleniyor…" />
+    <GuideHint title="Grafiğin başlangıç çizgisi">Dikey çizgi {result.fiscal_start.slice(0, 7)} dönemini gösteriyor. Tahmin ve gerçekleşen aynı ayda mevcutsa aralarındaki mesafeyi karşılaştır. Baklava işareti kısmi aydır.</GuideHint>
     <figure className="forecast-comparison">
       <figcaption>Aylık ciro (GBP) · Tahmin başlangıcı {result.fiscal_start.slice(0, 7)}</figcaption>
       <ul className="chart-legend">

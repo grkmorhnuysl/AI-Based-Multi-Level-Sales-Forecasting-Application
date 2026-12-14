@@ -1,3 +1,5 @@
+import { GuideEnabled } from "./GuideHint";
+import { PresentationButton, PresentationGuide, usePresentation } from "./Presentation";
 import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
 import { Day21Revenue } from "./Day21Revenue";
@@ -6,6 +8,7 @@ import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } from "react-router";
 
 function Layout() {
+  const presentation = usePresentation();
   const [params] = useSearchParams();
   const { pathname } = useLocation();
   const linkedDataset = params.get("dataset");
@@ -42,10 +45,16 @@ function Layout() {
         {datasetLabel && <p className="active-dataset">
           <Link to={"/history" + search}>{datasetLabel}</Link>
         </p>}
+        <PresentationButton {...presentation} />
       </header>
-      <main id="main-content" tabIndex={-1}>
-        <Outlet context={{ dataset, datasetLabel, selectDataset }} />
-      </main>
+      <div className={presentation.active ? "presentation-layout" : undefined}>
+        <main id="main-content" tabIndex={-1}>
+          <GuideEnabled.Provider value={presentation.active}>
+            <Outlet context={{ dataset, datasetLabel, selectDataset }} />
+          </GuideEnabled.Provider>
+        </main>
+        {presentation.active && <PresentationGuide key={pathname} path={pathname} close={presentation.toggle} />}
+      </div>
     </>
   );
 }

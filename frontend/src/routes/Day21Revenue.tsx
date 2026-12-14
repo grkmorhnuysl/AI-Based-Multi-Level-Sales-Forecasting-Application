@@ -1,3 +1,4 @@
+import { GuideHint } from "./GuideHint";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { errorMessage, request, useQuery } from "../api";
@@ -91,6 +92,7 @@ function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth:
   return <>
     <div className="panel month-update-panel">
       <h2>Tahmini hazırla</h2>
+      <GuideHint title="Güncelleme için gerekenler">Ay başlamadan üretilmiş ürün tahminlerini yükle. Aşağıdaki CSV örneği dosya biçimini gösterir. Satış kapsamı kontrol edilince hesaplama açılır.</GuideHint>
       <form className="form month-update-form" onSubmit={submit}>
         <fieldset disabled={pending}>
           <label>Tahmin edilecek ay
@@ -173,6 +175,7 @@ function RevenueResults({ estimate }: { estimate: Estimate }) {
       {totals.forecast > 0 && <div className="month-update-bar" aria-hidden="true">
         <span style={{ width: `${share}%` }} />
       </div>}
+      <GuideHint title="Toplam nasıl oluştu?">İlk {days} günün {money(totals.observed)} tutarındaki satışına kalan günler için {money(totals.remaining)} ekliyoruz. Yalnız ikinci bölüm tahmindir.</GuideHint>
       <dl className="month-update-breakdown">
         <div><dt><i className="month-update-dot observed" />İlk {days} gün gerçekleşen</dt>
           <dd>{money(totals.observed)}</dd></div>
