@@ -15,6 +15,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict
 from starlette.exceptions import HTTPException
 
+from app.astra_research import register_iowa_research
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
 from app.day21_revenue import available_months, estimate, read_baseline
@@ -43,6 +44,7 @@ settings = Settings.from_environment()
 configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 app = FastAPI(title="Sales Forecasting API", version="0.1.0")
+register_iowa_research(app)
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 

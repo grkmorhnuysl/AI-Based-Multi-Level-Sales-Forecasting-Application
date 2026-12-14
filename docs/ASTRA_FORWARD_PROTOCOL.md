@@ -1,0 +1,7 @@
+# IA-FWD-03 · son dış değerlendirme
+
+13 Aralık 2026. 2017 başarısız testi görüldü, bu tasarım ondan sonra belirlendi. 2018–2020 henüz indirilmedi. IA-OOF-02 geliştirmesi üzerine yeni yöntem için üç ayrı yıllık ileri pencere. Sonucu ne olursa olsun bu seride yeni test yılı açılıp aday aranmayacak.
+
+2.166 ürün, aynı aylık net USD ve kayıtsız ürün-ay varsayımı. Tek aday local, referans geçen yılın ayı. Karışım ağırlıkları yalnız Ocak 2014–Ocak 2016 başlangıçlarının kapanmış geliştirme tahminlerinden sabitlenir. 2017 tahmin hataları ağırlığa girmez. store50 aynı 80 ağaç ve 42 tohumla her Ocak kapanan tüm geçmişten yeniden eğitilir. 2017 gerçekleşmeleri 2018 başında geçmiş, 2018 gerçekleşmeleri yalnız 2019 ve sonrasında geçmiş. Hiçbir pencere içinde güncelleme yok. İlk tahmin arşivleri açmadan, sonraki her tahmin kendi yılının gerçekleşmeleri okunmadan kilitlenir. Tüm skorlar üç tahmin tamamlandıktan sonra tek seferde incelenecek. Kaynak bütünlüğü kontrolü başarısızsa sonuç ilan edilmez. Hedef yıl aylık kaydı yoksa veya tutar eksikse dur. Üç indirme yaklaşık 1,6 GB, CPU ile birkaç dakika.
+
+Önceki başarısızlık nedeniyle büyük hataları azaltması bekleniyor. Üç başlangıçta eşit ortalama WAPE ≤ %30, en az %80 yani üçünde de ≤ %30, havuz mutlak bias ≤ %10, MAE ≥ %5 azalma, RMSE artmaması, hacim ve seyrek MAE koruması %5 / %10, ürün yollarıyla eşleştirilmiş 2.000 bootstrap örneği WAPE farkı üst %97,5 noktası < 0. Her yılı da ayrı raporla. Bu ayrı araştırma USD toptan satış kapsamındadır. GBP üretim kabulü sayılmaz.
