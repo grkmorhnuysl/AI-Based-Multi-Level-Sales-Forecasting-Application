@@ -156,6 +156,9 @@ def test_daily_update_ignores_future_and_does_not_restart_after_holiday_closure(
     assert after[0]["forecast_units"] == 230000
     sales.append((month.replace(day=25), "A", 50000))
     assert predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=24) == after
-    assert predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=25)[0][
-        "remaining_forecast_units"
-    ] > 0
+    assert (
+        predict(month, baseline, sales, method=DAILY_METHOD, cutoff_day=25)[0][
+            "remaining_forecast_units"
+        ]
+        > 0
+    )

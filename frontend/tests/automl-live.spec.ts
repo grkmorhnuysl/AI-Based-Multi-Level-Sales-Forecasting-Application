@@ -1,6 +1,24 @@
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
 
+test("long demo compares five years and keeps the final year separate", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Uzun demoyu aç" }).click();
+  await page.getByRole("link", { name: "AutoML ile karşılaştır" }).click();
+  await page.getByRole("button", { name: "Tahmini hazırla" }).click();
+  await page.getByRole("link", { name: "Model değerlendirmesini aç" }).click({timeout:15000});
+  await expect(page.getByText(/5 başlangıç · 12 aylık doğrulama/)).toBeVisible();
+  await expect(page.getByText(/Seçimden sonra son 12 ayda kontrol/)).toBeVisible();
+  await expect(page.getByText(/Geçmiş hatalara göre tahmin aralığı/)).toBeVisible();
+  const model = new URL(page.url()).searchParams.get("model");
+  const evaluation = await page.request.get("/api/v1/models/" + model + "/evaluation");
+  const { automl } = await evaluation.json();
+  expect(automl.validation_end).toBe("2022-12");
+  expect(automl.audit.folds[0].origin).toBe("2022-12");
+  expect(automl.audit.independent).toBe(false);
+  expect(automl.uncertainty.point).toHaveLength(12);
+});
+
 test("upload, compare, forecast, reopen and monitor an AutoML run", async ({ page }) => {
   const months = Array.from({ length: 99 }, (_, i) =>
     new Date(Date.UTC(2012, i, 1)).toISOString().slice(0, 7));

@@ -1,5 +1,7 @@
 # Satış tahmini nasıl hazırlanır?
 
+**Uzun demoyu aç** seçeneği, 2016–2023 arasında 96 aylık sentetik satış içerir. Otomatik eğitimde şirket için beş doğrulama yılı kullanılır. 2023, seçim sonrası kontrol için ayrılır. Ürün kapsamında C kodunu seçerek üç ayda bir görülen talepte hangi yöntemlerin etkinleştiğini inceleyin. Örneği [üretim betiği](../scripts/build_automl_demo.py) ile yeniden oluşturabilirsiniz. Bu veriden gerçek satış başarısı çıkarılamaz.
+
 1. [Kurulumu](REPRODUCIBILITY.md) tamamlayın. **Demoyla başla** seçeneğini kullanın veya **Kendi satış dosyamı yükle** üzerinden kanonik CSV ve eşleşen JSON dosyasını seçin. Örnekler [data/fixtures](../data/fixtures) altındadır. Şema pozitif GBP satışlarını kabul eder. Dosya boyutu sınırı 128 MiB'dir.
 2. **Satış geçmişini aç** ile tarihleri, tam ve kısmi ayları, eksik müşteri ve ülke bilgilerini kontrol edin. Satış kaydı eksik bir ayı metadata içinde tam göstermeyin. Tam ayda kayıt yokluğu sıfır satış anlamına gelebilir.
 3. **AutoML ile karşılaştır** bağlantısına girin. Şirket toplamıyla başlayabilir veya ek ayarlarda bir ülke, ürün veya müşteri seçebilirsiniz. **Seri özellikleri ve model uygunluğu** hangi yöntemlerin neden devre dışı olduğunu açıklar.

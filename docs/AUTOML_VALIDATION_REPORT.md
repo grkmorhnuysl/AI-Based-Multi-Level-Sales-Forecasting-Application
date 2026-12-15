@@ -1,5 +1,13 @@
 # AutoML v1 doğrulama kaydı
 
+## 16 Aralık 2026 · GitHub kopyasındaki tekrar
+
+GitHub main dalından b99ffe4 sürümü yeni dizine klonlandı. Önce eski 18 Chrome testi geçti. Uzun demo ve kontrol betiği düzeltmeleri bu kopyaya uygulandı. Temiz ortamda PostgreSQL ile 151 backend testi, 6 sözleşme testi ve Chrome'da 19 test geçti. Ruff kod ve biçim denetimi 93 Python dosyasında başarılı oldu. TestClient bağımlılığı için bir kullanım dışı kalma uyarısı var. Önceki yerel 156 sayısı çalışma ağacındaki ek açık sipariş testlerini de içerir.
+
+Yeni hazır demo, 2016–2023 arasında 96 sentetik ay ve üç ürün içerir. Otomatik modda 2018–2022 doğrulama yıllarıdır. 2023 seçimden sonra değerlendirilir. Tarayıcı testi seçim bitişini, ayrılan yılın başlangıcını ve 12 aylık hata bandını doğrular. Kısa şirket demosu değişmedi.
+
+## 15 Aralık 2026 · İlk çalışma ağacı
+
 15 Aralık 2026 · Araştırma temel sürümü 40968d4. Aşağıdaki ölçümler yerel çalışma ağacındadır. GitHub'a gönderim yapılmadı.
 
 ## Sistem doğrulaması

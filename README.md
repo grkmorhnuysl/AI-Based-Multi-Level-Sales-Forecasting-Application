@@ -8,7 +8,9 @@ Docker Desktop açıkken Windows'ta [baslat.bat](baslat.bat) çalıştırın.
 Kurulum yerel adresi gösterir. Varsayılan adres http://127.0.0.1:5173.
 **Demoyla başla → AutoML ile karşılaştır → Tahmini hazırla** yolunu izleyin.
 Model değerlendirmesini ve kaydedilen 12 aylık tahmini ayrı ayrı açabilirsiniz.
-Klasik eğitim ve F09 seçimleri korunur.
+Klasik eğitim ve F09 seçimleri korunur. Birden fazla dönemi görmek için
+**Uzun demoyu aç** seçeneğini kullanın. Bu 96 aylık sentetik örnek,
+otomatik modda beş doğrulama yılı ve ayrı bir son yıl kontrolü sağlar.
 
 Yirmi adaydan seriye uygun olanlar aynı aylarda sınanır. Genel model
 başarısı veri setine göre değişir. Kısa demoda tek doğrulama başlangıcı
@@ -102,17 +104,19 @@ Proje kökünde PowerShell ile tüm backend kontrolleri:
 ./scripts/check-backend.ps1
 ```
 
-Script önce `uv sync --locked --extra data` ile backend sanal ortamını kurar; ardından Ruff lint, format kontrolü ve Pytest çalıştırır. Bir adım başarısızsa durur.
+Betik veri ve tahmin bağımlılıklarını kurar, Ruff ile kodu ve biçimi denetler.
+Pytest aşamasına açık sipariş testleri için pandas 3.1.1 eklenir.
+PostgreSQL testleri için [test kurulumunu](docs/REPRODUCIBILITY.md) izleyin.
 Bağımlılık çözümü `backend/uv.lock` ile takip edilir. Sanal ortam Git'e eklenmez.
 
 Tek tek çalıştırmak veya biçimlendirmeyi uygulamak için:
 
 ```powershell
 cd backend
-uv sync --locked --extra data
+uv sync --locked --extra data --extra forecasting
 uv run --locked --no-sync ruff check .
 uv run --locked --no-sync ruff format .
-uv run --locked --no-sync pytest
+uv run --locked --no-sync --with pandas==3.1.1 python -m pytest
 ```
 
 Bu aşamada kurulum testi ortak Python paketinin ortamdan import edilebildiğini kontrol eder; iş mantığı ve servis testleri ilgili geliştirmelerle eklenecek.

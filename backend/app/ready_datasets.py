@@ -36,6 +36,7 @@ DATASETS = (
         "canonical/online_retail_II.profile.json",
         is_profile=True,
     ),
+    ReadyDataset("automl-demo", "fixtures/automl_demo.csv", "fixtures/automl_demo.metadata.json"),
 )
 
 

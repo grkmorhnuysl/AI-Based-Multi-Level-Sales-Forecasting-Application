@@ -141,6 +141,7 @@ function useAction<T>() {
 
 const readyDatasets = [
   { id: "company-demo", name: "Şirket demosu", description: "Uygulamayı öğrenmek için küçük bir örnek satış dosyası.", action: "Demoyla başla" },
+  { id: "automl-demo", name: "AutoML demosu", description: "96 aylık sentetik satışlarla farklı modelleri karşılaştır. C ürünü üç ayda bir satılıyor.", action: "Uzun demoyu aç" },
   { id: "online-retail-ii", name: "Online Retail II", description: "Gerçek mağaza satışlarını incele. İlk açılış biraz sürebilir.", action: "Gerçek satışları aç" },
 ] as const;
 
@@ -169,9 +170,11 @@ export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void
       {available.map((item) => <article className="panel ready-dataset" key={item.id} data-ready={item.id}>
         <h2>{item.name}</h2>
         <p>{item.description}</p>
-        <GuideHint title={item.id === "company-demo" ? "1 · Hızlı gösterim" : "2 · Gerçek veri"}>
+        {item.id === "automl-demo" ? <GuideHint title="Çok dönemli doğrulama">
+          Otomatik eğitim beş ayrı yılda modelleri karşılaştırır. Son yılı yalnız seçimden sonra kontrol eder. Bu örnek yöntemi gösterir.
+        </GuideHint> : <GuideHint title={item.id === "company-demo" ? "1 · Hızlı gösterim" : "Gerçek veri"}>
           {item.id === "company-demo" ? "Akışı denemek için bu örnekle başla. Buradaki sonuçları model başarısı olarak sunma." : "Mağazanın gerçek kayıtlarında ürün ve müşteri bazına inebilirsin. Tutarlar sterlin cinsinden."}
-        </GuideHint>
+        </GuideHint>}
         <button className={item.id === "company-demo" ? undefined : "secondary-button"} type="button"
           disabled={action.busy} onClick={() => void openDataset(item)}>
           {action.busy && opening === item.id ? "Açılıyor…" : item.action}

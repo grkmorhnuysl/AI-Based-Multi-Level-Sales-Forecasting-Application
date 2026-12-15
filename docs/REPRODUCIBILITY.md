@@ -30,9 +30,8 @@ Aşağıdaki PostgreSQL yalnız test amaçlıdır. Önce .env oluşturulmuş olm
 ```powershell
 docker compose -f compose.test.yaml up -d --wait
 $env:TEST_DATABASE_URL='postgresql://sales_forecasting_test:local-test-only@127.0.0.1:55432/sales_forecasting_test'
-Set-Location backend
-uv run --locked --extra data --extra forecasting python -m pytest -q
-Set-Location ../frontend
+./scripts/check-backend.ps1
+Set-Location frontend
 npm ci
 npm run build
 $env:PLAYWRIGHT_CHANNEL='chrome'
