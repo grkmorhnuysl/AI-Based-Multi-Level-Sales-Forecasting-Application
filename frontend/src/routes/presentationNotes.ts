@@ -44,7 +44,7 @@ const guides: Record<string, Guide> = {
     intro: "Geçmişteki başarısını ölçmeden daha karmaşık bir yöntemin daha iyi olduğunu varsaymıyoruz.",
     notes: [
       ["Kapsam", "Varsayılan şirket cirosudur. Ayarlardan başka bir düzey ve ilgili kimliği seçebilirsin. Uygun seri sayısı yeterli geçmişi bulunan kodları gösterir.", "details:has([name=scope])"],
-      ["Yöntem ve deney planı", "Referanslar son tam ayı veya geçen yılın aynı ayını tekrarlar. Medyan, sıralı değerlerin ortasındakini alır. Devre dışı yöntemler bu deney için kullanılamaz.", "fieldset"],
+      ["AutoML ve baseline", "AutoML uygun adayları otomatik karşılaştırır. Baseline, daha karmaşık modellerin aşması gereken basit referanstır. Manuel mod deneysel sonuç üretir.", "select[name=mode]"],
       ["Hazırlığı başlat", "Eğitim geçmişi modeli kurar, doğrulama dönemi yöntemleri karşılaştırır. Hazırlama düğmesi bir çalışma başlatır. Durum otomatik yenilenir.", "form button"],
     ],
   },
@@ -53,7 +53,7 @@ const guides: Record<string, Guide> = {
     intro: "Modelin hazırlanması ve gelecek aylara tahmin üretmesi iki ayrı işlem.",
     notes: [
       ["Durum", "Sırada veya çalışıyor durumunda bekle. Başarısız olursa açıklamayı kontrol edip ayarları gözden geçir.", ".guide-panel"],
-      ["Model hazırsa", "Başlangıç yılını seçmek için tahmin adımına geç. Model kimliği aynı eğitimi yeniden bulmayı sağlar.", ".actions"],
+      ["Model hazırsa", "AutoML sonraki 12 ayın tahminini başlatır. Klasik eğitimde başlangıç yılını sen seçersin.", ".actions"],
       ["Geçmiş performans", "Değerlendirmeyi açarak hangi yöntemlerin hangi dönemde karşılaştırıldığını göster.", "a[href^='/evaluation']"],
     ],
   },
@@ -88,7 +88,7 @@ const guides: Record<string, Guide> = {
     title: "Hatayı açıkla",
     intro: "Bir yöntemi ancak aynı ürünler, aynı dönem ve aynı tahmin ufkunda karşılaştırabiliriz.",
     notes: [
-      ["Model ve dönem", "Model kimliğiyle raporu aç. Doğrulama yöntemi seçmeye yarar. Test dönemi model seçimi sırasında görülmüşse bağımsız kanıt sayılmaz.", "form"],
+      ["Validation ve overfitting", "Doğrulama, geçmiş bir tarihte kurulan modelin sonraki aylarda denenmesidir. Geçmişi ezberleyip yeni aylarda başarısız olmak aşırı uyumdur. Bağımsız test için seçimde hiç görülmemiş veri gerekir.", "form"],
       ["Kapsam ve gözlem", "Kohort, önceden seçilmiş seri grubudur. Cutoff, kullanılabilen verinin son tarihidir. Gözlem sayısı ölçülen tahminleri gösterir. Altı aylık sonucu 12 aya genelleme.", ".summary"],
       ["MAE ve RMSE", "MAE ortalama mutlak hatayı GBP olarak verir. RMSE büyük hatalara daha çok ağırlık verir. İkisinde de düşük değer daha iyidir.", ".table-scroll"],
       ["WAPE, MAPE ve bias", "WAPE toplam mutlak hatayı toplam gerçekleşene böler. MAPE tek tek yüzde hataların ortalamasıdır ve sıfırda tanımsızdır. Pozitif bias fazla, negatif bias eksik tahmindir.", ".table-scroll thead"],

@@ -189,6 +189,7 @@ test("UC-01–UC-11 walkthrough against the live API", async ({ page }) => {
 test("keyboard navigation and narrow upload layout", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto("/upload");
+  await expect(page.getByRole("link", { name: "Ana içeriğe geç" })).toBeAttached();
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Ana içeriğe geç" })).toBeFocused();
   await page.keyboard.press("Enter");

@@ -13,6 +13,8 @@ from psycopg import sql
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
+from app.automl import VERSION, AutoModel
+from app.automl_store import train_automl
 from app.baseline_experiment import choose_baseline, evaluate
 from app.baselines import ALGORITHMS, Baseline, future_months
 from app.experiment_contracts import contract_bytes, dataset_contract, fiscal_policy, load_contract
@@ -122,12 +124,19 @@ def enqueue_forecast(
     if model[3] != entity_id:
         require_entity(connection, dataset_id, scope, entity_id)
         raise SeriesError(409, "IncompatibleModel", "Model does not match the requested entity")
+    rolling = model[5] == VERSION
+    if rolling and fiscal_start != future_months(fit_end.isoformat()[:7], 1)[0] + "-01":
+        raise SeriesError(400, "InvalidFiscalStart", "AutoML için eğitimi izleyen ayı seçin.")
     try:
-        fiscal = fiscal_policy(model[5], model[6])
+        fiscal = (
+            {"start_month": start.month, "returned_horizon": 12}
+            if rolling
+            else fiscal_policy(model[5], model[6])
+        )
     except ValueError as error:
         raise SeriesError(409, "IncompatibleModel", str(error)) from error
     gap = month_index(fiscal_start[:7]) - month_index(fit_end.isoformat()[:7]) - 1
-    if start.month != fiscal["start_month"] or gap < 0 or start.year == 9999:
+    if start.month != fiscal["start_month"] or gap < 0 or (start.year == 9999 and not rolling):
         raise SeriesError(400, "InvalidFiscalStart", "Expected a December after the fit month")
     horizon = gap + fiscal["returned_horizon"]
     if horizon > max_horizon:
@@ -137,11 +146,12 @@ def enqueue_forecast(
     row = connection.execute(
         """
         INSERT INTO forecast_run (
-            dataset_id, model_id, scope, target, entity_id, fit_end, fiscal_start, total_horizon
-        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+            dataset_id, model_id, scope, target, entity_id, fit_end, fiscal_start,
+            total_horizon, rolling
+        ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
         RETURNING id, status
         """,
-        (dataset_id, model_id, scope, target, entity_id, fit_end, start, horizon),
+        (dataset_id, model_id, scope, target, entity_id, fit_end, start, horizon, rolling),
     ).fetchone()
     return {"id": row[0], "status": row[1]}
 
@@ -152,7 +162,7 @@ def read_run(connection, queue: Queue, run_id):
             return cursor.execute(
                 """
                 SELECT id, dataset_id, scope, target, entity_id, experiment_version,
-                       status, stage, reason,
+                       status, stage, reason, progress, forecast_id,
                        error_code, created_at,
                        ARRAY(SELECT id FROM model_version WHERE training_run_id = training_run.id)
                            AS model_ids
@@ -199,7 +209,9 @@ def _publish_artifact(root: Path, claim: Claim, model: Baseline, validation: dic
     return filename, digest, predictions
 
 
-def load_artifact(root: Path, filename, digest, algorithm, fit_end, *, experimental_identity=None):
+def load_artifact(
+    root: Path, filename, digest, algorithm, fit_end, *, experimental_identity=None, automl=False
+):
     try:
         if filename != f"{UUID(Path(filename).stem)}.json":
             raise ValueError("Invalid artifact filename")
@@ -213,7 +225,10 @@ def load_artifact(root: Path, filename, digest, algorithm, fit_end, *, experimen
                 algorithm=algorithm,
                 fit_end=fit_end.isoformat()[:7],
             )
-        model = decode_median(payload) if algorithm == MEDIAN_12 else Baseline.decode(payload)
+        if automl:
+            model = AutoModel.decode(payload)
+        else:
+            model = decode_median(payload) if algorithm == MEDIAN_12 else Baseline.decode(payload)
         if model.algorithm != algorithm or model.fit_end != fit_end.isoformat()[:7]:
             raise ValueError("Artifact metadata mismatch")
         return model
@@ -267,7 +282,8 @@ def read_model_evaluation(connection, model_id):
             """
             SELECT m.id, m.dataset_id, m.scope, m.target, m.entity_id, m.algorithm,
                    m.selection_reason, m.fit_start, m.fit_end, t.experiment_version,
-                   t.split, d.canonical_sha256
+                   t.split, d.canonical_sha256, m.automl, m.active, m.experimental,
+                   m.artifact_sha256, m.created_at
             FROM model_version m
             JOIN training_run t ON t.id = m.training_run_id
             JOIN dataset d ON d.id = m.dataset_id
@@ -326,6 +342,11 @@ def train(connect, claim: Claim, root: Path):
             """,
             (claim.run_id,),
         ).fetchone()
+        if experiment.get("version") == VERSION:
+            connection.commit()
+            return train_automl(
+                connect, claim, root, dataset_id, scope, entity_id, experiment, dataset_hash
+            )
         start = month_date(experiment["development_fit"]["start"] + "-01")
         end = month_date(future_months(experiment["demo_fit"]["end"], 1)[0] + "-01")
         history = monthly_history(
@@ -442,7 +463,9 @@ def forecast(connect, claim: Claim, root: Path):
         raise ArtifactError("Forecast run and model are incompatible")
     path, digest, algorithm, fit_end, fiscal_start, horizon, version, split = row
     try:
-        returned_horizon = fiscal_policy(version, split)["returned_horizon"]
+        returned_horizon = (
+            12 if version == VERSION else fiscal_policy(version, split)["returned_horizon"]
+        )
     except ValueError as error:
         raise ArtifactError("Model experiment contract is incompatible") from error
     model = load_artifact(
@@ -451,6 +474,7 @@ def forecast(connect, claim: Claim, root: Path):
         digest,
         algorithm,
         fit_end,
+        automl=version == VERSION,
         experimental_identity=split.get("artifact_identity") if version == "2" else None,
     )
     months = future_months(model.fit_end, horizon)[-returned_horizon:]

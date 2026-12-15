@@ -76,7 +76,7 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
   initialScope?: string | null;
   initialEntity?: string | null;
   history?: boolean;
-  onSeriesChange?: () => void;
+  onSeriesChange?: (scope: Scope, entity: string) => void;
   onDatasetChange?: (dataset: string) => void;
 }) {
   const [dataset, setDataset] = useState(initialDataset ?? "");
@@ -96,14 +96,14 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
         setDataset(event.target.value);
         onDatasetChange?.(event.target.value.trim());
         setEntity("");
-        onSeriesChange?.();
+        onSeriesChange?.(scope, "");
       }} required />
     </label>}
     <label>{history ? "Satış kapsamı" : "Tahmin kapsamı"}
       <select name="scope" value={scope} onChange={(event) => {
         setScope(event.target.value as Scope);
         setEntity("");
-        onSeriesChange?.();
+        onSeriesChange?.(event.target.value as Scope, "");
       }}><ScopeOptions /></select>
     </label>
     <GuideHint title="Seçili düzey">{scope === "company" ? "Tüm şirketin kayıtları tek bir aylık seri oluşturur." : scopeLabels[scope] + " kimliğiyle yalnız seçtiğin seriyi incelersin. Yeterli geçmişi bulunmayan seriler tahmine uygun olmayabilir."}</GuideHint>
@@ -111,7 +111,7 @@ export function SeriesFields({ initialDataset, initialScope, initialEntity, hist
       <label>{scopeLabels[scope]} kimliği
         <input name="entity" value={entity} onChange={(event) => {
           setEntity(event.target.value);
-          onSeriesChange?.();
+          onSeriesChange?.(scope, event.target.value.trim());
         }}
           list={entityList} required />
       </label>

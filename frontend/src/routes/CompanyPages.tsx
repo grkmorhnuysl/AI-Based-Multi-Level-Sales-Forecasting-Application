@@ -4,6 +4,8 @@ import { Link, useNavigate, useParams, useSearchParams } from "react-router";
 import { ApiError, errorMessage, post, request, useQuery, waiting, type Run } from "../api";
 import { Notice, QueryNotice } from "./Notice";
 import { useActiveDataset } from "./ActiveDataset";
+import { DatasetQuality } from "../DatasetQuality";
+import { AutoPlan, Monitor, usePlan, trainingOptions } from "./AutoML";
 
 import { ForecastHistory, SeriesCoverageSummary, SeriesFields, TargetField, scopeLabels, seriesPayload, type Scope } from "./SeriesFields";
 
@@ -29,6 +31,8 @@ interface HistoryPoint {
 }
 
 interface TrainingRun extends Run {
+  progress?: { completed: number; total: number };
+  forecast_id?: string;
   dataset_id: string;
   model_ids: string[];
   scope: Scope;
@@ -272,11 +276,13 @@ export function History() {
         <div><dt>Satış kaydı</dt><dd>{counts.format(details.sale_count)}</dd></div>
         <div><dt>Verisi eksiksiz ay</dt><dd>{details.coverage.complete_months.length}</dd></div>
       </dl>
+      <DatasetQuality datasetId={details.id} />
       <GuideHint title="Veri kapsamı">
         Bu veri setinde {counts.format(details.sale_count)} satış satırı var. Analizde {details.coverage.complete_months.length} tam ayı kısmi aylardan ayrı tutuyoruz.
       </GuideHint>
       <div className="actions">
         <Link className="button" to={"/forecast-guide?" + new URLSearchParams({ dataset: details.id })}>Uygun tahmin yöntemini seç</Link>
+        <Link to={"/training?" + new URLSearchParams({ dataset: details.id, mode: "auto" })}>AutoML ile karşılaştır</Link>
         <Link to="/">Başka veri seç</Link>
       </div>
     </div>}
@@ -379,19 +385,29 @@ export function Training() {
   const [editedDataset, setEditedDataset] = useState<{ original: string | null; value: string }>();
   const configDataset = editedDataset?.original === dataset ? editedDataset.value : dataset;
   const validConfig = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(configDataset ?? "");
-  const experimentQuery = useQuery<TrainingExperiment>(id || !validConfig
+  const [mode, setMode] = useState(params.get("mode") === "auto" ? "auto" : "");
+  const [series, setSeries] = useState(() => {
+    const scope = params.get("scope");
+    return scope && scope !== "company" && Object.hasOwn(scopeLabels, scope)
+      ? { scope, entity: params.get("entity") ?? "" } : { scope: "company", entity: "" };
+  });
+  const onSeriesChange = (scope: Scope, entity: string) => setSeries({ scope, entity });
+  const plan = usePlan(!id && validConfig ? configDataset : null, series.scope, series.entity, mode);
+  const experimentQuery = useQuery<TrainingExperiment>(id || !validConfig || !!mode
     ? null : `/experiments/1?dataset_id=${encodeURIComponent(configDataset!)}`);
   const experiment = experimentQuery?.data;
   const query = useQuery<TrainingRun>(id ? "/training-runs/" + encodeURIComponent(id) : null, waiting);
   const run = query?.data;
+  const ready = mode ? plan?.data?.registry.some(item => item.enabled) : !!experiment;
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!experiment) return;
+    if (!ready) return;
     const fields = new FormData(event.currentTarget);
     const series = seriesPayload(fields);
     const method = fields.get("method");
     const created = await action.execute(() => post<Run>("/training-runs", {
-      ...series, experiment_version: experiment.version,
+      ...series, experiment_version: experiment?.version ?? "1",
+      ...trainingOptions(mode, fields),
       ...((method === "median_12" || method === "adaptive_median") ? { method } : {}),
     }));
     if (created) {
@@ -400,15 +416,27 @@ export function Training() {
     }
   }
   const form = <form className="panel form" onSubmit={start}>
-      <p className="form-hint">Şirket cirosu için uygulama iki basit yöntemi geçmiş satışlarla karşılaştırır. Tahminde son tam ayın cirosunu veya geçen yılın aynı ayındaki ciroyu tekrar eder.</p>
-      <QueryNotice query={experimentQuery} loading="Tahmin ayarları yükleniyor…" />
-      {!dataset && <SeriesFields initialDataset={dataset}
+      <label>Eğitim modu
+        <select name="mode" value={mode} onChange={e => setMode(e.target.value)}>
+          <option value="">Klasik eğitim · mevcut deney planı</option>
+          <option value="quick">Hızlı eğitim · düşük maliyet</option>
+          <option value="auto">Otomatik eğitim · önerilen</option>
+          <option value="full">Kapsamlı eğitim · daha uzun sürer</option>
+          <option value="manual">Manuel eğitim · deneysel</option>
+        </select>
+      </label>
+      {!mode && <QueryNotice query={experimentQuery} loading="Tahmin ayarları yükleniyor…" />}
+      {!dataset && <SeriesFields initialDataset={dataset} onSeriesChange={onSeriesChange}
         onDatasetChange={(value) => setEditedDataset({ original: dataset, value })} />}
+      {mode && <>
+        <strong>{scopeLabels[series.scope as Scope]} {series.entity}</strong>
+        <AutoPlan key={mode + plan?.path} mode={mode} query={plan} />
+      </>}
       <GuideHint title="Bir sonraki adım">Şirket cirosuyla devam edebilir veya aşağıdaki ayarlardan tek bir ürün, müşteri ya da ülke seçebilirsin. Bu işlem önce modeli hazırlar.</GuideHint>
-      <button disabled={action.busy || !experiment}>{action.busy ? "Başlatılıyor…" : "Tahmini hazırla"}</button>
+      <button disabled={action.busy || !ready}>{action.busy ? "Başlatılıyor…" : "Tahmini hazırla"}</button>
       <ActionError error={action.error} />
       <MoreOptions title="Kapsam ve model ayarları">
-        {dataset && <SeriesFields key={dataset} initialDataset={dataset}
+        {dataset && <SeriesFields key={dataset} initialDataset={dataset} initialScope={series.scope} initialEntity={series.entity} onSeriesChange={onSeriesChange}
           onDatasetChange={(value) => setEditedDataset({ original: dataset, value })} />}
         {experiment && <TrainingPlan experiment={experiment} />}
       </MoreOptions>
@@ -421,15 +449,20 @@ export function Training() {
     {id && <QueryNotice query={query} loading="Tahmin hazırlığının durumu alınıyor…" />}
     {run && <div className="panel guide-panel">
       <Status run={run} />
+      {run.progress && run.progress.total > 0 && <p role="status">
+        Tamamlanan adaylar · {run.progress.completed} / {run.progress.total}{" "}
+        <progress aria-label="Değerlendirilen adaylar" value={run.progress.completed} max={run.progress.total} />
+      </p>}
       <GuideHint title="Eğitim durumu">İşlem tamamlanınca değerlendirmeyi incele veya başlangıç yılını seç. Aynı modeli tekrar eğitmen gerekmez.</GuideHint>
       {waiting(run) && <p>Geçmiş satışlar işleniyor. Bu sayfa otomatik güncellenir.</p>}
       {run.status === "Failed" && <Link to={"/training?" + new URLSearchParams({ dataset: run.dataset_id })}>Ayarları kontrol et ve tekrar dene</Link>}
       {run.status === "Completed" && run.model_ids[0] && <>
-        <p>Tahmin modeli hazır. Şimdi başlangıç yılını seçebilirsin.</p>
+        <p>{run.forecast_id ? "Model hazır. Son eğitim ayını izleyen 12 aylık tahmin kuyruğa alındı." : "Tahmin modeli hazır. Şimdi başlangıç yılını seçebilirsin."}</p>
         <div className="actions">
+          {run.forecast_id ? <Link className="button" to={"/forecast/" + run.forecast_id}>12 aylık tahmini aç</Link> :
           <Link className="button" to={"/forecast?" + new URLSearchParams({
             dataset: run.dataset_id, model: run.model_ids[0], scope: run.scope, entity: run.entity_id ?? "",
-          })}>Tahmin dönemini seç</Link>
+          })}>Tahmin dönemini seç</Link>}
           <Link to={"/evaluation?model=" + encodeURIComponent(run.model_ids[0])}>Model değerlendirmesini aç</Link>
         </div>
       </>}
@@ -465,9 +498,10 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
   const [year, setYear] = useState<string | null>(null);
   const guided = !!params.get("model");
   const validModelId = /^[a-f0-9]{8}(-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(model.trim());
-  const modelQuery = useQuery<{ fit_end: string }>(!id && validModelId
+  const modelQuery = useQuery<{ fit_end: string; automl?: unknown }>(!id && validModelId
     ? `/models/${encodeURIComponent(model.trim())}/evaluation` : null);
   const fitEnd = modelQuery?.data?.fit_end;
+  const fixedStart = modelQuery?.data?.automl && fitEnd ? nextMonth(fitEnd) : null;
   const firstYear = fitEnd ?
     Number(fitEnd.slice(0, 4)) + (fitEnd.slice(5, 7) === "12" ? 1 : 0) : null;
   function changeModel(value: string) {
@@ -481,7 +515,7 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
     const created = await action.execute(() => post<Run>("/forecast-runs", {
       ...series,
       model_id: String(fields.get("model")).trim(),
-      fiscal_start: `${String(fields.get("fiscal")).padStart(4, "0")}-12-01`,
+      fiscal_start: fixedStart ?? `${String(fields.get("fiscal")).padStart(4, "0")}-12-01`,
     }));
     if (created) {
       active.selectDataset(series.dataset_id);
@@ -489,6 +523,7 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
     }
   }
   const form = <form className="panel form" onSubmit={start}>
+        {fixedStart ? <p>AutoML · {fixedStart.slice(0, 7)} itibarıyla 12 ay</p> : <>
         <label>Tahmin hangi yıl başlasın?
           <input name="fiscal" type="number" min={firstYear ?? 1} max={9998}
             value={year ?? firstYear ?? ""} onChange={(event) => setYear(event.target.value)} aria-describedby="forecast-period" required />
@@ -498,6 +533,7 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
           On iki ay tek seferde hesaplanır. Yıl içinde gerçekleşen satışlar bu tahmine eklenmez.
         </GuideHint>
         <p id="forecast-period" className="form-hint">Tahmin, seçtiğin yılın 1 Aralık tarihinden başlayarak 12 ayı kapsar.</p>
+        </>}
         {validModelId && !modelQuery && <Notice kind="loading">Önerilen başlangıç yılı hesaplanıyor…</Notice>}
         <button disabled={action.busy || (guided && (!model || (validModelId && !modelQuery)))}>
           {action.busy ? "Başlatılıyor…" : "Tahmin oluştur"}
@@ -537,6 +573,8 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       <p>{method.explanation}</p>
     </div>}
     {result.points?.length ? <ForecastComparison result={result} points={result.points} /> : null}
+    {result.status === "Completed" && <Monitor key={result.id} run={result.id} scope={result.scope} entity={result.entity_id ?? ""} />}
+    {result.status === "Failed" && <Link to={"/training?mode=auto&dataset=" + result.dataset_id}>Modeli kontrol et ve yeniden eğit</Link>}
     {result.status === "Completed" && <SeriesCoverageSummary dataset={result.dataset_id}
       scope={result.scope} fitEnd={result.fit_end} />}
     <div className="actions">
@@ -559,7 +597,7 @@ function ForecastResult({ result }: { result: ForecastRun }) {
 
 function ForecastComparison({ result, points }: { result: ForecastRun; points: NonNullable<ForecastRun["points"]> }) {
   const fiscalYear = Number(result.fiscal_start.slice(0, 4));
-  const start = fiscalYear > 1 ? `${String(fiscalYear - 1).padStart(4, "0")}-12-01` : result.fiscal_start;
+  const start = fiscalYear > 1 ? String(fiscalYear - 1).padStart(4, "0") + result.fiscal_start.slice(4) : result.fiscal_start;
   const end = nextMonth(points[points.length - 1].target_month);
   const params = new URLSearchParams({ start, end, scope: result.scope, target: "revenue" });
   if (result.entity_id) params.set("entity_id", result.entity_id);
@@ -621,7 +659,7 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
       </svg>
     </figure>
     {history?.data && <p>
-      <strong>Önceki mali yıla göre tahmini büyüme</strong>{" "}
+      <strong>{result.fiscal_start.slice(5, 7) === "12" ? "Önceki mali yıla göre tahmini büyüme" : "Önceki 12 aya göre tahmini büyüme"}</strong>{" "}
       {growth !== null
         ? new Intl.NumberFormat("tr-TR", { style: "percent", maximumFractionDigits: 2 }).format(growth)
         : comparable ? "Hesaplanamadı · önceki mali yıl cirosu sıfır."

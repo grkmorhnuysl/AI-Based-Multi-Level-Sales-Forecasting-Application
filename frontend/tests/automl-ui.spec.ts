@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+
+const id = "00000000-0000-4000-8000-000000000001";
+const plan = {
+  profile: { months: 24, start: "2020-01", end: "2021-12", warnings: ["Kısa seri"] },
+  registry: [
+    { id: "ses", name: "Üstel düzeltme", enabled: true },
+    { id: "tsb", name: "Kesikli talep", enabled: false, reason: "Seyrek değil" },
+  ],
+  models: [],
+};
+
+test("manual training submits the chosen parameter and hides unavailable algorithms from selection", async ({ page }) => {
+  await page.route("**/api/v1/automl?*", route => route.fulfill({ json: plan }));
+  await page.route("**/api/v1/training-runs", route => route.fulfill({ json: { id } }));
+  await page.route("**/api/v1/training-runs/" + id, route => route.fulfill({
+    json: { id, status: "Processing", progress: { completed: 1, total: 2 } },
+  }));
+  await page.goto("/training?mode=auto&dataset=" + id);
+  await page.getByLabel("Eğitim modu").selectOption("manual");
+  await expect(page.getByText("Kısa seri")).toBeVisible();
+  await expect(page.locator('option[value="tsb"]')).toBeDisabled();
+  await page.getByLabel("Deneysel algoritma").selectOption("ses");
+  await page.getByLabel("Yeni gözlemin ağırlığı").fill("0.7");
+  const request = page.waitForRequest("**/api/v1/training-runs");
+  await page.getByRole("button", { name: "Tahmini hazırla" }).click();
+  expect((await request).postDataJSON()).toMatchObject({ mode: "manual", algorithm: "ses", params: { alpha: 0.7 } });
+  await expect(page.getByRole("progressbar")).toHaveAttribute("value", "1");
+});
+
+test("comparison distinguishes winner and fallback, keeps missing scores last and filters failures", async ({ page }) => {
+  await page.route("**/api/v1/automl?*", route => route.fulfill({ json: plan }));
+  await page.route("**/api/v1/datasets/**/series-coverage?*", route => route.fulfill({ json: {} }));
+  await page.route("**/api/v1/models/*/evaluation", route => route.fulfill({ json: {
+    dataset_id: id, scope: "company", fit_start: "2020-01", fit_end: "2021-12",
+    automl: {
+      ...plan, selected: "naive", winner: "ses", recommended: null, origins: ["2020-12"],
+      results: {
+        naive: { status: "success", metrics: { wape_percent: 40 } },
+        ses: { status: "success", metrics: { wape_percent: 22 } },
+        tsb: { status: "failed", reasons: ["ValueError"] },
+      },
+    },
+  } }));
+  await page.goto("/evaluation?model=" + id);
+  const rows = page.locator("tbody tr");
+  await expect(rows.first()).toContainText("Üstel düzeltme");
+  await expect(page.getByText("Önerilen yöntem")).toContainText("Yok");
+  await page.getByRole("button", { name: /WAPE/ }).click();
+  await expect(rows.first()).toContainText("naive");
+  await page.getByLabel("Modelleri filtrele").fill("başarısız");
+  await expect(rows).toHaveCount(1);
+  await rows.locator("summary").click();
+  await expect(rows).toContainText("ValueError");
+});

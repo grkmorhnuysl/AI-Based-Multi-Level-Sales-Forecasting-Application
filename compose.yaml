@@ -2,7 +2,7 @@ name: sales-forecasting
 
 services:
   db:
-    image: postgres:16
+    image: postgres:16@sha256:c1b3783309b6499c795eed7c20135a1a4d25cae1b575c3d52c6f536129a1b109
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-sales_forecasting}
       POSTGRES_USER: ${POSTGRES_USER:-sales_forecasting}
@@ -35,8 +35,10 @@ services:
     environment:
       <<: *backend-environment
       READY_DATASETS_DIR: /app/data
+      MODEL_ARTIFACT_DIR: /app/artifacts/models
     volumes:
       - ./data:/app/data:ro
+      - model_artifacts:/app/artifacts/models:ro
     depends_on:
       db:
         condition: service_healthy
@@ -50,6 +52,8 @@ services:
       timeout: 5s
       retries: 15
   worker:
+    cpus: 2
+    mem_limit: 2g
     image: sales-forecasting-backend:local
     pull_policy: never
     command: ["python", "-m", "app.worker"]
@@ -66,6 +70,15 @@ services:
         condition: service_healthy
       migrate:
         condition: service_completed_successfully
+
+  frontend:
+    profiles: ["web"]
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
 
 volumes:
   pgdata:

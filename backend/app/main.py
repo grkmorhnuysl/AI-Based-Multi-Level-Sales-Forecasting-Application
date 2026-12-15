@@ -7,15 +7,17 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import FastAPI, File, Form, Header, Request, UploadFile
+from fastapi import BackgroundTasks, FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
+from app import automl_store
 from app.astra_research import register_iowa_research
+from app.automl_monitor import register_monitor
 from app.config import Settings
 from app.dataset_import import MAX_CSV_BYTES, get_attempt, import_csv
 from app.day21_revenue import available_months, estimate, read_baseline
@@ -145,6 +147,15 @@ IMPORT_ERRORS = {
 }
 
 
+def analyze_import(dataset_id):
+    # Import committed first. A transient profiling failure is retried on first preview.
+    try:
+        with open_database() as connection:
+            automl_store.dataset_summary(connection, dataset_id)
+    except (SeriesError, psycopg.Error):
+        logger.warning("dataset_profile_unavailable")
+
+
 @app.post(
     "/api/v1/datasets/import",
     status_code=201,
@@ -152,6 +163,7 @@ IMPORT_ERRORS = {
 )
 def upload_dataset(
     request: Request,
+    background: BackgroundTasks,
     file: Annotated[UploadFile | None, File()] = None,
     metadata: Annotated[str | None, Form()] = None,
     idempotency_key: Annotated[str | None, Header(pattern=r"^[A-Za-z0-9._:-]{1,128}$")] = None,
@@ -161,6 +173,8 @@ def upload_dataset(
         summary = import_csv(open_database, raw, metadata, idempotency_key)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
+    if summary["error_code"] is None:
+        background.add_task(analyze_import, summary["dataset_id"])
     return import_response(request, summary)
 
 
@@ -179,7 +193,7 @@ def list_ready_datasets():
 
 
 @app.post("/api/v1/datasets/ready/{key}")
-def select_ready_dataset(request: Request, key: str):
+def select_ready_dataset(request: Request, key: str, background: BackgroundTasks):
     root = data_root()
     item = next((item for item in available_datasets(root) if item.id == key), None)
     if item is None:
@@ -199,6 +213,7 @@ def select_ready_dataset(request: Request, key: str):
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     if summary["error_code"] in (None, "DuplicateImport"):
+        background.add_task(analyze_import, summary["dataset_id"])
         return {"dataset_id": summary["dataset_id"]}
     return import_response(request, summary)
 
@@ -301,6 +316,43 @@ def dataset_series_coverage(request: Request, dataset_id: UUID, scope: str, cuto
 Scope = Literal["company", "country", "product", "customer"]
 
 
+register_monitor(app, lambda: open_database())
+Mode = Literal["quick", "auto", "full", "manual"]
+
+
+@app.get("/api/v1/automl")
+def automl_preview(
+    request: Request,
+    dataset_id: UUID,
+    scope: Scope,
+    entity_id: str | None = None,
+    mode: Mode = "auto",
+):
+    try:
+        with open_database() as connection:
+            return automl_store.preview(connection, dataset_id, scope, entity_id, mode)
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+@app.post("/api/v1/models/{model_id}/activate")
+def activate_model(request: Request, model_id: UUID):
+    try:
+        with open_database() as connection:
+            return {"id": automl_store.activate(connection, model_id)}
+    except SeriesError as error:
+        return error_response(request, error.status, error.code, str(error))
+    except psycopg.Error as error:
+        raise HTTPException(status_code=503, detail="Database unavailable") from error
+
+
+class ModelParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    alpha: float = Field(ge=0.1, le=0.9)
+
+
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset_id: UUID
@@ -309,6 +361,10 @@ class TrainingRequest(BaseModel):
     experiment_version: Literal["1"]
     entity_id: str | None = None
     method: Literal["median_12", "adaptive_median"] | None = None
+    mode: Mode | None = None
+    algorithm: str | None = None
+    params: ModelParameters | None = None
+    force: bool = False
 
 
 class ForecastRequest(BaseModel):
@@ -341,6 +397,14 @@ def experiment_contract(request: Request, version: str, dataset_id: UUID | None 
 def create_training_run(request: Request, body: TrainingRequest):
     try:
         with open_database() as connection:
+            if body.mode:
+                if body.method:
+                    raise SeriesError(
+                        422, "InvalidMethod", "AutoML için algorithm alanını kullanın."
+                    )
+                return automl_store.enqueue(connection, body)
+            if body.params or body.algorithm or body.force:
+                raise SeriesError(422, "InvalidMode", "AutoML eğitim modu gerekli.")
             result = enqueue_training(
                 connection,
                 body.dataset_id,

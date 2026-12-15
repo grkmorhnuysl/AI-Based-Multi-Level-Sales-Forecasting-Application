@@ -72,6 +72,9 @@ function AnnualGuide({ dataset }: { dataset: string }) {
 
   return <section className="panel guide-panel">
     <h2>Geçmiş satışlardan 12 aylık tahmin</h2>
+    <p>AutoML, seriye uygun modelleri karşılaştırır ve son tam aydan sonraki 12 ayı tahmin eder.</p>
+    <Link className="button" to={"/training?" + new URLSearchParams({ dataset, mode: "auto" })}>Otomatik eğitimi aç</Link>
+    <h3>Klasik eğitim</h3>
     <QueryNotice query={query} loading="Bu yöntemin veri gereksinimleri kontrol ediliyor…" />
     {start && end && <>
       <p>{monthLabel(start)} – {monthLabel(end)} arasındaki tam satış ayları eğitimde kullanılacak. Son tam ayı ve geçen yılın aynı ayını tekrarlayan iki yöntem geçmiş veride karşılaştırılacak.</p>

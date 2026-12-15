@@ -100,6 +100,13 @@ def fail_run(connection: Connection, claim: Claim, code: str, reason: str) -> bo
 
 def expire_runs(connection: Connection, queue: Queue) -> int:
     with connection.transaction():
+        if queue is Queue.TRAINING:
+            # A new claim gets a fresh attempt UUID. All writes remain lease-fenced.
+            connection.execute("""
+                UPDATE training_run SET status='Pending', retries=retries+1, stage='Resuming'
+                WHERE experiment_version='automl-v1' AND retries<2 AND status='Processing'
+                AND lease_expires_at <= clock_timestamp()
+            """)
         return connection.execute(
             sql.SQL(
                 """

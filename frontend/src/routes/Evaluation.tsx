@@ -1,4 +1,5 @@
 import { GuideHint } from "./GuideHint";
+import { Comparison, type AutoReport } from "./AutoML";
 import { useSearchParams } from "react-router";
 import { useQuery } from "../api";
 import { Notice, QueryNotice } from "./Notice";
@@ -18,6 +19,7 @@ interface Metrics {
 type MetricsByMethod = Record<string, Metrics>;
 
 interface ModelEvaluation {
+  automl?: AutoReport;
   dataset_id: string;
   scope: Scope;
   entity_id: string | null;
@@ -94,12 +96,12 @@ export function Evaluation() {
           <div><dt>Veri kümesi</dt><dd>{model.dataset_id}</dd></div>
           <div><dt>Model kapsamı</dt><dd>{scopeLabels[model.scope]}{model.entity_id && " · " + model.entity_id}</dd></div>
           <div><dt>Seçilen yöntem</dt><dd>{model.algorithm}</dd></div>
-          <div><dt>Demo eğitim dönemi</dt><dd>{model.fit_start.slice(0, 7)} – {model.fit_end.slice(0, 7)}</dd></div>
+          <div><dt>{model.automl ? "Eğitim dönemi" : "Demo eğitim dönemi"}</dt><dd>{model.fit_start.slice(0, 7)} – {model.fit_end.slice(0, 7)}</dd></div>
         </dl>
-        <p>{reasons[model.selection_reason] ?? model.selection_reason}</p>
+        {!model.automl && <p>{reasons[model.selection_reason] ?? model.selection_reason}</p>}
         <SeriesCoverageSummary dataset={model.dataset_id} scope={model.scope} fitEnd={model.fit_end} />
       </div>
-      {partitions.map((partition) => {
+      {model.automl ? <Comparison key={id} report={model.automl} dataset={model.dataset_id} scope={model.scope} entity={model.entity_id ?? ""} /> : partitions.map((partition) => {
         const window = model.windows[partition];
         const rows = model.evaluations.filter((entry) => entry.partition === partition);
         const pooled = model.pooled?.partitions[partition];

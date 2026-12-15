@@ -2,6 +2,23 @@
 
 Yapay zekâ tabanlı çok seviyeli satış tahmin sistemi.
 
+## AutoML ile 12 aylık tahmin
+
+Docker Desktop açıkken Windows'ta [baslat.bat](baslat.bat) çalıştırın.
+Kurulum yerel adresi gösterir. Varsayılan adres http://127.0.0.1:5173.
+**Demoyla başla → AutoML ile karşılaştır → Tahmini hazırla** yolunu izleyin.
+Model değerlendirmesini ve kaydedilen 12 aylık tahmini ayrı ayrı açabilirsiniz.
+Klasik eğitim ve F09 seçimleri korunur.
+
+Yirmi adaydan seriye uygun olanlar aynı aylarda sınanır. Genel model
+başarısı veri setine göre değişir. Kısa demoda tek doğrulama başlangıcı
+olduğundan yeni yönteme otomatik terfi verilmez.
+
+- [Kullanım kılavuzu](docs/USER_GUIDE.md) ve [tekrarlanabilir kurulum](docs/REPRODUCIBILITY.md)
+- [Mimari](docs/AUTOML_ARCHITECTURE.md), [modeller ve deney envanteri](docs/AUTOML_MODEL_REGISTRY.md)
+- [Seçim politikası](docs/AUTOML_SELECTION_POLICY.md) ve [doğrulama raporu](docs/AUTOML_VALIDATION_REPORT.md)
+- [Model kaydı, sürüm dönüşü ve izleme](docs/MODEL_DEPLOYMENT.md)
+
 ## Mevcut aşama
 
 React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
