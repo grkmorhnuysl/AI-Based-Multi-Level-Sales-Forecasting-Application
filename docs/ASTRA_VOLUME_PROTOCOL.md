@@ -1,0 +1,3 @@
+# IA-VOLUME-19 · 14 Aralık 2026
+
+IA-ANNUAL-18 ile aynı geliştirme yılları, veri sınırları, referans, eğitim sıklığı, parametre ve başarı kapıları. Ek olarak annual karşısında WAPE ortalaması ve birleşik RMSE artmamalı. Önceki küçük kazanç sonrası hipotez, parasal pay yerine şişe payı öğrenmenin fiyat değişimi etkisini ayırması. Şirket bütçesini adet serisine uygula, yıllık adet payı değişimini ciro ağırlığıyla öğren. Aynı ürünün tahmin tarihinden önceki son üç aydaki toplam tutar / toplam adet oranını kullan, adet yoksa son 12 aya dön. Adet tabanı yoksa annual korunur. Ürün ay dağılımı repeat_tw, hedef USD. Tanı olarak 12 ay fiyatı ile aynı hesap. Gelecekteki fiyat kullanılmaz. İki CPU iş parçacığı, bir dakika. Parametre araması yok.

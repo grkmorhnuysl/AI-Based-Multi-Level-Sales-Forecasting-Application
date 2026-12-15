@@ -1,0 +1,45 @@
+{
+  "id": "uk-mmo-fdi-gbp",
+  "publisher": "Marine Management Organisation",
+  "release": "https://www.gov.uk/government/statistics/ad-hoc-statistical-release-of-effort-and-landings-data-uk-2012-to-2025",
+  "published": "2026-12-11",
+  "retrieved": "2026-12-14",
+  "license": "https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/",
+  "attribution": "Contains public sector information licensed under the Open Government Licence v3.0.",
+  "location": "data/raw/uk-mmo",
+  "development": "2012-01/2023-12",
+  "reserved_validation": "2024-01/2024-12",
+  "sealed_test": "2025-01/2025-12",
+  "files": [
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b192e5ad0710a78d9dce6fa/Landings_by_UK_and_Crown_Dependency_Vessels__2012_to_2015__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "file": "Landings_by_UK_and_Crown_Dependency_Vessels__2012_to_2015__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "sha256": "82ae718f835b911e636e25245e6a3e6ddc2c29e01b1e1658e65b855818411520",
+      "role": "monthly_landings"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b192e84d0710a78d9dce6fb/Landings_by_UK_and_Crown_Dependency_Vessels__2016_to_2019__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "file": "Landings_by_UK_and_Crown_Dependency_Vessels__2016_to_2019__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "sha256": "e259e5dddb8ae9c4ec190e3a3faf05f499bfb0d1047d15679bec0fc4b7a7cd9b",
+      "role": "monthly_landings"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b192ed7b9d0604554dc7279/Landings_by_UK_and_Crown_Dependency_Vessels__2020_to_2025__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "file": "Landings_by_UK_and_Crown_Dependency_Vessels__2020_to_2025__equivalent_to_EU_FDI_landings_data_tables.csv",
+      "sha256": "c18cf4d69e5fc8f810f6847ce5fabedac572d4a817931dedc989c9a26b80a6db",
+      "role": "monthly_landings"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/6b192ef7b9d0604554dc727a/Data_dictionary__Ad-hoc_Statistical_Release_of_Effort_and_Landings_data_2012-2025.csv",
+      "file": "dictionary.csv",
+      "sha256": "c13cd1daba96fb274ec4f3f819bd3f9705ba98ecfc5b4a94c77910607483ef7d",
+      "role": "dictionary"
+    },
+    {
+      "url": "https://assets.publishing.service.gov.uk/media/692db462b3b9afff34e9630a/SFS24_UK_into_all_ports_non_uk_into_uk_ports_landings_2020_24.ods",
+      "file": "2020-24.ods",
+      "sha256": "8cc2baaa43e249328bf74af02c2bf32ac8f254fcf477ab00f5baa814e640f9d2",
+      "role": "overlapping_archive_only"
+    }
+  ]
+}

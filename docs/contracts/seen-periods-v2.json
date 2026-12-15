@@ -21,6 +21,41 @@
       "end": "1993-06",
       "reason": "USD grocery development and consumed holdout",
       "evidence": "docs/evidence/dominicks-usd-holdout.md"
+    },
+    {
+      "source_id": "dominicks-ccount",
+      "start": "1989-09",
+      "end": "1996-04",
+      "reason": "CER-TRAFFIC-41 historical store customer counts as development features only. Grocery holdout remains consumed.",
+      "evidence": "docs/ASTRA_STORE40_RESULTS.md"
+    },
+    {
+      "source_id": "dominicks-wcer",
+      "start": "1989-09",
+      "end": "1997-05",
+      "reason": "Historical cereal development and repeated rolling evaluation, including partial months",
+      "evidence": "docs/ASTRA_INVENTORY.md"
+    },
+    {
+      "source_id": "iowa-liquor-sales",
+      "start": "2012-01",
+      "end": "2020-12",
+      "reason": "Development 2012-16, consumed 2017 holdout and 2018-20 forward evaluation",
+      "evidence": "docs/ASTRA_REPLICATION.md"
+    },
+    {
+      "source_id": "iowa-liquor-sales",
+      "start": "2021-01",
+      "end": "2021-12",
+      "reason": "IA-LOCK-17 consumed temporal holdout. No tuning or reselection.",
+      "evidence": "docs/ASTRA_2021_RESULTS.md"
+    },
+    {
+      "source_id": "uk-mmo-fdi-gbp",
+      "start": "2012-01",
+      "end": "2024-12",
+      "reason": "UK-MMO-02 development 2012-2023, UK-MMO-03 locked validation 2024. No retuning on validation.",
+      "evidence": "docs/ASTRA_MMO_RESULTS.md"
     }
   ]
 }

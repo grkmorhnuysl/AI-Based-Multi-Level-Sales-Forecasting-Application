@@ -1,0 +1,8 @@
+# GBP-ANALOG-30 · 14 Aralık 2026
+
+GBP-BOUND-29 sınırından sonra yeni dağılım ailesi. Kapanmış ürün-ay örneklerinde benzer dört aylık profillerin bir sonraki satış payı değişimi, satışsızlık dahil ampirik dağılım sağlar. Benzerlikte ölçek, göreli son dört ay, güncellik, aktif satış günleri, fatura yoğunlaşması ve tekrar alıcı payı. Ağaç veya ad hoc büyük ürün eşiği yok. Yalnız dört aylık satış geçmişi ile ablasyon. Geçmiş örnekler üzerinde standartlaştırma. Karekök örnek hacmi kadar yakın komşu, eşit ağırlık, Öklid uzaklığı. Her ufuk için iç örneklerde en yakın desteklenen ufuk, şirket hareketine göre normalize değişim. Son dört ayda satışı olmayanlarda calendar yedeği. Her ay tahmini toplam önceki calendar ile aynı, ortak ampirik kantil ile dağıt. Sıfırların etkisini koru.
+
+Online Retail II 2009-12/2010-11 eğitim, 2010-12/2011-11 tek görülmüş 12 ay. Önceki 2.403 sabit ürün. İç başlangıçlar dört aydan itibaren, yalnız kapanmış hedefler. 9–12 aylar için en uzun kapalı 8. ufuk dağılımı. Ürün-ay fiyatı ve adet gelecekten kullanılmaz. Araştırma karşılaştırıcısı common ve resmi mevsimsel yöntem. WAPE ≤ %30, mutlak bias ≤ %10, her ikisine göre MAE en az %5 azalma ve RMSE artmaması. Üst %20 ve seyrek grup koruması, 2.000 ürün yolu bootstrap. Bağımsız test yok. Tahmini maliyet 60 sn, CPU iki iş parçacığı. Tohum 42. Yeni dış veri varsa yalnız ayrı doğrulama planıyla kullan.
+ 
+## Teknik düzeltme
+İlk analog30 koşusu geçersiz. 1/10000 GBP birimindeki dağılım GBP bütçeyle karşılaştırılmıştı. analog30_gbp koşusunda eğitim normalizasyonunun tersinde geçmiş yılın aynı ay şirket cirosu kullanılır ve sonuç GBP birimine çevrilir. Kohort, komşular ve karar kuralı aynı kalır.

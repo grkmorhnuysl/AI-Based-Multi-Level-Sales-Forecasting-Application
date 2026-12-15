@@ -1,0 +1,7 @@
+# CER-STORE-40 · 14 Aralık 2026
+
+Kaynak wcer, USD, geçmiş 29 başlangıç (1992-01..1993-09, 1995-10..1996-05), sabit 194 ürün, önceki 52.938 gözlemin aynı maskesi. Eğitim 1989-09'dan her ay genişler. Kapalı aylık hedefler, öncesinde ≥26 gözlenen haftası olan kodlar. Tahmin bir kerede 12 ay. Test yok. Başka kaynağa aktarım yok.
+
+Hipotez. Aynı kampanyalı mağaza oranı farklı kampanya kodlarında ve farklı mağazalarda aynı etkiyi taşımayabilir. B,C,G,L,S işaretlerini ayrı tut. Kampanyasız haftalarda son 26 takvim haftasında her mağaza-ürünün satış kapasitesini ortalama gözlenen gelirle ölç. Dört gözlem ağırlığında ürünün zincir geneli kampanyasız mağaza-hafta ortalamasına çek. Üründe hiç kampanyasız kayıt yoksa veya zincir ortalaması sıfırsa eşit ağırlık. Her iç kesimde yalnız önceki kayıtlarla hesapla. Her kod için o hafta kayıtlı mağazalar içinde kampanyalı pay ve 4,6,8,13,26,52 haftalık fazlarda geçmiş 104 hafta ortalamasından hedef ayın ortalama ve en yüksek payı. Kayıtsız hafta NaN. Kodlara nedensel anlam yüklenmez.
+
+Referans own. Kontrol codes eşit ağırlık, ana aday stores kapasite ağırlığı. Aynı 36. deney tutar modelleri, yalnız lojistik olasılıkta ek özellik. XGBoost tohum 42, 60 tur, derinlik 3, eta 0,06, min_child_weight 40, CPU 2, 4 dakika. Brier ve WAPE own karşısında birlikte düşsün, mağaza katkısı için ayrıca codes karşısında düşüş aranır. Eşleşmiş 2.000 UPC yolu bootstrap. Genel eşik WAPE ortalama ≤ %30, 24/29 geçiş, birleşik mutlak bias ≤ %10, middle karşısında MAE ≥ %5 iyileşme ve RMSE artmaması.

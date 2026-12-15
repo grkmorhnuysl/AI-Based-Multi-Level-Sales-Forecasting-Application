@@ -1,0 +1,11 @@
+# IA-FAMILY-11 · 14 Aralık 2026
+
+Ön kayıt. Iowa USD kayıtlı toptan sipariş. Önceki IA-CATALOG-04 yaşam döngüsü (life) referans, IA-RISK-07 risk_mix güçlü rakip. Önceden görülmüş 2018, 2019 ve 2020 Ocak başlangıçları, her birinden tek seferde 12 ayrı ay. 2012 başından önceki Aralık sonuna kadar genişleyen geçmiş, 2013 başından itibaren üç ayda bir iç başlangıç, yalnız kapanmış aylık etiketler. 2.166 sabit üründe kilitli tahmin aynı kalacak. O tarihe kadar görülen bütün ek kodlar dahil. Kayıtsız ay defterde sıfır, bilinmeyen tutar eğitim etiketi olmaz. Bağımsız test yok. 2021 kapalı.
+
+Hipotez, hediye paketleri, özel siparişler ve farklı ambalajların tekrar sipariş olasılıklarının ayrıştığı, aynı ürün ailesindeki diğer kodların geçmiş seyrinin yeni kodlarda ek bilgi sağladığı. Satıştan kaldırılma zamanı doğrulanamadığından kesin çıkış etiketi yok. Yalnız işlem ayı kapanınca görülen açıklama, hacim ve koli bilgisi. Son açıklama ilk iki sözcüğünden yaklaşık aile ve tam normalleştirilmiş addan eşleşme. Ürünleri birleştirme. Akran toplamlarından incelenen kod çıkarılacak. Sayısal ürün kodu özellik olmayacak.
+
+Ablasyon 1 aynı life medyan XGBoost artı ambalaj ve metin işaretleri. 2 bunlara tüm geçmiş bilinen kodlar içinden aile ve ad eşleri. 3 aynı tasarımda yüksek kayıpları da gözeten koşullu tahmin, normalize edilmiş hedefte |hata| + 0,1 × hata² kaybının minimumuna yaklaşık ulaşmak için düzgün mutlak kayıp sqrt(hata²+0,1²) ve karesel terim. Tümünde derinlik 4, eta 0,07, 80 tur, tohum 42 ve ölçek ağırlığı. Sonradan ayarlama yok. 2 iş parçacığı, CPU tahmini 4 dk.
+
+Başarı tüm bilinenler ve ek grupta ayrı ayrı ortalama WAPE ≤ %30, havuz mutlak bias ≤ %10, 3/3 geçiş, life karşısında MAE ≥ %5 kazanç, RMSE artışı yok, yüksek hacim ve seyrek segment MAE kayıp sınırı %5 ve %10. 2.000 eşleştirilmiş ürün yolu, rakiple ayrıca karşılaştır. Üretim değişikliği yok.
+
+Eğitimden önce denetim eki. life geçmiş 2013 örneklerini 2012–13 sonunda tanımlanan grup üzerinden seçiyor. Yeni koşuda 2013 iç başlangıçlarında henüz grup ayrımı yok, o tarihte bilinen bütün ürünler kullanılır. Ocak 2014'ten itibaren ek ürünlerde eğitim yapılır. Aynı örneklerle ek özelliksiz kontrol (clean) de çalıştırılır. Özellik katkısı clean ile ölçülür. life ve risk_mix tarihsel karşılaştırıcıdır.

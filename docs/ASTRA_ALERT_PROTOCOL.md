@@ -1,0 +1,5 @@
+# CER-ALERT-37 · 14 Aralık 2026
+
+CER-TIMING-35 tam zaman bilgisi varsayımını gevşet. Soru, 12 aylık tek başlangıçta ürün-ay uyarısı hangi duyarlılık ve yanlış alarm oranında değer yaratabilir? CER-RIVAL-33 yerel tahminini yalnız uyarı verilen hücrelerde koşullu sıçrama medyanı ile değiştir. Pozitif geçmiş medyanı olan tam hücrelerde olay için duyarlılık, olay olmayan için yanlış pozitif oranı sabit kabul edilsin. Tutardan bağımsız, olay sınıfı içinde homojen uyarı olasılığı. Bağımsız hücre varsayımı gerekmeyen analitik beklenen toplam hata hesabı. 0,25 / 0,50 / 0,75 / 1 duyarlılık, 0 / 0,01 / 0,05 / 0,10 yanlış pozitif oranı. Ayrıca 29 başlangıcın en az 24'ünde beklenen WAPE ≤ %30 için gereken en düşük duyarlılığı cebirsel hesapla. Tek gerçekleşmiş örneklemde geçiş garantisi yok.
+
+Aynı 29 başlangıç ve 194 UPC, USD. Gerçekleşme sınıfı kullanan bilgi değeri tanısı. Model, sentetik test veya yayın onayı değil. Başarı göstergeleri ortalama beklenen WAPE, 24/29, beklenen birleşik mutlak yönlü sapma ≤ %10, middle karşısında beklenen MAE ≥ %5 düşüş ve beklenen MSE artmaması. Yalnız geliştirme, yeni test yok. CPU 1, 5 saniye.

@@ -1,0 +1,7 @@
+# IA-CHECK-14 · 14 Aralık 2026
+
+IA-SHARE-13 sonrası kayıt. Görülen üç geliştirme yılında ikincil kare kayıp adayı medyanı geçti, 2019 RMSE kötüleşti. Yeniden seçim veya bağımsız test yok. Aynı geçmiş, ufuk, seri kapsamı, eşikler, kaynaklar, yedek risk_mix ve 9 ay koşulu [IA-SHARE-13](ASTRA_SHARE_PROTOCOL.md) ile aynı. CPU yaklaşık 1 dakika. İki iş parçacığı. Tohum 42.
+
+1. Önceki share_mean tahminlerini eğitim örneklerini farklı kodla kurup model dosyasını yeniden yükleyerek doğrula. Ürün payı ve tutar hedeflerini aynı kare kayıpla karşılaştır (amount_mean). Amaç hedef dönüşümünün ek değerini ayırmak. Teklif edilen yeni aday, yıl içinde satışının büyük bölümü kısa dönemde toplanan kodlardaki kare kayıp riskini azaltmak için aynı pay modelinde gamma dağılımı yerine Tweedie (güç 1,5) ile pozitif ortalama tahmini. Hiperparametre ayarı yok. Girdi katsayıları yalnız geçmiş.
+2. Yalnız puanlama için gerçekleşen toplam ile share ve share_mean tahminlerini ölçekle. Bu hesap tüm defterin aylık toplamıdır, kohort toplamı değildir. Bunu model olarak sunma. 2019 kare hata değişiminin ürün katkısını ve geçmiş en yüksek 10 kod dışında sonuçları raporla. 2018–20'de tek tek yılları dışarıda bırakarak birleşik RMSE hassasiyeti. İyileşme tüm yıllarda var mı?
+3. Sonuçları kilitli sabit kodlar ve geniş grup için ayrı raporla. Yeni test yılı açma. Sonraki yılın satışları model ve yedek seçimine girmeyecek.

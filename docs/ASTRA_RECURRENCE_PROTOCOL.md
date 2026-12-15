@@ -1,0 +1,7 @@
+# IA-RECURRENCE-15 · 14 Aralık 2026
+
+IA-CHECK-14 sonrasında, 2019 büyük kare hatası incelendikten sonra ön kayıt. Araştırma amaçlı, üç dönem de görülmüş. Satışın yüksek olduğu ayın farklı yıllardaki tutarlılığı, geçen yılın tek sıçramasına gereğinden fazla ağırlık verilmesini önleyebilir. Ürün kodu, yıl etiketi, gerçekleşmiş promosyon veya dış test verisi kullanılmaz. Hiçbir kod elenmez. Aynı sabit başlangıçlar, 12 aylık hedef, 9/12 koşulu, yedek model, parametreler ve başarı kuralları IA-SHARE-13 ile aynı. 2021 kapalı.
+
+Geçmiş son beş tam yıllık blokta en az 9 pozitif aya sahip bloklardan, her ayın yıl içindeki göreli şirket payı profili. Her ürün ve takvim ayı için medyan, medyandan mutlak sapma, ortalama, 1,5 katı aşma sıklığı, gözlenen yıl sayısı, son yılın medyandan sapması. Bildiğimiz tarihsel stoklama hareketi bir sonraki ayı da etkileyebilir. Bu yüzden komşu iki ayın medyanlarının ortalamasını da ekle. Ek özellikler 2014'ten başlayan her iç eğitim kesiminde yeniden hesaplanır. Tek yıllık veri varsa geçmişi uydurma. Etiketi ve eğitimi IA-SHARE-13 ile eşleştir.
+
+Ablasyon olarak pay karesel kayıp ve pay Tweedie modellerine aynı yeni özellikler. Birincil aday pay Tweedie. Her ikisi doğrudan kendi aynı kayıplı önceki sürümüyle de karşılaştırılacak. Yalnız 2019 veya tek ürün için karar alınmayacak. Tüm ürünlerde risk_mix karşısında ortalama WAPE ≤ %30, geçiş 3/3, mutlak bias ≤ %10, MAE en az %5 kazanç, RMSE artmaması. Her yılda RMSE ayrıca izlenecek. Sabit grup için ayrıca rapor. CPU 2 iş parçacığı, yaklaşık 40 sn.

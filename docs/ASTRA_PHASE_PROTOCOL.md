@@ -1,0 +1,5 @@
+# IA-PHASE-27 · 14 Aralık 2026
+
+IA-QUANTITY-26 tek çeyrek takvimiyle eğitildi. Aylık hedeflerde ufuk ile takvim ayının sürekli aynı biçimde eşleşmesi ağaçları belli dönemlere duyarlı kılabilir. Eğitim başlangıçlarını üçe ayır. 2014 Ocak, Şubat ve Marttan başlayıp ayrı ayrı üç ay arayla ilerle. Aynı gerçekleşme farklı ufukların etiketi olabilir, seriler bağımsız değildir. Kesimden itibaren gözlem yok. 12 ayın tamamını başlangıçta tahmin et.
+
+IA-QUANTITY-26 ile aynı 12 başlangıç, veri ve aylık adet tasarımı, aynı 80 tur Tweedie parametreleri. Üç modelin her birini aynı price3 yıllık tutarına ölçekleyip USD tahminlerini eşit ağırlıkla ortala. Ocak fazı önceki kayıtlı quantity. Diğer iki fazın bireysel tahminleri sadece tanı. Öğrenilmiş ağırlık, sonuçtan seçim ve tarama yok. Ana karşılaştırıcı price3, ek olarak quantity ve repeat_tw. IA-QUANTITY-26 kabul ölçütlerine ek olarak quantity karşısında üç Ocak ortalama WAPE ve birleşik RMSE artmamalı. Test yok, 2021+ kapalı. İki iş parçacığı yaklaşık 3 dakika, her kesim ve fazda devam kaydı.

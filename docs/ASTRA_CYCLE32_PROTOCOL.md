@@ -1,0 +1,5 @@
+# CER-CYCLE-32 · 14 Aralık 2026
+
+CER-PLAN-31 tanısındaki fiyat ve kampanya etkisinin yıllık takvimle tekrarlanan kısmı tahmin edilebilir mi? Aynı 29 başlangıç, sabit 194 UPC, aynı maskeler, q55 çekirdeği, zaman kesimleri ve kabul koşulları. Karşılaştırıcı middle, ablasyon plain. Eğitim ve tahmin için hedef aya denk gelen 52 hafta önceki kampanya ve fiyat profili, ürünün önceki 26 haftalık olağan oranından sapma, 52 hafta önceki ciro ve son 26 haftada kampanyanın yıllık tekrar korelasyonu. Yalnız başlangıçtan önce bilinen eşleşmiş haftalar. Eksikse NaN. Önceki yıl benzer kampanyaların tekrarlanma olasılığı yüksekse sıçrama zamanlaması iyileşebilir. Tohum 42, CPU 2, yaklaşık 2 dakika. Tek aday. Yeniden ayarlama yok.
+
+Bilgi ihtiyacını ölçmek için ayrı tanıda middle tahminini ilk 1, 3, 6, 9 ve 12 ay boyunca CER-PLAN-31 tam bilgi tanısıyla değiştir. Yalnız tanı. Tüm senaryoları birlikte raporla, en iyi pencere seçilmeyecek. 2.000 eşleşmiş ürün yolu bootstrap kullan, örtüşen başlangıçlar ayrı örnek sayılmasın.

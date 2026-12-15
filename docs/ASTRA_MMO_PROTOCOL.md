@@ -1,0 +1,5 @@
+# UK-MMO-01 · 14 Aralık 2026
+
+İlk kaynak taraması sonrası ve model seçimi öncesi protokol. MMO ilk satış değeri, nominal GBP, karaya çıkarma ayı ve FAO tür kodu. Tüm Birleşik Krallık ve bağlı idare tekneleri. SKU ve işletme düzeyi mağaza satışı varsayılmaz. 2012–2023 geliştirme, 2024 yalnız kilitli aday doğrulaması, 2025 nihai test. İki ayrılmış yılın yalnız dosya bütünlüğü, başlık ve ay mevcudiyetine bakılabilir. Diğer kaynaklarla toplama yok. 2020–24 ODS çakışan başka yayındır ve kullanılmayacak. 2026 yayını revize tarihsel kesittir. Fatura tarihinde bilinen tarihsel sürüm iddiası yok.
+
+Negatif ve sıfır tutarlar ham kaynakta olduğu gibi tutulur. Tür kodu, ay veya değer eksikse dur. Geliştirme panelinde kayıtsız hücreyi işaretle. Tam ayda kayıtsız kod için gözlenen kayıtlı değer toplamı sıfır, stok veya talep yokluğu kanıtlanmaz. Kohort Ocak 2012'de kaydı ve ilk yılda en az 6 pozitif ayı olan türler. Bağımsızlık adına model girdisi dosyası 2023 sonu ile sınırlı olacak. Hiçbir skor bağımsız Online Retail II uygulama onayı sayılmaz.
