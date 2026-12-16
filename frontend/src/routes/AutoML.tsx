@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { Fragment, useId, useState } from "react";
 import { Link } from "react-router";
 import { errorMessage, post, useQuery } from "../api";
 import { GuideHint } from "./GuideHint";
 import { Notice, QueryNotice } from "./Notice";
 import { useActiveDataset } from "./ActiveDataset";
+import { evaluateModelGuide, ModelMethodGuide } from "./ModelMethodGuide";
+import { guideHistoryPath, modelGuideSignals, type GuideHistoryPoint } from "./modelGuideSignals";
 import "./automl.css";
 
 type Metric = number | null;
@@ -210,6 +212,11 @@ export function Comparison({ report: r, dataset, scope, entity }: {
   const [filter, setFilter] = useState("");
   const [sort, setSort] = useState({ index: 1, direction: 1 });
   const [choice, setChoice] = useState(r.selected);
+  const [openGuide, setOpenGuide] = useState<string | null>(null);
+  const guideId = useId();
+  const { start, end } = r.profile;
+  const history = useQuery<{ points: GuideHistoryPoint[] }>(guideHistoryPath(start, end, dataset, scope, entity));
+  const signals = modelGuideSignals(r.profile, history?.data?.points);
   const name = (id: string | null) => id ? r.registry.find(x => x.id === id)?.name ?? id : "Yok";
   const candidates = Object.entries(r.results).map(([id, result]) => {
     const m = result.metrics;
@@ -247,14 +254,33 @@ export function Comparison({ report: r, dataset, scope, entity }: {
           <caption>Doğrulama sonuçları · Tutarlar GBP</caption>
           <thead><tr>{columns.map((label, i) => <th key={label} aria-sort={sort.index !== i ? "none" : sort.direction === 1 ? "ascending" : "descending"}>
             <button onClick={() => setSort({ index: i, direction: sort.index === i ? -sort.direction : 1 })}>{label}{sort.index === i && (sort.direction === 1 ? " ↑" : " ↓")}</button>
-          </th>)}</tr></thead>
-          <tbody>{rows.map(({ id, result, status }) => <tr key={id} className={id === r.selected ? "ml-selected" : ""}>
-            <th scope="row">{name(id)}</th>
-            <td>{pct(result.metrics?.wape_percent)}</td><td>{num(result.metrics?.mae_gbp)}</td>
-            <td>{num(result.metrics?.rmse_gbp)}</td><td>{pct(result.metrics?.bias_percent)}</td>
-            <td>{num(result.seconds, " sn")}</td>
-            <td>{result.reasons?.length || result.error ? <details><summary>{status}</summary>{result.error ?? result.reasons?.join(" · ")}</details> : status}</td>
-          </tr>)}</tbody>
+          </th>)}<th scope="col" className="ml-guide-column">Yöntem rehberi</th></tr></thead>
+          <tbody>{rows.map(({ id, result, status }) => {
+            const expanded = openGuide === id;
+            const panelId = guideId + "-" + id;
+            const guide = evaluateModelGuide(id, signals);
+            return <Fragment key={id}>
+              <tr className={id === r.selected ? "ml-selected" : ""}>
+                <th scope="row">{name(id)}</th>
+                <td>{pct(result.metrics?.wape_percent)}</td><td>{num(result.metrics?.mae_gbp)}</td>
+                <td>{num(result.metrics?.rmse_gbp)}</td><td>{pct(result.metrics?.bias_percent)}</td>
+                <td>{num(result.seconds, " sn")}</td>
+                <td>{result.reasons?.length || result.error ? <details><summary>{status}</summary>{result.error ?? result.reasons?.join(" · ")}</details> : status}</td>
+                <td className="ml-guide-column">
+                  <button type="button" className="ml-guide-toggle" aria-label={name(id) + " yöntem rehberi"}
+                    title={guide?.summary} aria-description={guide?.summary}
+                    style={{ backgroundImage: guide?.background }}
+                    aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
+                    onClick={() => setOpenGuide(expanded ? null : id)}>?</button>
+                </td>
+              </tr>
+              {expanded && <tr id={panelId}>
+                <td colSpan={columns.length + 1} className="ml-guide-cell">
+                  <ModelMethodGuide guide={guide} name={name(id)} />
+                </td>
+              </tr>}
+            </Fragment>;
+          })}</tbody>
         </table>
         {!rows.length && <p>Eşleşen yöntem bulunamadı.</p>}
       </div>

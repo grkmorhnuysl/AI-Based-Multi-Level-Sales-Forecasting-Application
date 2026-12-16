@@ -54,10 +54,14 @@ test("manual training submits the chosen parameter and hides unavailable algorit
 test("comparison distinguishes winner and fallback, keeps missing scores last and filters failures", async ({ page }) => {
   await page.route("**/api/v1/automl?*", route => route.fulfill({ json: plan }));
   await page.route("**/api/v1/datasets/**/series-coverage?*", route => route.fulfill({ json: {} }));
+  await page.route("**/api/v1/datasets/**/sales?*", route => route.fulfill({ json: {
+    points: Array.from({ length: 24 }, () => ({ coverage: "complete", actual: "100" })),
+  } }));
   await page.route("**/api/v1/models/*/evaluation", route => route.fulfill({ json: {
     dataset_id: id, scope: "company", fit_start: "2020-01", fit_end: "2021-12",
     automl: {
       ...plan, selected: "naive", winner: "ses", recommended: null, origins: ["2020-12"],
+      profile: { ...plan.profile, volatility: 0.25, seasonality: 0.8, zero_percent: 0 },
       results: {
         naive: { status: "success", metrics: { wape_percent: 40 } },
         ses: { status: "success", metrics: { wape_percent: 22 } },
@@ -68,6 +72,18 @@ test("comparison distinguishes winner and fallback, keeps missing scores last an
   await page.goto("/evaluation?model=" + id);
   const rows = page.locator("tbody tr");
   await expect(rows.first()).toContainText("Üstel düzeltme");
+  const guideButton = page.getByRole("button", { name: "Üstel düzeltme yöntem rehberi" });
+  await expect(guideButton).toHaveAttribute("title", "1 yeşil, 2 gri, 1 kırmızı");
+  const background = await guideButton.evaluate(button => getComputedStyle(button).backgroundImage);
+  expect(background.match(/\d+%/g)?.slice(-5)).toEqual(["25%", "25%", "75%", "75%", "100%"]);
+  await guideButton.click();
+  const guide = page.getByRole("region", { name: "Üstel düzeltme yöntem rehberi" });
+  await expect(guideButton).toHaveAttribute("aria-expanded", "true");
+  await expect(guide).toContainText("%30 yeni satış");
+  await expect(guide.locator(".ml-guide-good")).toContainText("Düşük oynaklık");
+  await expect(guide.locator(".ml-guide-risk")).toContainText("yıllık korelasyonu");
+  await guideButton.click();
+  await expect(guide).toHaveCount(0);
   await expect(page.getByText("Önerilen yöntem")).toContainText("Yok");
   await page.getByRole("button", { name: /WAPE/ }).click();
   await expect(rows.first()).toContainText("naive");
