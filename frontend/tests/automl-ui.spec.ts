@@ -10,6 +10,29 @@ const plan = {
   models: [],
 };
 
+test("a saved forecast opens manual training for the same series", async ({ page }) => {
+  const entity = "Ürün & 12";
+  await page.route("**/api/v1/forecast-runs/" + id, route => route.fulfill({ json: {
+    id, dataset_id: id, status: "Completed", scope: "product", entity_id: entity, points: null,
+  } }));
+  await page.route("**/api/v1/automl?*", route => route.fulfill({ json: plan }));
+  await page.route("**/api/v1/datasets/**/entities?*", route => route.fulfill({ json: { items: [] } }));
+  await page.route("**/api/v1/training-runs", route => route.fulfill({ json: { id } }));
+  await page.route("**/api/v1/training-runs/" + id, route => route.fulfill({
+    json: { id, status: "Processing" },
+  }));
+
+  await page.goto("/forecast/" + id);
+  await page.getByRole("link", { name: "Başka yöntemle tahmin oluştur" }).click();
+  await expect(page.getByLabel("Eğitim modu")).toHaveValue("manual");
+  await page.getByLabel("Deneysel algoritma").selectOption("ses");
+  const request = page.waitForRequest("**/api/v1/training-runs");
+  await page.getByRole("button", { name: "Tahmini hazırla" }).click();
+  expect((await request).postDataJSON()).toMatchObject({
+    dataset_id: id, scope: "product", entity_id: entity, algorithm: "ses", mode: "manual",
+  });
+});
+
 test("manual training submits the chosen parameter and hides unavailable algorithms from selection", async ({ page }) => {
   await page.route("**/api/v1/automl?*", route => route.fulfill({ json: plan }));
   await page.route("**/api/v1/training-runs", route => route.fulfill({ json: { id } }));

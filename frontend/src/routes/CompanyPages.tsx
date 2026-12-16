@@ -390,7 +390,10 @@ export function Training() {
   const [editedDataset, setEditedDataset] = useState<{ original: string | null; value: string }>();
   const configDataset = editedDataset?.original === dataset ? editedDataset.value : dataset;
   const validConfig = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(configDataset ?? "");
-  const [mode, setMode] = useState(params.get("mode") === "auto" ? "auto" : "");
+  const requestedMode = params.get("mode");
+  const [mode, setMode] = useState(
+    requestedMode === "auto" || requestedMode === "manual" ? requestedMode : "",
+  );
   const [series, setSeries] = useState(() => {
     const scope = params.get("scope");
     return scope && scope !== "company" && Object.hasOwn(scopeLabels, scope)
@@ -569,6 +572,10 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
 function ForecastResult({ result }: { result: ForecastRun }) {
   const algorithm = result.provenance?.algorithm;
   const method = algorithm && Object.hasOwn(forecastMethods, algorithm) ? forecastMethods[algorithm] : null;
+  const manualTraining = new URLSearchParams({
+    mode: "manual", dataset: result.dataset_id, scope: result.scope,
+  });
+  if (result.entity_id) manualTraining.set("entity", result.entity_id);
   return <div className="panel">
     <Status run={result} />
     <p><strong>Kapsam</strong> {scopeLabels[result.scope]}{result.entity_id && " · " + result.entity_id}</p>
@@ -576,6 +583,9 @@ function ForecastResult({ result }: { result: ForecastRun }) {
     {method && <div className="forecast-method">
       <p><strong>Tahmin yöntemi</strong> {method.name}</p>
       <p>{method.explanation}</p>
+    </div>}
+    {result.status === "Completed" && <div className="actions">
+      <Link className="button" to={"/training?" + manualTraining}>Başka yöntemle tahmin oluştur</Link>
     </div>}
     {result.points?.length ? <ForecastComparison result={result} points={result.points} /> : null}
     {result.status === "Completed" && <Monitor key={result.id} run={result.id} scope={result.scope} entity={result.entity_id ?? ""} />}
@@ -586,7 +596,6 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       <Link to={"/saved-forecasts?" + new URLSearchParams({ dataset: result.dataset_id })}>
         Bu veri kümesinin kayıtlı tahminleri
       </Link>
-      <Link to={"/forecast-guide?" + new URLSearchParams({ dataset: result.dataset_id })}>Başka tahmin yöntemi seç</Link>
     </div>
     <GuideHint title="Hata oranı nerede?">Büyüme önceki yıla göre değişimdir. Modelin geçmiş hataları performans kartlarında gösterilir.</GuideHint>
     <MoreOptions title="Tahmin ayrıntıları">
