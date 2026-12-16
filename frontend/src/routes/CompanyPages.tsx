@@ -1,3 +1,4 @@
+import { DemoLaunch, MonthExplorer } from "./MonthExplorer";
 import { GuideHint } from "./GuideHint";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -166,6 +167,7 @@ export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void
   return <section aria-label="Hazır veri setleri">
     <QueryNotice query={query} loading="Hazır veri setleri yükleniyor…" />
     {query?.data && !available.length && <p>Hazır veri seti bulunamadı.</p>}
+    {!onOpen && available.some(item => item.id === "automl-demo") && <DemoLaunch />}
     {available.length > 0 && <div className="ready-datasets">
       {available.map((item) => <article className="panel ready-dataset" key={item.id} data-ready={item.id}>
         <h2>{item.name}</h2>
@@ -586,7 +588,7 @@ function ForecastResult({ result }: { result: ForecastRun }) {
       </Link>
       <Link to={"/forecast-guide?" + new URLSearchParams({ dataset: result.dataset_id })}>Başka tahmin yöntemi seç</Link>
     </div>
-    <GuideHint title="Hata oranı nerede?">Büyüme önceki yıla göre değişimdir. Modelin geçmiş hataları için tahmin ayrıntılarından değerlendirmeyi aç.</GuideHint>
+    <GuideHint title="Hata oranı nerede?">Büyüme önceki yıla göre değişimdir. Modelin geçmiş hataları performans kartlarında gösterilir.</GuideHint>
     <MoreOptions title="Tahmin ayrıntıları">
       <dl className="summary">
         <div><dt>Veri seti</dt><dd>{result.dataset_id}</dd></div>
@@ -626,41 +628,11 @@ function ForecastComparison({ result, points }: { result: ForecastRun; points: N
     partial: actualByMonth.get(month)?.coverage === "partial",
     forecast: forecastByMonth.get(month) ?? null,
   }));
-  const max = Math.max(1, ...rows.flatMap(({ actual, forecast }) => [Number(actual), Number(forecast)]));
-  const x = (index: number) => 35 + 690 * index / Math.max(1, rows.length - 1);
-  const y = (value: string) => 205 - 175 * Number(value) / max;
-  function line(field: "actual" | "forecast") {
-    return rows.map((row, index) => {
-      const value = row[field];
-      return value === null ? "" : `${rows[index - 1]?.[field] != null ? "L" : "M"} ${x(index)} ${y(value)}`;
-    }).join(" ");
-  }
-  const forecastStart = x(months.indexOf(result.fiscal_start));
   return <>
     <p className="forecast-total"><strong>12 aylık tahmin toplamı</strong> <span>{money.format(forecastTotal)}</span></p>
     <QueryNotice query={history} loading="Gerçekleşen satışlar yükleniyor…" />
-    <GuideHint title="Grafiğin başlangıç çizgisi">Dikey çizgi {result.fiscal_start.slice(0, 7)} dönemini gösteriyor. Tahmin ve gerçekleşen aynı ayda mevcutsa aralarındaki mesafeyi karşılaştır. Baklava işareti kısmi aydır.</GuideHint>
-    <figure className="forecast-comparison">
-      <figcaption>Aylık ciro (GBP) · Tahmin başlangıcı {result.fiscal_start.slice(0, 7)}</figcaption>
-      <ul className="chart-legend">
-        <li className="legend-actual">Gerçekleşen</li>
-        <li className="legend-forecast">Tahmin</li>
-        {rows.some((row) => row.partial) && <li>◇ Kısmi ay</li>}
-      </ul>
-      <svg viewBox="0 0 760 235" aria-hidden="true">
-        <line x1="35" x2="725" y1="205" y2="205" className="chart-axis" />
-        <line x1={forecastStart} x2={forecastStart} y1="19" y2="205" className="chart-start" />
-        <path d={line("actual")} className="chart-actual" />
-        <path d={line("forecast")} className="chart-forecast" />
-        {rows.map(({ month, actual, partial }, index) => <g key={month}>
-          {actual !== null && (partial
-            ? <rect x={x(index) - 4} y={y(actual) - 4} width="8" height="8"
-              transform={`rotate(45 ${x(index)} ${y(actual)})`} className="chart-partial" />
-            : <circle cx={x(index)} cy={y(actual)} r="2.5" className="chart-point" />)}
-          {index % 6 === 0 && <text x={x(index)} y="226" textAnchor="middle">{month.slice(0, 7)}</text>}
-        </g>)}
-      </svg>
-    </figure>
+    <GuideHint title="Ayları karşılaştır">Grafikten ay seç. AutoML doğrulama dönemlerinde tahmini aynı ayın gerçekleşen satışıyla karşılaştırabilirsin.</GuideHint>
+    <MonthExplorer key={result.id} modelId={result.model_id} points={points} history={actualByMonth} />
     {history?.data && <p>
       <strong>{result.fiscal_start.slice(5, 7) === "12" ? "Önceki mali yıla göre tahmini büyüme" : "Önceki 12 aya göre tahmini büyüme"}</strong>{" "}
       {growth !== null

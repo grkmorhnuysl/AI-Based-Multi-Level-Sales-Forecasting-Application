@@ -1,0 +1,56 @@
+.demo-launch, .mx-top, .mx-key, .mx-focus > div {
+  display:flex; align-items:center; justify-content:space-between; gap:.75rem; flex-wrap:wrap;
+}
+.demo-launch {
+  padding:clamp(1.1rem,3vw,2rem); margin-bottom:1.2rem; color:white; border-radius:1rem;
+  background:radial-gradient(ellipse at right bottom,#156971,transparent 60%),linear-gradient(115deg,#142440,#204b83);
+}
+.demo-launch small {color:#92e9df; font-weight:700; letter-spacing:.12em}
+.demo-launch h2 {margin:.45rem 0;font-size:clamp(1.4rem,3vw,2rem);letter-spacing:-.035em}
+.demo-launch p {max-width:56ch; margin:0;color:#e3eefc;line-height:1.55}
+.demo-launch button {background:#b2f4de;color:#103e49;padding:.9rem 1.25rem;border-radius:.6rem}
+.demo-launch button:hover {background:white}
+.mx {font-variant-numeric:tabular-nums;margin-block:1.6rem;container-type:inline-size}
+.mx h2 {margin:0;font-size:1.3rem;letter-spacing:-.025em}
+.mx a {font-size:.9rem;font-weight:650;color:#174d94}
+.mx p {font-size:.88rem;color:#51617b;line-height:1.5;margin:.65rem 0}
+.mx-stats {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem}
+.mx-stats > div {display:grid;gap:.32rem;background:#f4f7fc;border:1px solid #e0e7f0;padding:1rem;border-radius:.75rem;overflow-wrap:anywhere}
+.mx-stats > div:first-child {background:#e6f8f4;color:#086255;border-color:#bee7dc}
+.mx-stats b,.mx small,.mx-key {font-size:.82rem}
+.mx-stats strong,.mx-focus strong {font-size:clamp(1.2rem,2.5cqw,1.7rem);letter-spacing:-.03em}
+.mx-stats small {color:#50617b}
+.mx-hits {display:grid;grid-template-columns:1fr auto;align-items:center;gap:.4rem .8rem;margin-top:1rem;font-size:.93rem}
+.mx-hits strong {color:#086255;font-size:1.1rem}
+.mx-hits progress,.mx-hits small {grid-column:1/-1}
+.mx-hits progress {width:100%;height:.65rem;accent-color:#138574}
+.mx .forecast-comparison {margin:1.45rem 0;padding:1.3rem 0 0;border-top:1px solid #dce3ef}
+.mx figcaption {font-weight:650}
+.mx select {max-width:100%;font:inherit;font-size:.9rem;background:#fff;color:#183761;border:1px solid #b9c9dc;padding:.55rem;border-radius:.45rem}
+.mx-key {justify-content:flex-start;margin:1rem 0;gap:1rem;color:#435573}
+.mx-key span:before {content:"";display:inline-block;width:.7rem;height:.7rem;background:#2961c9;border-radius:.2rem;margin-right:.4rem}
+.mx-key span:nth-child(2):before {background:#32a992}
+.mx-body {display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,29%);gap:1.1rem}
+.mx-chart {display:grid;grid-template-columns:repeat(12,minmax(0,1fr));background:repeating-linear-gradient(to top,#e1e8f1 0 1px,transparent 1px 25%) 0 0/100% calc(100% - 2rem) no-repeat}
+.mx-chart button {width:100%;display:grid;grid-template-rows:1fr 2rem;align-items:center;padding:0;background:transparent;color:#425571;font-size:clamp(.69rem,1.35cqw,.9rem)}
+.mx-chart button:hover {background:#f3f6fc}
+.mx-chart button[aria-pressed=true] {background:#e5efff;color:#143c84;box-shadow:inset 0 -3px #2961c9}
+.mx-chart button span {display:flex;justify-content:center;align-items:end;height:100%;min-height:10rem;gap:4%}
+.mx-chart i {display:block;width:33%;max-width:1.4rem;background:#2961c9;border-radius:.25rem .25rem 0 0}
+.mx-chart i+i {background:#32a992}
+.mx-focus {background:#142e53;color:white;border-radius:.8rem;padding:1rem;font-size:.87rem;overflow-wrap:anywhere}
+.mx-focus button {padding:0;width:2rem;height:2rem;background:#ffffff20;font-size:1.4rem;line-height:1}
+.mx-focus button:disabled {opacity:.4}
+.mx-focus small {color:#c5d7ed;display:block;margin-top:.85rem}
+.mx-focus strong {display:block;margin:.18rem 0 .75rem;color:#adf1db}
+.mx-focus > div:not(.mx-top) {padding:.4rem 0;border-top:1px solid #ffffff24}
+@container (max-width:760px) {
+  .mx-body {grid-template-columns:100%}
+  .mx-stats {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mx-stats > div {padding:.7rem}
+}
+@container (max-width:480px) {
+  .mx-chart {grid-template-columns:repeat(6,minmax(0,1fr));background:none;row-gap:.45rem}
+  .mx-chart button span {min-height:5.5rem;border-bottom:1px solid #ccd8ea}
+  .mx-chart button {font-size:.78rem}
+}

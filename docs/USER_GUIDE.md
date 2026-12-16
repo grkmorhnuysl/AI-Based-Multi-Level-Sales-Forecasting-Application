@@ -1,5 +1,9 @@
 # Satış tahmini nasıl hazırlanır?
 
+Ana sayfada **Örnek tahmini aç** ile doğrudan sentetik şirket tahminine geçebilirsiniz. İlk açılışta model eğitilir. Aylık grafikte bir sütuna dokunun veya önceki ve sonraki ay düğmelerini kullanın. Gelecek aylar geçen yılın aynı ayıyla karşılaştırılır. Dönem menüsünde bir doğrulama yılı seçerseniz o tarihteki tahminle gerçekleşen satış ve mutlak hata gösterilir.
+
+Performans kartları tüm doğrulama aylarını özetler. ±%10 göstergesi, tahminin gerçekleşen tutardan en fazla %10 saptığı ayların oranıdır. Gerçekleşen tutar sıfırsa yalnız sıfır tahmini başarılı sayılır. Bu gösterge model seçimini etkilemez. Ayrı son kontrol yılı bu orana katılmaz.
+
 **Uzun demoyu aç** seçeneği, 2016–2023 arasında 96 aylık sentetik satış içerir. Otomatik eğitimde şirket için beş doğrulama yılı kullanılır. 2023, seçim sonrası kontrol için ayrılır. Ürün kapsamında C kodunu seçerek üç ayda bir görülen talepte hangi yöntemlerin etkinleştiğini inceleyin. Örneği [üretim betiği](../scripts/build_automl_demo.py) ile yeniden oluşturabilirsiniz. Bu veriden gerçek satış başarısı çıkarılamaz.
 
 1. [Kurulumu](REPRODUCIBILITY.md) tamamlayın. **Demoyla başla** seçeneğini kullanın veya **Kendi satış dosyamı yükle** üzerinden kanonik CSV ve eşleşen JSON dosyasını seçin. Örnekler [data/fixtures](../data/fixtures) altındadır. Şema pozitif GBP satışlarını kabul eder. Dosya boyutu sınırı 128 MiB'dir.

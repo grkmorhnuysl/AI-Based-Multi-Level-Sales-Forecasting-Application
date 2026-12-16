@@ -18,7 +18,7 @@ interface Metrics {
 }
 type MetricsByMethod = Record<string, Metrics>;
 
-interface ModelEvaluation {
+export interface ModelEvaluation {
   automl?: AutoReport;
   dataset_id: string;
   scope: Scope;

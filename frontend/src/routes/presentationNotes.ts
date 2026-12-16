@@ -71,7 +71,7 @@ const guides: Record<string, Guide> = {
     intro: "Önce kapsamı ve yöntemi, ardından toplamı ve aylara nasıl dağıldığını gösteriyoruz.",
     notes: [
       ["Yöntem ve toplam", "Toplam, aynı başlangıçtan üretilen 12 aylık tahminlerin toplamıdır. Yöntem açıklaması modelin hangi geçmişi kullandığını gösterir.", ".forecast-total"],
-      ["Grafik ve büyüme", "Dikey çizgi tahminin başlangıcıdır. Baklava işareti kısmi ayı gösterir. Büyüme, tahmini toplamın önceki tam mali yıla göre değişimidir. Tahmin doğruluğunu ölçmez.", ".forecast-comparison"],
+      ["Grafik ve büyüme", "Bir ay seç ve ciro ayrıntılarına bak. AutoML dönem menüsünden geçmiş tahminleri incele. Büyüme, tahmini toplamın önceki tam mali yıla göre değişimidir. Tahmin doğruluğunu ölçmez.", ".forecast-comparison"],
       ["Tablo ve ayrıntılar", "Aylık değerleri tabloda karşılaştır. Gerçekleşmesi henüz bilinmeyen ayları sıfır sayma. Ayrıntılardan modelin geçmiş hata ölçülerine geç.", ".table-scroll"],
     ],
   },
