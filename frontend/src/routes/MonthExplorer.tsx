@@ -138,12 +138,19 @@ export function MonthExplorer({modelId,points,history}:{
         {block && <b>Dönem WAPE {pct(block.wape_percent)}</b>}</div>
       <div className="mx-body">
         <div className="mx-chart" role="group" aria-label="Ay seç">
-          {rows.map(({month,prediction,comparison:actual},i)=>
-            <button key={month} aria-label={label(month)} aria-pressed={i===index} onClick={()=>setIndex(i)}
-              title={label(month)+" · "+money(prediction)}>
-              <span><i style={{height:100*prediction/max+"%"}}/><i style={{height:100*(actual??0)/max+"%"}}/></span>
+          {rows.map(({month,prediction,comparison:actual},i)=>{
+            const forecastTitle = `Tahmin · ${label(month)} · ${money(prediction)}`;
+            const actualMonth = block ? month : shift(month,-12);
+            const actualTitle = `${comparison} · ${label(actualMonth)} · ${money(actual)}`;
+            return <button key={month} aria-label={label(month)} aria-pressed={i===index} onClick={()=>setIndex(i)}
+              aria-description={forecastTitle+"; "+actualTitle}>
+              <span>
+                <i title={forecastTitle} style={{height:100*prediction/max+"%"}}/>
+                <i title={actualTitle} style={{height:100*(actual??0)/max+"%"}}/>
+              </span>
               {label(month).slice(0,3)}
-            </button>)}
+            </button>;
+          })}
         </div>
         <div className="mx-focus" aria-live="polite">
           <div className="mx-top">
