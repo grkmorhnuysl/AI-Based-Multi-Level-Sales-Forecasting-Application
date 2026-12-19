@@ -1,3 +1,5 @@
+# Compose worker süreci. run_queue ile iş alır, forecast_jobs ile yürütür ve işlem sürerken kira
+# süresini yeniler.
 import logging
 import os
 import signal

@@ -1,0 +1,7 @@
+services:
+  migrate:
+    image: bitirme-sunum-backend:check
+  api:
+    image: bitirme-sunum-backend:check
+  worker:
+    image: bitirme-sunum-backend:check

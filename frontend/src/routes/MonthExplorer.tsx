@@ -1,3 +1,4 @@
+/** Forecast grafiğinde aynı ayın tahmin ve karşılaştırma değerlerini ortak ölçekte çizer. */
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { errorMessage, post, useQuery, waiting, type Run } from "../api";

@@ -1,3 +1,5 @@
+# Worker PostgreSQL üzerinden süreli iş hakkı alır. Süresi dolmuş bir işçinin geç sonuç
+# yazmasını önler.
 """Atomically claim run rows and fence writes by the active attempt lease."""
 
 from dataclasses import dataclass
@@ -38,6 +40,7 @@ OWNED = sql.SQL(
 )
 
 
+# İki işçinin aynı işi almasını satır kilidiyle önle.
 def claim_next(connection: Connection, queue: Queue, worker_id: UUID, lease: timedelta):
     if connection.info.transaction_status != TransactionStatus.IDLE:
         raise ValueError(
@@ -119,6 +122,7 @@ def expire_runs(connection: Connection, queue: Queue) -> int:
         ).rowcount
 
 
+# Noktalar ve tamamlanma durumu aynı işlemde yazılır.
 def complete_forecast(
     connection: Connection,
     claim: Claim,

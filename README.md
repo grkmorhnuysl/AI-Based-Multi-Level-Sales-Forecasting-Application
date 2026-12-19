@@ -1,5 +1,10 @@
 # Sales Forecasting
 
+[Sunumda kod bul](KOD_REHBERI.md) · [Jüri provası](docs/SUNUM_HIZLI_ERISIM.md) · [Mimari](docs/MIMARI.md) · [Veri akışı](docs/VERI_AKISI.md) · [Modeller](docs/MODELLER.md) · [API](docs/API_REHBERI.md) · [Veritabanı](docs/VERITABANI.md) · [Doğrulama raporu](REFACTORING_RAPORU.md)
+
+React arayüzü satışları şirket, ülke, müşteri ve ürün düzeyinde inceler. FastAPI ve worker hizmetleri eğitimle tahmini yürütür. İlk açılışta örnek hesabı seçin veya kayıt olun. Sentetik veri sayfasında bir senaryo seçip adet ve ciro grafiklerini inceleyebilirsiniz. Kaydetme işlemleri için PostgreSQL gerekir.
+
+
 Yapay zekâ tabanlı çok seviyeli satış tahmin sistemi.
 
 ## AutoML ile 12 aylık tahmin

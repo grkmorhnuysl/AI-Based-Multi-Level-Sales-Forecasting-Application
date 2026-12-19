@@ -1,3 +1,5 @@
+# automl_store tek bir ciro serisini verir. Adayların geçmiş performansını karşılaştırır ve
+# seçilen 12 aylık yolu saklar.
 """AutoML v1 for a single complete revenue series. No external or future covariates."""
 
 import json
@@ -104,6 +106,7 @@ def _validate_params(algorithm, params):
         raise ValueError("Yalnızca SES için 0,1–0,9 arasında alpha seçilebilir")
 
 
+# En yeni aydan geriye doğru ilk boşlukta dur. Eksik ayları sıfır satışla doldurma.
 def _prefix(series):
     months = []
     for m in sorted(series, reverse=True):
@@ -117,20 +120,23 @@ def _prefix(series):
     return months, y
 
 
+# Kesim indisi ilk hedef aydır. 36 ay ve üstünde son yılı denetim için ayır, mod sınırı kadar
+# yıllık kesit seç.
 def _cuts(n, mode):
     if n >= 36:
-        n -= 12  # Retrospective audit, excluded from both tuning and selection.
+        n -= 12  # Son yıl geçmişe dönük denetim içindir. Nihai eğitimde yeniden kullanılır.
     minimum = 24 if n >= 60 else 12
     return list(range(n - 12, minimum - 1, -12))[: LIMITS[mode]][::-1]
 
 
+# Aday uygunluğunu ilk eğitim kesitinde belirle. Sonraki hedefler seçime bilgi sızdırmamalı.
 def inspect_series(series, scope, mode="auto", quantities=None):
     if mode not in LIMITS or scope not in SCOPES:
         raise ValueError("Geçersiz AutoML kapsamı veya modu")
     months, y = _prefix(series)
     n = len(y)
     cuts = _cuts(n, mode)
-    # Candidate eligibility is frozen before the first validation target.
+    # Profil tüm seriyi özetleyebilir. Uygunluk için ilk eğitim penceresini ayrıca kes.
     train = y[: cuts[0]] if cuts else y
     sparse_train = train.count(0) >= 0.2 * len(train)
     positive = [v for v in y if v]
@@ -217,11 +223,13 @@ def inspect_series(series, scope, mode="auto", quantities=None):
     return dict(profile=profile, registry=registry)
 
 
+# Adet × fiyat için geçen yılın adetleri ile sıfır olmayan ayların medyan birim fiyatını kullan.
+# Diğer adaylar ortak hesaplayıcıya gider.
 def _fit(key, months, y, params, quantities):
     if len(months) != len(y):
         raise ValueError("Geçersiz zaman kesiti")
     if key == "quantity_price":
-        # Realized future prices and quantities never enter the fit.
+        # İleri aylarda gerçekleşecek fiyat ve adetlere erişim yok.
         counts = [quantities[m] for m in months[-12:]]
         prices = [value / q for value, q in zip(y[-12:], counts, strict=True) if q]
         price = median(prices) if prices else 0
@@ -235,6 +243,8 @@ def _money(values):
     return [v / 10000 for v in values]
 
 
+# Her kesitte yalnızca önceki ayları eğitime ver. Sonraki 12 gerçek değeri tahminle eşleştir,
+# ölçekli hatayı eğitim farklarından türet.
 def _evaluate(key, months, y, cuts, params, quantities):
     start = perf_counter()
     actual, predicted, folds, scaled, squared = [], [], [], [], []
@@ -242,27 +252,27 @@ def _evaluate(key, months, y, cuts, params, quantities):
     for cut in cuts:
         train = y[:cut]
         model = _fit(key, months[:cut], train, params, quantities)
-        a = y[cut : cut + 12]
-        t = perf_counter()
-        p = model.forecast(12)
-        predict_time += perf_counter() - t
-        m = metrics(a, p)
+        actual_year = y[cut : cut + 12]
+        prediction_start = perf_counter()
+        predicted_year = model.forecast(12)
+        predict_time += perf_counter() - prediction_start
+        fold_metrics = metrics(actual_year, predicted_year)
         folds.append(
             dict(
                 origin=model.fit_end,
-                metrics=m,
-                wape_percent=m["wape_percent"],
-                actual=_money(a),
-                predicted=_money(p),
+                metrics=fold_metrics,
+                wape_percent=fold_metrics["wape_percent"],
+                actual=_money(actual_year),
+                predicted=_money(predicted_year),
             )
         )
-        actual.extend(a)
-        predicted.extend(p)
+        actual.extend(actual_year)
+        predicted.extend(predicted_year)
         diffs = [abs(v - u) for v, u in zip(train[1:], train[:-1], strict=True)]
         if sum(diffs):
             scale = fmean(diffs)
             scale2 = fmean(v * v for v in diffs)
-            for v, u in zip(a, p, strict=True):
+            for v, u in zip(actual_year, predicted_year, strict=True):
                 scaled.append(abs(v - u) / scale)
                 squared.append((v - u) ** 2 / scale2)
     m = metrics(actual, predicted) if actual else {}
@@ -292,6 +302,8 @@ def _evaluate(key, months, y, cuts, params, quantities):
     )
 
 
+# Boş liste terfiye uygunluk anlamına gelir. Tek bir hata eşiği yerine kararlılık ve referans
+# kazanımı birlikte aranır.
 def _gate(result, benchmarks):
     m = result["metrics"]
     reasons = []
@@ -328,6 +340,32 @@ def _error_band(model, folds):
     return dict(point=point, lower=lower, upper=upper, origins=len(folds))
 
 
+def rank_candidates(results: dict, benchmarks: set[str]) -> tuple[str | None, str | None]:
+    """En düşük WAPE ile güvenilirlik koşullarını da geçen en düşük WAPE'yi ayrı döndür.
+
+    Başarısız adayları ele. Başarılı her adayın ret gerekçeleri arayüzde gösterilmek için saklanır.
+    """
+    eligible = []
+    scored = []
+    for key, result in results.items():
+        if result["status"] != "success":
+            continue
+        result["reasons"] = _gate(result, {k: results[k]["metrics"] for k in sorted(benchmarks)})
+        if result["metrics"].get("wape_percent") is not None:
+            scored.append(key)
+        if not result["reasons"]:
+            eligible.append(key)
+
+    def score(key):
+        return results[key]["metrics"]["wape_percent"]
+
+    winner = min(scored, key=score, default=None)
+    recommended = min(eligible, key=score, default=None)
+    return winner, recommended
+
+
+# Önce uygun adayları bul, aynı kesitlerde ölç, ardından seçilen yöntemi bütün geçmişte yeniden
+# eğit. Manuel seçim deneysel kalır.
 def run(
     series,
     scope,
@@ -398,27 +436,13 @@ def run(
             progress(key, result)
     if any(results[k]["status"] != "success" for k in benchmarks):
         raise ValueError("Referans eğitimi başarısız")
-    eligible = []
-    scored = []
-    for key, result in results.items():
-        if result["status"] != "success":
-            continue
-        result["reasons"] = _gate(result, {k: results[k]["metrics"] for k in sorted(benchmarks)})
-        if result["metrics"].get("wape_percent") is not None:
-            scored.append(key)
-        if not result["reasons"]:
-            eligible.append(key)
-
-    def score(key):
-        return results[key]["metrics"]["wape_percent"]
-
-    winner = min(scored, key=score, default=None)
-    recommended = min(eligible, key=score, default=None)
+    winner, recommended = rank_candidates(results, benchmarks)
     if legacy and results["naive"]["status"] == "success":
         # Reproduce v1 only as fallback. Twelve-month candidate scores remain unchanged.
         seasonal_error = sum(abs(y[i] - y[i + 12]) for i in range(6))
         naive_error = sum(abs(y[11] - y[i + 12]) for i in range(6))
         reference = "naive" if naive_error < seasonal_error else BASE
+    # Manuel tercih öncelikli. Güvenilir aday yoksa referansa geri dön.
     selected = algorithm or recommended or reference
     if results[selected]["status"] != "success":
         raise ValueError("Seçilen aday eğitilemedi")

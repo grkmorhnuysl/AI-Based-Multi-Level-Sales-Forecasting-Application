@@ -1,3 +1,4 @@
+# Klasik deney yolunda son değer veya son yıl saklanır. AutoML de buradaki metrics ile ölçülür.
 """Deterministic naive and seasonal-naive forecasting in GBP fixed-point units."""
 
 import json
@@ -73,6 +74,8 @@ def future_months(origin: str, horizon: int) -> list[str]:
     return [indexed_month(index) for index in range(start, start + horizon)]
 
 
+# Ayları birebir eşleştir. WAPE toplam hatayı, MAPE tek tek oranları kullanır. Sıfır ay varsa
+# MAPE tanımsızdır.
 def metrics(actuals: list[int], predictions: list[int]) -> dict:
     pairs = list(zip(actuals, predictions, strict=True))
     if not pairs:

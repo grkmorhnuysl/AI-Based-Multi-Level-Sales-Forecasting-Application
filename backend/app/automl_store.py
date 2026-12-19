@@ -1,3 +1,5 @@
+# API ile AutoML arasındaki PostgreSQL katmanı. Profil, eğitim işi, dosya bütünlüğü ve etkin
+# sürüm burada yönetilir.
 """Transactional, single-series AutoML publication and deployment."""
 
 import hashlib
@@ -71,6 +73,7 @@ def dataset_summary(db, dataset_id):
     return summary
 
 
+# Kapsam ve kimlikten tek seri oluştur. Eğitim ve önizlemede aynı girdiyi kullan.
 def inputs(db, dataset_id, scope, entity):
     validate_selection(scope, "revenue", entity)
     summary = dataset_summary(db, dataset_id)
@@ -259,6 +262,7 @@ def enqueue(db, body):
     return {"id": run_id, "status": "Pending"}
 
 
+# Seriyi kilitle. Devam eden işin daha yeni bir kullanıcı seçimini ezmesini engelle.
 def activate(db, model_id, *, automatic=False, expected=None):
     with db.cursor(row_factory=dict_row) as cursor:
         row = cursor.execute(
@@ -289,6 +293,7 @@ def activate(db, model_id, *, automatic=False, expected=None):
     return model_id
 
 
+# Eğitimin sonuçlarını kaydet. Manuel deneyi otomatik etkinleştirme.
 def train_automl(connect, claim, root, dataset, scope, entity, split, digest):
     from app.forecast_jobs import _publish_artifact, enqueue_forecast, load_artifact
 

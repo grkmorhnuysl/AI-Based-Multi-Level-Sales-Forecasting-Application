@@ -1,3 +1,4 @@
+# API, worker ve migrate aynı ortam değişkenlerinden PostgreSQL ayarlarını okur.
 import os
 from dataclasses import dataclass, field
 

@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test";
 
 test.beforeEach(async ({page}) => {
-  await page.route("**/api/v1/**", route => route.fulfill({json:{items:["company-demo","online-retail-ii"]}}));
-  await page.goto("/");
-  await page.getByRole("button",{name:"Sunum modu"}).click();
+  // Yalnızca veri kümesi yanıtlarını taklit et. Oturum sorgusu gerçek API üzerinden geçmeli.
+  await page.route("**/api/v1/datasets/**", route => route.fulfill({json:{items:["company-demo","online-retail-ii"]}}));
+  await page.goto("/?sunum=1");
+  // İkinci sayfaya geçmeden önce oturum kontrolünün bitmesini ve rehberin açılmasını bekle.
+  await expect(page.getByRole("complementary", { name: "Sunum rehberi" })).toBeVisible();
 });
 
 test("guided notes highlight controls, persist, and leave form selections intact",async({page})=>{

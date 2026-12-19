@@ -15,4 +15,4 @@ Performans kartları tüm doğrulama aylarını özetler. ±%10 göstergesi, tah
 7. **12 aylık tahmini aç** ile son tam aydan sonraki 12 tutarı inceleyin. **Kayıtlı tahminler** üzerinden daha sonra aynı kayda dönün. Aynı veri ve ayarlarda yeniden eğitim işaretlenmediyse uygun kayıt tekrar kullanılır.
 8. Yeni dosyada aynı kaynak kimliğini ve eski geçmişi koruyun. Veri kalitesi ekranındaki izlemeyi veya eski tahminde **Yeni satışlarla performansı izle** bölümünü kullanın. Uyarı varsa yeni veriyle eğitimi inceleyin. [İzleme eşikleri](MODEL_DEPLOYMENT.md).
 
-Sunum için **Sunum modu** düğmesini kullanın. Savunmada önce veri kapsamını, sonra tek başlangıçtan 12 ayın nasıl üretildiğini, son olarak en düşük WAPE ile terfi kararı arasındaki farkı gösterin.
+Sunum rehberini açmak için ana sayfa adresinin sonuna `?sunum=1` ekleyin. Savunmada önce veri kapsamını, sonra tek başlangıçtan 12 ayın nasıl üretildiğini, son olarak en düşük WAPE ile terfi kararı arasındaki farkı gösterin.

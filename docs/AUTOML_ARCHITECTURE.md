@@ -18,7 +18,7 @@ Bu sürüm, seçilen tek serinin gelecek 12 aylık pozitif satış cirosunu GBP 
 | Karar ve adaylar | [automl.py](../backend/app/automl.py), [automl_estimators.py](../backend/app/automl_estimators.py) |
 | Kayıt ve sürüm yönetimi | [automl_store.py](../backend/app/automl_store.py), [007_automl.sql](../backend/app/migrations/007_automl.sql) |
 | Kuyruk ve tahmin | [forecast_jobs.py](../backend/app/forecast_jobs.py), [run_queue.py](../backend/app/run_queue.py) |
-| Görselleştirme | [AutoML.tsx](../frontend/src/routes/AutoML.tsx), [CompanyPages.tsx](../frontend/src/routes/CompanyPages.tsx) |
+| Görselleştirme | [AutoML.tsx](../frontend/src/routes/AutoML.tsx), [Forecast.tsx](../frontend/src/routes/Forecast.tsx), [Training.tsx](../frontend/src/routes/Training.tsx), [SalesData.tsx](../frontend/src/routes/SalesData.tsx) |
 
 ## Bilimsel dayanak
 

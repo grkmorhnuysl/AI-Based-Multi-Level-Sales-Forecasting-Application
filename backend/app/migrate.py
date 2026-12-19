@@ -1,3 +1,5 @@
+# Compose başlangıcında SQL dosyalarını sırayla uygular. İşlem kilidi eşzamanlı şema
+# değişikliklerini önler.
 """Apply pending PostgreSQL migrations with a transaction-scoped lock."""
 
 from importlib.resources import files

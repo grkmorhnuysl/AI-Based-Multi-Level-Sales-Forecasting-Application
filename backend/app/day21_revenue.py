@@ -1,3 +1,4 @@
+# Ay içi güncelleme ekranı. Gerçekleşen satışları kalan günlere ayrılan bütçeyle birleştirir.
 """Calculate the current month's product revenue update from sales through the issue date."""
 
 import csv

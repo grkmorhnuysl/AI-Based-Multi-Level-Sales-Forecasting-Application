@@ -1,3 +1,4 @@
+# Veri kalitesi için yüklenen satışlardaki sorunları profiller. Tahmin değeri üretmez.
 """Read-only, identifier-free quality summary for positive-sales canonical data."""
 
 import argparse

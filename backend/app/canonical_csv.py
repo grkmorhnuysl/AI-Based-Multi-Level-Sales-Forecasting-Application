@@ -1,3 +1,5 @@
+# dataset_import öncesinde tarih, miktar ve para alanlarını doğrular. Parasal hesaplar tam sayı
+# ölçeğinde yapılır.
 """Validate the canonical CSV before any sales are written."""
 
 import csv

@@ -1,3 +1,4 @@
+/** Uygulama içi yönlendirmeyi ve slayt durumunu yönetir. Veri işlemleri ilgili sayfada kalır. */
 import { useEffect, useRef, useState } from "react";
 import { guideFor } from "./presentationNotes";
 import "./presentation.css";
@@ -18,16 +19,6 @@ export function usePresentation() {
     return () => window.removeEventListener("keydown", close);
   }, [active]);
   return { active, toggle: () => setActive(value => !value) };
-}
-
-export function PresentationButton({active, toggle}: ReturnType<typeof usePresentation>) {
-  return <button className="present-switch" type="button" aria-pressed={active} onClick={toggle}>
-    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M2 4h20M4 4v12h16V4M12 16v4m-4 1 4-2 4 2M8 12l3-3 2 2 3-3"/>
-    </svg>
-    Sunum modu
-    <span aria-hidden="true" />
-  </button>;
 }
 
 const slides = [

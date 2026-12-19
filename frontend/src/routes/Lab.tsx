@@ -1,45 +1,10 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+/** Sentetik veri laboratuvarı. Parametre değişince yalnızca önizleme yenilenir.
+ * Kaydet düğmesi aynı CSV ve üst veriyi normal içe aktarma yoluna gönderir.
+ */
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
-import { ApiError, request } from "../api";
+import { ApiError, request, post } from "../api";
 import "./lab.css";
-
-const User = createContext("");
-const post = (data:unknown) => ({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(data)});
-type Session = {email:string|null};
-export function Gate({children}:{children:ReactNode}){
-  const [email,setEmail]=useState<string|null>();
-  const [register,setRegister]=useState(false);
-  const [error,setError]=useState("");
-  const [busy,setBusy]=useState(false);
-  useEffect(()=>{
-    request<Session>("/auth/session").then(s=>setEmail(s.email)).catch(()=>{setEmail(null);setError("Sunucuya bağlanılamadı.")});
-  },[]);
-  async function enter(data:unknown){
-    setBusy(true);setError("");
-    try{setEmail((await request<Session>(register?"/auth/register":"/auth/login",post(data))).email)}
-    catch(e){setError((e as Error).message)}finally{setBusy(false)}
-  }
-  if(email===undefined)return <main>Oturum kontrol ediliyor…</main>;
-  if(email)return <User.Provider value={email}>{children}</User.Provider>;
-  return <main className="gate"><div className="login-box">
-    <div className="intro"><strong>Satış Tahmini</strong><h1>Satışların nasıl değişecek?</h1>
-    <p>Kendi verinle çalış veya bir senaryo oluşturup tahmin modellerini karşılaştır.</p>
-    <svg viewBox="0 0 320 120" aria-hidden="true">{[28,40,35,56,45,58,77,68,93,84,101,114].map((v,i)=><rect key={i} x={i*27} y={120-v} width="18" height={v} rx="4" fill={i<8?"#679de7":"#68e2c1"}/>)}</svg></div>
-    <div className="panel"><h2>{register?"Hesap oluştur":"Giriş yap"}</h2>
-    <form onSubmit={e=>{e.preventDefault();void enter(Object.fromEntries(new FormData(e.currentTarget)))}}>
-      <label>E-posta<input type="email" name="email" required maxLength={160} autoComplete="email"/></label>
-      <label>Parola<input type="password" name="password" placeholder="En az 8 karakter" minLength={8} maxLength={128} required autoComplete={register?"new-password":"current-password"}/></label>
-      {error&&<span role="alert">{error}</span>}
-      <button disabled={busy}>{register?"Kayıt ol":"Giriş yap"}</button>
-    </form>
-    <button className="plain" disabled={busy} onClick={()=>{setRegister(!register);setError("")}}>{register?"Hesabım var, giriş yap":"Yeni hesap oluştur"}</button>
-    {!register&&<><h3>Örnek hesapla dene</h3>{["analist","planlama"].map(name=><button className="sample" disabled={busy} key={name} onClick={()=>enter({email:name+"@example.com",password:"Demo2026!"})}>{name}@example.com →</button>)}</>}
-    <small>Tüm hesaplar aynı çalışma alanını paylaşır.</small></div>
-  </div></main>
-}
-export function Account(){
-  return <button className="plain" onClick={async()=>{try{await request("/auth/logout",post({}));location.assign("/")}catch{alert("Çıkış yapılamadı.")}}}>{useContext(User)} · Çıkış yap</button>
-}
 
 const fields = {
   years:["Geçmiş (yıl)",3,10,5], products:["Ürün sayısı",1,50,5], volume:["Ürün başına adet / ay",10,1000,100],
@@ -50,11 +15,40 @@ const fields = {
   inflation:["Yıllık fiyat değişimi (%)",-10,40,0],seed:["Rastgelelik tohumu",0,999999,42]
 } as const;
 type Config=Record<keyof typeof fields,number>;
-const defaults=Object.fromEntries(Object.entries(fields).map(([k,v])=>[k,v[3]])) as Config;
-const flat={...defaults,growth:0,season:0};
-const presets:Record<string,Config>={"Mevsimsel":{...defaults,growth:0},"Düzenli":{...flat,noise:3},"Büyüyen":{...flat,growth:30},"Seyrek":{...flat,products:1,gaps:65},"Kampanyalı":{...flat,promo:20,lift:180},"Ani düşüş":{...defaults,shift:-50}};
-const models:Record<string,string>={naive:"Son değer",seasonal_naive:"Geçen yılın aynı ayı",moving_average:"3 aylık ortalama",weighted_average:"Ağırlıklı ortalama",holt:"Holt",theta:"Theta",sba:"SBA",tsb:"TSB",drift:"Doğrusal eğilim",median_12:"12 aylık medyan"};
-type Result={csv:string,metadata:{coverage:{complete_months:string[]}},units:number[],revenue:number[],scores:Record<string,Record<string,number|null>>};
+// Her alanın dördüncü elemanı form ilk açıldığında kullanılacak değerdir.
+const defaults = Object.fromEntries(
+  Object.entries(fields).map(([key, field]) => [key, field[3]])
+) as Config;
+const flat = { ...defaults, growth: 0, season: 0 };
+const presets: Record<string, Config> = {
+  "Mevsimsel": { ...defaults, growth: 0 },
+  "Düzenli": { ...flat, noise: 3 },
+  "Büyüyen": { ...flat, growth: 30 },
+  "Seyrek": { ...flat, products: 1, gaps: 65 },
+  "Kampanyalı": { ...flat, promo: 20, lift: 180 },
+  "Ani düşüş": { ...defaults, shift: -50 },
+};
+const models: Record<string, string> = {
+  naive: "Son değer",
+  seasonal_naive: "Geçen yılın aynı ayı",
+  moving_average: "3 aylık ortalama",
+  weighted_average: "Ağırlıklı ortalama",
+  holt: "Holt",
+  theta: "Theta",
+  sba: "SBA",
+  tsb: "TSB",
+  drift: "Doğrusal eğilim",
+  median_12: "12 aylık medyan",
+};
+type Result = {
+  csv: string;
+  metadata: { coverage: { complete_months: string[] } };
+  units: number[];
+  revenue: number[];
+  scores: Record<"units" | "revenue", Record<string, number | null>>;
+};
+const PREVIEW_DELAY_MS = 180;
+
 export function Lab(){
   const [config,set]=useState(defaults);
   const [metric,choose]=useState<"units"|"revenue">("units");
@@ -67,14 +61,30 @@ export function Lab(){
   useEffect(()=>{
     const controller=new AbortController();
     show(undefined);fail("");
-    const timer=setTimeout(()=>request<Result>("/synthetic",{...post(config),signal:controller.signal}).then(r=>{if(!controller.signal.aborted)show(r)}).catch(e=>{if(!controller.signal.aborted)fail(e.message)}),180);
-    return ()=>{clearTimeout(timer);controller.abort()};
-  },[config]);
-  async function useData(r:Result){
+    // Kısa aralıklı girişleri birleştir. Önceki yanıt yeni senaryonun üstüne yazılmamalı.
+    const timer = setTimeout(() => {
+      const { signal } = controller;
+      post<Result>("/synthetic", config, signal)
+        .then(preview => {
+          if (!signal.aborted) show(preview);
+        })
+        .catch(error => {
+          if (!signal.aborted) fail(error.message);
+        });
+    }, PREVIEW_DELAY_MS);
+
+    return () => {
+      clearTimeout(timer);
+      controller.abort();
+    };
+  }, [config]);
+
+  // Aynı CSV daha önce kaydedildiyse hata yanıtındaki kimlikle mevcut geçmişi aç.
+  async function saveDataset(preview: Result) {
     save(true);fail("");
     const form=new FormData();
-    form.set("file",new Blob([r.csv],{type:"text/csv"}),"synthetic.csv");
-    form.set("metadata",JSON.stringify(r.metadata));
+    form.set("file",new Blob([preview.csv],{type:"text/csv"}),"synthetic.csv");
+    form.set("metadata",JSON.stringify(preview.metadata));
     try{
       const res=await request<{dataset_id:string}>("/datasets/import",{method:"POST",body:form});
       navigate("/history?dataset="+res.dataset_id)
@@ -113,7 +123,7 @@ export function Lab(){
         {reference&&<span>{format(reference.scores[metric][id])}</span>}
         <strong>{format(v)}</strong>
       </div>)}
-    <button disabled={busy||!values.some(Boolean)} onClick={()=>useData(result)}>{busy?"Aktarılıyor…":"Veriyi kaydet ve satış geçmişine geç →"}</button>
+    <button disabled={busy||!values.some(Boolean)} onClick={()=>saveDataset(result)}>{busy?"Aktarılıyor…":"Veriyi kaydet ve satış geçmişine geç →"}</button>
     <small>Kaydedilen veri test dönemi dahil tüm ayları içerir. Satışlar ürün başına aylık tek işlem olarak kaydedilir.</small></>:!error&&<p>Hesaplanıyor…</p>}</div></div>
   </div>
 }

@@ -1,3 +1,5 @@
+# AppRoutes giriş ekranının SQLite hesap ve oturum işlemleri. main.require_session korumalı
+# isteklerde current çağırır.
 import hashlib
 import os
 import secrets
@@ -15,7 +17,8 @@ TTL = 86400
 DEMOS = {"analist@example.com", "planlama@example.com"}
 
 
-def database():
+def database() -> sqlite3.Connection:
+    """Hesap ve oturumu satış verisinden ayrı SQLite dosyasında tut."""
     path = Path(os.getenv("ACCOUNT_DB", Path.home() / ".sales-forecast/accounts.db"))
     path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(path)
@@ -28,7 +31,8 @@ def key(request):
     return hashlib.sha256(request.cookies.get(COOKIE, "").encode()).hexdigest()
 
 
-def current(request: Request):
+def current(request: Request) -> str | None:
+    """Çerezin özetini ve son kullanım zamanını denetle. Süresi dolan oturum anonimdir."""
     if not request.cookies.get(COOKIE):
         return None
     with closing(database()) as db:
@@ -63,6 +67,7 @@ def enter(mode: str, data: Credentials, request: Request, response: Response):
         raise HTTPException(404)
     with closing(database()) as db, db:
         row = db.execute("SELECT salt,digest FROM accounts WHERE email=?", (email,)).fetchone()
+        # Kayıtta yeni tuz üret. Girişte aynı özeti hesaplamak için saklanan tuzu kullan.
         salt = row[0] if row else secrets.token_bytes(16)
         digest = hashlib.pbkdf2_hmac("sha256", data.password.encode(), salt, 600000)
         if mode == "register":
@@ -78,6 +83,7 @@ def enter(mode: str, data: Credentials, request: Request, response: Response):
             or (row and secrets.compare_digest(row[1], digest))
         ):
             raise HTTPException(401, "E-posta veya parola hatalı.")
+        # Oturum değişince eski belirteci iptal et. Veritabanına yalnızca özetini yaz.
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR id=?", (time.time(), key(request)))
         db.execute(

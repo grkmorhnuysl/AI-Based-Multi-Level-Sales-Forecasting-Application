@@ -1,3 +1,4 @@
+/** Sayfalar için /api/v1 istemcisi. HTTP ve JSON hatalarını ayırır, bekleyen işleri useQuery izler. */
 import { useEffect, useState } from "react";
 
 export interface ApiErrorDetails {
@@ -43,11 +44,12 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export function post<T>(path: string, payload: object) {
+export function post<T>(path: string, payload: unknown, signal?: AbortSignal) {
   return request<T>(path, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),
+    signal,
   });
 }
 

@@ -1,3 +1,4 @@
+# Araştırma değerlendirmesi. Önceden belirlenmiş veri kesitlerinde adayları geçmişe dönük sınar.
 """Run sealed annual and monthly baseline research on an attested v2 snapshot."""
 
 import argparse

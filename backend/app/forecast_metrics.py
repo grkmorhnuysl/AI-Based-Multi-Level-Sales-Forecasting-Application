@@ -1,3 +1,5 @@
+# baselines ve deneylerin ortak hata ölçüleri. Kapsam, birim ve değerlendirme penceresi
+# karıştırılmamalıdır.
 """Unit-aware paired forecast metrics for fixed-origin and rolling experiments."""
 
 from collections import defaultdict
@@ -22,6 +24,11 @@ class ForecastObservation:
 
 
 def percentage_errors(actual_total, absolute_error, signed_error):
+    """Toplam mutlak hata WAPE'yi, işaretli hata sistematik sapmayı verir.
+
+    Örneğin gerçek [10, 30], tahmin [15, 25] için mutlak hata 10 ve sapma 0.
+    WAPE %25 olur. Gerçek toplam sıfırsa yüzde tanımsızdır, arayüzde sıfır gösterilmez.
+    """
     return {
         "wape_percent": 100 * absolute_error / actual_total if actual_total else None,
         "bias_percent": 100 * signed_error / actual_total if actual_total else None,

@@ -1,3 +1,4 @@
+# Klasik deneyde son yılın medyanını kullanan tahminin dosya biçimini yönetir.
 """Artifact support for the experimental twelve-month revenue median."""
 
 import json

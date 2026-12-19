@@ -1,3 +1,5 @@
+# Hazır ve yüklenen CSV dosyalarının ortak giriş noktası. Doğrulama, yinelenen istekler ve
+# kalıcı kayıt burada birleşir.
 """Validate and persist a canonical upload as one dataset snapshot."""
 
 import csv
@@ -138,6 +140,7 @@ def _claim_key(connection, key, metadata):
     return stored[0] == fingerprint
 
 
+# Veri seti ve satış satırlarını aynı işlemde tut. Kısmi veri görünmemeli.
 def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
     digest = metadata.canonical_sha256
     if idempotency_key is not None and not _claim_key(connection, idempotency_key, metadata):
@@ -216,6 +219,8 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
     return _save_attempt(connection, digest, validation, dataset_id=dataset_id)
 
 
+# Boyut, içerik ve üst veriyi doğrula. Tekrarlanan istek anahtarını içerik eşleşmesiyle birlikte
+# değerlendir.
 def import_csv(
     connect: Connect,
     raw: bytes | None,

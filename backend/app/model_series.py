@@ -1,3 +1,5 @@
+# Aylık model ve deneylerde takvim anahtarını ardışık sayıya çevirerek yıl sınırında ay farkı
+# hesaplar.
 """Read a verified canonical snapshot for local analysis and model evaluation."""
 
 import csv

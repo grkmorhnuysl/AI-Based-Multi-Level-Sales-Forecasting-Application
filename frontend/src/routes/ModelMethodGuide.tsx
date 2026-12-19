@@ -1,3 +1,4 @@
+/** AutoML satırının soru işareti. modelGuideSignals işaretlerini yönteme özel açıklamayla gösterir. */
 import type { modelGuideSignals } from "./modelGuideSignals";
 
 type Signals = ReturnType<typeof modelGuideSignals>;

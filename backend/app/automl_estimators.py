@@ -1,16 +1,15 @@
-"""Fixed-origin monthly estimators. Only the prefix up to and including cutoff is accepted."""
+"""AutoML._fit ve synthetic.compare için 12 aylık tahminler. y, kesim ayı dahil sıralı geçmiş."""
 
 import calendar
-import random
 from statistics import fmean, median
 
+from app.forecasting.extra_trees import SEED as SEED
+from app.forecasting.extra_trees import STEPS, forecast_extra_trees
 from app.model_series import indexed_month, month_index
-
-SEED = 42
-STEPS = range(1, 13)
 
 
 def slope(y):
+    """Eşit aralıklı aylarda en küçük kareler doğrusunun eğimi. n ay, i sıfır tabanlı ay sırası."""
     n = len(y)
     if n < 2:
         return 0
@@ -18,6 +17,8 @@ def slope(y):
 
 
 def _smooth(y, alpha, beta=0):
+    # SES için beta=0 eğilimi sıfırda tutar. Holt son düzey değişimini beta ile harmanlar.
+    # Büyük alpha yeni aya daha çok ağırlık verir, gürültüye duyarlılığı da artırır.
     level, trend = y[0], 0
     for v in y[1:]:
         last = level
@@ -27,7 +28,11 @@ def _smooth(y, alpha, beta=0):
 
 
 def _intermittent(y, name):
-    """SBA corrects Croston's ratio. TSB updates occurrence even during inactivity."""
+    """Kesikli talepte miktar ve sıklığı ayır. Sıfır ay, satış miktarı ortalamasını düşürmez.
+    SBA (Syntetos–Boylan) = 0,9 × miktar / aralık. Uzun sessizlikte sabit kalır.
+    TSB (Teunter–Syntetos–Babai) = miktar × olasılık. Satışsız her ay olasılık 0,8 ile çarpılır.
+    İkisinde de yeni bilginin ağırlığı 0,2. Düzenli trendi doğrudan modellemezler.
+    """
     first = next((i for i, v in enumerate(y) if v), None)
     if first is None:
         return 0
@@ -42,49 +47,12 @@ def _intermittent(y, name):
     return size * (prob if name == "tsb" else 0.9 / gap)
 
 
-def _features(y):
-    return y[-1], y[-3], y[-12], fmean(y[-3:]), median(y[-12:]), sum(v > 0 for v in y[-12:])
-
-
-def _forest(y):
-    """Extremely randomized regression trees. Random thresholds, SSE split, recursive rollout."""
-    rng = random.Random(SEED)
-    samples = [(_features(y[i - 12 : i]), y[i]) for i in range(12, len(y))]
-
-    def grow(rows, depth):
-        best, split = float("inf"), None
-        if depth and len(rows) >= 5:
-            for j in rng.sample(range(6), 4):
-                vals = [x[j] for x, _ in rows]
-                cut = rng.uniform(min(vals), max(vals))
-                left = [(x, z) for x, z in rows if x[j] <= cut]
-                right = [(x, z) for x, z in rows if x[j] > cut]
-                if min(len(left), len(right)) < 2:
-                    continue
-                score = -sum(sum(z for x, z in part) ** 2 / len(part) for part in (left, right))
-                if score < best:
-                    best, split = score, (j, cut, left, right)
-        if split is None:
-            return fmean(z for x, z in rows)
-        j, cut, left, right = split
-        return j, cut, grow(left, depth - 1), grow(right, depth - 1)
-
-    def predict(tree, x):
-        while isinstance(tree, tuple):
-            j, cut, lhs, rhs = tree
-            tree = lhs if x[j] <= cut else rhs
-        return tree
-
-    trees = [grow(samples, 4) for _ in range(24)]
-    history = list(y)
-    for _ in STEPS:
-        x = _features(history)
-        history.append(fmean(predict(t, x) for t in trees))
-    return history[-12:]
-
-
 def _nested(y, name):
-    """Inner fixed-origin evaluations, all target windows end within the training prefix."""
+    """En fazla üç iç yılın mutlak hatasını topla. Dış doğrulama yılı burada görünmez.
+    adaptive_median mevsim ve medyanı, tuned_ses beş alfa değerini yarıştırır.
+    Eşitlikte ilk yol kazanır. Ensemble üç yolu 1/(1+hata) ile ağırlıklandırır.
+    Az sayıda yıl varsa seçim tek bir sıra dışı yıla duyarlıdır.
+    """
 
     def paths(z):
         if name == "adaptive_median":
@@ -104,37 +72,51 @@ def _nested(y, name):
     return [fmean(row, weights) for row in zip(*future, strict=True)]
 
 
-def estimate(name, y, end, params):
-    """Return twelve nonnegative predictions in canonical 1/10000 units."""
+def forecast_smoothed(history: list[int], method: str, alpha: float) -> list[float]:
+    """SES düzeyi sabit tutar, Holt eğilimi günceller, Theta genel eğimin yarısını kullanır."""
+    level, trend = _smooth(history, alpha, 0.1 if method == "holt" else 0)
+    if method == "theta":
+        # Sabit alfa ile mevsimsiz, toplamsal Theta. Düzeltme SES'in eğilimdeki gecikmesini
+        # hesaba katar.
+        trend = 0.5 * slope(history)
+        level += trend * ((1 - (1 - alpha) ** len(history)) / alpha - 1)
+    return [level + horizon * trend for horizon in STEPS]
+
+
+def estimate(name: str, y: list[int], end: str, params: dict) -> list[int]:
+    """Ortak son adımda her tahmini en yakın tam birime yuvarla ve negatifleri sıfırla."""
     last = y[-12:]
     if name == "naive":
+        # Son satış sabit kalır. Ani değişime hızlı uyum sağlar, tek aykırı ay bütün yılı etkiler.
         path = [y[-1]] * 12
     elif name == "seasonal_naive":
+        # Geçen yılın aynı ayı. Yıllık döngü için referans, seviye değişimini kaçırır.
         path = last
     elif name == "median_12":
+        # Son yıl medyanı uç değerlere dayanır. Sıfırlar baskınsa talebi kaçırabilir.
         path = [median(last)] * 12
     elif name == "moving_average":
+        # Son üç ayın eşit ortalaması kısa dalgalanmaları azaltır, dönüşleri gecikmeli izler.
         path = [fmean(y[-3:])] * 12
     elif name == "half_mean_3":
+        # Projeye özgü düşük talep adayı. Önce ortalamayı yuvarla, sonra yarıya indir.
         path = [round(fmean(y[-3:])) / 2] * 12
     elif name == "weighted_average":
+        # En eskiden yeniye (1,2,3)/6 ile yakın aya duyarlılığı artır.
         path = [fmean(y[-3:], [1, 2, 3])] * 12
     elif name == "drift":
+        # İlk ve son ay arasındaki ortalama artışı h ay uzat. Uç noktalar belirleyicidir.
         path = [y[-1] + h * (y[-1] - y[0]) / (len(y) - 1) for h in STEPS]
     elif name in ("ses", "holt", "theta"):
-        a = params.get("alpha", 0.3)
-        level, trend = _smooth(y, a, 0.1 if name == "holt" else 0)
-        if name == "theta":
-            # Non-seasonal additive Theta with fixed smoothing coefficient.
-            trend = 0.5 * slope(y)
-            level += trend * ((1 - (1 - a) ** len(y)) / a - 1)
-        path = [level + h * trend for h in STEPS]
+        path = forecast_smoothed(y, name, params.get("alpha", 0.3))
     elif name in ("sba", "tsb"):
         path = [_intermittent(y, name)] * 12
     elif name == "hurdle":
+        # Son yıl satış sıklığı × pozitif medyan. İki ayrı öğrenilmiş regresyon kullanmaz.
         positive = [v for v in last if v]
         path = [len(positive) / 12 * median(positive) if positive else 0] * 12
     elif name == "calendar":
+        # Günlük medyan hız × hedef ayın gün sayısı. Ay uzunluğu etkisini ayırır.
 
         def days(i):
             year, month = map(int, indexed_month(i).split("-"))
@@ -144,11 +126,12 @@ def estimate(name, y, end, params):
         rate = median(v / days(cutoff + h - 12) for h, v in enumerate(last, 1))
         path = [rate * days(cutoff + h) for h in STEPS]
     elif name == "half_seasonal_median":
+        # Mevsimsel değeri yıl medyanına yarı yarıya yaklaştır, sıra dışı zirveleri bastır.
         path = [(v + median(last)) / 2 for v in last]
     elif name in ("ensemble", "adaptive_median", "tuned_ses"):
         path = _nested(y, name)
     elif name == "extra_trees":
-        path = _forest(y)
+        path = forecast_extra_trees(y)
     else:
         raise ValueError("Bilinmeyen algoritma")
     return [max(0, round(v)) for v in path]

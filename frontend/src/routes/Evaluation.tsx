@@ -1,3 +1,4 @@
+/** Kayıtlı modelin doğrulama sonuçlarını okur. Yeniden eğitim başlatmaz. */
 import { GuideHint } from "./GuideHint";
 import { Comparison, type AutoReport } from "./AutoML";
 import { useSearchParams } from "react-router";

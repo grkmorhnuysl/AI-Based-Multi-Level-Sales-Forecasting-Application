@@ -1,3 +1,5 @@
+# Satış ekranı için PostgreSQL satırlarını kapsam ve ay bazında toplar. Kapsam dışı aylar ile
+# sıfırları ayırır.
 """Monthly actuals and cutoff-based series eligibility."""
 
 import re

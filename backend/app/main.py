@@ -1,4 +1,5 @@
-import json
+# FastAPI giriş noktası. React isteklerini oturum denetiminden geçirir, alan servislerine yollar
+# ve HTTP hatalarını biçimlendirir.
 import logging
 import re
 from datetime import date
@@ -12,7 +13,6 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
-from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
 from app import accounts, automl_store, synthetic
@@ -25,7 +25,6 @@ from app.experiment_contracts import load_contract
 from app.forecast_jobs import (
     dataset_training_contract,
     enqueue_forecast,
-    enqueue_training,
     list_forecasts,
     read_model_evaluation,
     read_run,
@@ -39,14 +38,17 @@ from app.monthly_sales import (
     series_coverage,
 )
 from app.observability import configure_logging
-from app.ready_datasets import available_datasets, data_root
+from app.ready_datasets import available_datasets, data_root, find_or_import
 from app.run_queue import Queue
+from app.schemas import ForecastRequest, Mode, Scope, TrainingRequest
+from app.training import submit_training
 
 settings = Settings.from_environment()
 configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
 
 
+# Sağlık ve kimlik uçları herkese açık. Kalan uçlarda oturumu sunucuda doğrula.
 def require_session(request: Request):
     if request.url.path.startswith(("/api/v1/auth/", "/api/v1/health/")):
         return
@@ -63,15 +65,7 @@ register_iowa_research(app)
 
 @app.post("/api/v1/synthetic")
 def simulate(scenario: synthetic.Scenario):
-    raw, meta, units, revenue = synthetic.generate(scenario)
-    end = meta["coverage"]["complete_months"][-13]
-    return dict(
-        csv=raw.decode(),
-        metadata=meta,
-        units=units,
-        revenue=revenue,
-        scores={"units": synthetic.compare(units, end), "revenue": synthetic.compare(revenue, end)},
-    )
+    return synthetic.preview(scenario)
 
 
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,64}")
@@ -85,6 +79,11 @@ def error_response(request: Request, status: int, code: str, message: str, detai
             "request_id": request.state.request_id,
         },
     )
+
+
+def series_error_response(request: Request, error: SeriesError):
+    """Alan hatasını, istemcinin beklediği hata kodu ve istek kimliği ile sun."""
+    return error_response(request, error.status, error.code, str(error))
 
 
 @app.middleware("http")
@@ -174,6 +173,7 @@ IMPORT_ERRORS = {
 }
 
 
+# Veri kaydı tamamlandıktan sonra profil çıkar. Geçici hata içe aktarmayı geri almamalı.
 def analyze_import(dataset_id):
     # Import committed first. A transient profiling failure is retried on first preview.
     try:
@@ -188,6 +188,7 @@ def analyze_import(dataset_id):
     status_code=201,
     responses={409: {"description": "Duplicate CSV"}, 503: {"description": "Storage failure"}},
 )
+# Sınırın bir bayt fazlasını okuyarak fazla büyük yüklemeyi ayırt et.
 def upload_dataset(
     request: Request,
     background: BackgroundTasks,
@@ -227,16 +228,9 @@ def select_ready_dataset(request: Request, key: str, background: BackgroundTasks
         raise HTTPException(status_code=404, detail="Hazır veri seti bulunamadı.")
     metadata = item.metadata(root)
     try:
-        with open_database() as connection:
-            saved = connection.execute(
-                "SELECT id FROM dataset WHERE canonical_sha256 = %s",
-                (metadata["canonical_sha256"],),
-            ).fetchone()
-        if saved is not None:
-            return {"dataset_id": saved[0]}
-        with (root / item.csv_path).open("rb") as csv_file:
-            raw = csv_file.read(MAX_CSV_BYTES + 1)
-        summary = import_csv(open_database, raw, json.dumps(metadata))
+        saved_id, summary = find_or_import(open_database, root, item, metadata)
+        if saved_id is not None:
+            return {"dataset_id": saved_id}
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     if summary["error_code"] in (None, "DuplicateImport"):
@@ -278,7 +272,7 @@ def day21_revenue(
         with open_database() as connection:
             return estimate(connection, dataset_id, start, complete_through, forecasts, method)
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except ValueError as error:
         return error_response(request, 422, "InvalidBaseline", str(error))
     except psycopg.Error as error:
@@ -303,7 +297,7 @@ def dataset_sales(
                 connection, dataset_id, scope, target, entity_id, unknown, start_month, end_month
             )
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -324,7 +318,7 @@ def dataset_eligibility(
                 connection, dataset_id, scope, target, entity_id, cutoff_month
             )
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -335,16 +329,12 @@ def dataset_series_coverage(request: Request, dataset_id: UUID, scope: str, cuto
         with open_database() as connection:
             return series_coverage(connection, dataset_id, scope, month_date(cutoff))
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
-Scope = Literal["company", "country", "product", "customer"]
-
-
 register_monitor(app, lambda: open_database())
-Mode = Literal["quick", "auto", "full", "manual"]
 
 
 @app.get("/api/v1/automl")
@@ -359,7 +349,7 @@ def automl_preview(
         with open_database() as connection:
             return automl_store.preview(connection, dataset_id, scope, entity_id, mode)
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -370,38 +360,9 @@ def activate_model(request: Request, model_id: UUID):
         with open_database() as connection:
             return {"id": automl_store.activate(connection, model_id)}
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
-
-
-class ModelParameters(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    alpha: float = Field(ge=0.1, le=0.9)
-
-
-class TrainingRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    dataset_id: UUID
-    scope: Scope
-    target: Literal["revenue"]
-    experiment_version: Literal["1"]
-    entity_id: str | None = None
-    method: Literal["median_12", "adaptive_median"] | None = None
-    mode: Mode | None = None
-    algorithm: str | None = None
-    params: ModelParameters | None = None
-    force: bool = False
-
-
-class ForecastRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid")
-    dataset_id: UUID
-    model_id: UUID
-    scope: Scope
-    target: Literal["revenue", "quantity"]
-    entity_id: str | None = None
-    fiscal_start: str
 
 
 @app.get("/api/v1/experiments/{version}")
@@ -413,7 +374,7 @@ def experiment_contract(request: Request, version: str, dataset_id: UUID | None 
                 return experiment
         return load_contract(version)
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
     except ValueError as error:
@@ -424,26 +385,10 @@ def experiment_contract(request: Request, version: str, dataset_id: UUID | None 
 def create_training_run(request: Request, body: TrainingRequest):
     try:
         with open_database() as connection:
-            if body.mode:
-                if body.method:
-                    raise SeriesError(
-                        422, "InvalidMethod", "AutoML için algorithm alanını kullanın."
-                    )
-                return automl_store.enqueue(connection, body)
-            if body.params or body.algorithm or body.force:
-                raise SeriesError(422, "InvalidMode", "AutoML eğitim modu gerekli.")
-            result = enqueue_training(
-                connection,
-                body.dataset_id,
-                body.scope,
-                body.target,
-                body.entity_id,
-                body.method,
-                experiment_version=body.experiment_version,
-            )
+            result = submit_training(connection, body)
         return result
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -464,7 +409,7 @@ def create_forecast_run(request: Request, body: ForecastRequest):
             )
         return result
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -542,7 +487,7 @@ def dataset_entities(
         with open_database() as connection:
             return list_entities(connection, dataset_id, scope, query, offset, limit)
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
@@ -560,6 +505,6 @@ def completed_forecasts(
         with open_database() as connection:
             return list_forecasts(connection, dataset_id, scope, target, offset, limit)
     except SeriesError as error:
-        return error_response(request, error.status, error.code, str(error))
+        return series_error_response(request, error)
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error

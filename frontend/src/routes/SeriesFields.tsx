@@ -1,3 +1,4 @@
+/** Eğitim ve tahmin ekranlarında kapsam ile varlık kimliğini tek istek biçimine çevirir. */
 import { GuideHint } from "./GuideHint";
 import { useId, useState } from "react";
 import { Link } from "react-router";

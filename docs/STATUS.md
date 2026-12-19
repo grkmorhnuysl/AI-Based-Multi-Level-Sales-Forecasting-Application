@@ -1,4 +1,9 @@
-# Geliştirme durumu — 5 Kasım 2026
+# Geliştirme durumu — 8 Aralık 2026
+
+## 8 Aralık 2026 test sonuçları
+
+- **PostgreSQL 16** — Yalıtılmış `sales_forecasting_test` veritabanıyla 127 backend testinin tamamı geçti (6,01 sn). Bunların 23'ü veritabanı bağlantısı gerektiriyor. FastAPI test istemcisi, `httpx` kullanımı için bir kullanımdan kaldırma uyarısı verdi.
+- **Chrome ve Playwright** — 10 tarayıcı testinin tamamı geçti (29,9 sn). UC-01–UC-11 akışı ve ay sonu ciro güncellemesi yerel API ile doğrulandı. Paket ayrıca klavye gezinmesini, dar ekran düzenini, kontrollü API yanıtlarıyla tahmin büyümesi hesaplarını ve durum sorgulamasını kapsıyor.
 
 ## İlk oturum: F00 + F01.01
 

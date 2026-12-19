@@ -1,0 +1,390 @@
+# Betikler ve Python modülleri
+
+İlk bölüm bağımsız araştırmalar, ikinci bölüm deney ve bakım komutları, son bölüm API ile araştırmaların ortak kullandığı app modülleridir. Kısa açıklamalar kaynak dosyasının ilk açıklamasından veya tanımlı sembollerinden alınmıştır.
+
+## research/day_seven
+
+- [day_seven_apply_conditional_shares.py](../research/day_seven/day_seven_apply_conditional_shares.py) — Transfer a selection-chosen product-share adjustment onto the calibrated forecast.
+- [day_seven_group_share_selection.py](../research/day_seven/day_seven_group_share_selection.py) — Select demand-share corrections by volume and first-week activity.
+- [day_seven_low_probability.py](../research/day_seven/day_seven_low_probability.py) — Use sale probabilities to limit overprediction of products likely to stay inactive.
+- [day_seven_product_effect.py](../research/day_seven/day_seven_product_effect.py) — Estimate persistent product effects from closed-month forecast residuals.
+- [day_seven_service_revenue.py](../research/day_seven/day_seven_service_revenue.py) — Forecast manual and postage line items from the rest of the order book.
+- [day_seven_uncertainty_calibration.py](../research/day_seven/day_seven_uncertainty_calibration.py) — Calibrate uncertainty-scaled day-seven forecasts using closed months.
+
+## scripts
+
+- [astra_adoption.py](../scripts/astra_adoption.py) — Point-in-time adoption curves for newly observed Iowa item codes.
+- [astra_alert37.py](../scripts/astra_alert37.py) — CER-ALERT-37: exact expected losses under assumed class-specific alert rates.
+- [astra_analog.py](../scripts/astra_analog.py) — Empirical nearest-neighbour conditional distributions, Online Retail II.
+- [astra_annual.py](../scripts/astra_annual.py) — Annual market share and proportional temporal disaggregation, development only.
+- [astra_audit_2021.py](../scripts/astra_audit_2021.py) — Second reading with csv/Decimal, no project model or scoring functions.
+- [astra_bulk.py](../scripts/astra_bulk.py) — Two separate fixed-origin development studies. Run from repository root.
+- [astra_bulk_report.py](../scripts/astra_bulk_report.py) — Summarize completed checkpoints without refitting.
+- [astra_catalog.py](../scripts/astra_catalog.py) — IA-CATALOG-04. Keep historical predictions intact and extend to known codes.
+- [astra_catalog_check.py](../scripts/astra_catalog_check.py) — Independent checks on the fixed catalog and repeat outputs, with no model fitting.
+- [astra_catalog_data.py](../scripts/astra_catalog_data.py) — Verified Iowa ledger, retaining all item codes through 2020.
+- [astra_catalog_limits.py](../scripts/astra_catalog_limits.py) — Post-score diagnostics. Never imported into any feature or forecast path.
+- [astra_catalog_report.py](../scripts/astra_catalog_report.py) — Matched metrics and paired product-path bootstrap for the expanding catalog.
+- [astra_cereal.py](../scripts/astra_cereal.py) — CER-DIST-01. Forecasting receives only closed weeks and a calendar.
+- [astra_cereal_matched.py](../scripts/astra_cereal_matched.py) — Shared, matched scoring for new cereal experiments retaining the frozen own baseline.
+- [astra_choice34.py](../scripts/astra_choice34.py) — Ex-post lower bounds only. No selected forecasts are saved or served.
+- [astra_compare.py](../scripts/astra_compare.py) — Matched path comparison for IA-REV-01 and CER-MIX-02.
+- [astra_cost39.py](../scripts/astra_cost39.py) — Learn the economic loss difference on closed fixed-origin forecast paths.
+- [astra_cycle32.py](../scripts/astra_cycle32.py) — CER-CYCLE-32. A prior-year schedule available as of each inner origin.
+- [astra_days.py](../scripts/astra_days.py) — Historical order-day exposure for fixed-origin share forecasts.
+- [astra_diagnose_2021.py](../scripts/astra_diagnose_2021.py) — Post-score diagnostics only. No refitting or selection.
+- [astra_export.py](../scripts/astra_export.py) — Rebuild each frozen forecast independently, then issue a research-only 2021 vintage.
+- [astra_family.py](../scripts/astra_family.py) — IA-FAMILY-11. Learn from descriptions known at each closed origin.
+- [astra_family_data.py](../scripts/astra_family_data.py) — Monthly point-in-time labels for catalog family. No target-year joins.
+- [astra_footprint42.py](../scripts/astra_footprint42.py) — Forecast store coverage from past records and keep oracle accounting separate.
+- [astra_forward.py](../scripts/astra_forward.py) — IA-FWD-03. Separate issuing from scoring, fixed development-only weights.
+- [astra_gbp.py](../scripts/astra_gbp.py) — One historical fixed origin. Fit separate local distributions for GBP.
+- [astra_gbp_bound.py](../scripts/astra_gbp_bound.py) — Diagnostic lower bounds, never exported as deployable predictions.
+- [astra_group.py](../scripts/astra_group.py) — Calendar-month group calibration from three completed fixed-origin forecasts.
+- [astra_holdout.py](../scripts/astra_holdout.py) — Score only the sealed Iowa forecasts. No fitting or candidate search.
+- [astra_inner.py](../scripts/astra_inner.py) — Closed historical paths for prequential model combination.
+- [astra_interval.py](../scripts/astra_interval.py) — Empirical central interval diagnostics for regular products only.
+- [astra_iowa.py](../scripts/astra_iowa.py) — IA-REV-01. Isolated wholesale ledger, strictly limited to 2012-2016.
+- [astra_iowa_data.py](../scripts/astra_iowa_data.py) — Build observed Iowa development item-months only, without opening test data.
+- [astra_issue_2021.py](../scripts/astra_issue_2021.py) — Issue one fixed-origin Iowa forecast. No target-year observations are inputs.
+- [astra_lock.py](../scripts/astra_lock.py) — Freeze the study winner before fetching any 2017 ledger data.
+- [astra_mix.py](../scripts/astra_mix.py) — Separate normal and SALE-heavy conditional distributions. No realized flags at issue.
+- [astra_mmo.py](../scripts/astra_mmo.py) — Fixed-origin cross-learning on UK first-sale value. No raw test reader.
+- [astra_mmo_data.py](../scripts/astra_mmo_data.py) — Build a development-only panel, without parsing holdout amounts.
+- [astra_mmo_lock.py](../scripts/astra_mmo_lock.py) — One-shot assessment on 2024 only. Never parse held-out 2025 numeric fields.
+- [astra_mmo_verify.py](../scripts/astra_mmo_verify.py) — Independent cross-check of the already scored MMO validation. Never loads test amounts.
+- [astra_offset.py](../scripts/astra_offset.py) — Quarter-offset sensitivity of the paired change. Shared seasonal fallback.
+- [astra_oof.py](../scripts/astra_oof.py) — IA-OOF-02. Only fully closed prior annual forecasts enter the archive.
+- [astra_pace.py](../scripts/astra_pace.py) — IA-PACE-12. Fixed-origin daily exposure and calendar-month targets.
+- [astra_pace_data.py](../scripts/astra_pace_data.py) — Cache daily activity only for closed Iowa history.
+- [astra_phase.py](../scripts/astra_phase.py) — Equal-weight forecasts from three quarterly training schedules.
+- [astra_phase36.py](../scripts/astra_phase36.py) — CER-PHASE-36. Only the probability component changes relative to local.
+- [astra_phase36_report.py](../scripts/astra_phase36_report.py) — Matched forecast evaluation, CER-PHASE-36.
+- [astra_phase_check.py](../scripts/astra_phase_check.py) — Audit phase snapshots, paired errors and predeclared stability requirements.
+- [astra_plan31.py](../scripts/astra_plan31.py) — CER-PLAN-31. Ex-post diagnostics are kept out of the forecasting API.
+- [astra_pulse.py](../scripts/astra_pulse.py) — Store purchase shocks as additional features for fixed-origin product shares.
+- [astra_pulse_check.py](../scripts/astra_pulse_check.py) — Retrospective limits for multiplicative monthly corrections, never forecasting.
+- [astra_pulse_data.py](../scripts/astra_pulse_data.py) — Monthly stores with large purchases. Only current and earlier months enter flags.
+- [astra_quantity.py](../scripts/astra_quantity.py) — Direct monthly bottle shares and annual-volume reconciliation.
+- [astra_quantity_check.py](../scripts/astra_quantity_check.py) — Offline only. Effective prices are unknown at issue and never used in training.
+- [astra_reach.py](../scripts/astra_reach.py) — Decompose new-item revenue into store reach and revenue per ordering store.
+- [astra_reach_check.py](../scripts/astra_reach_check.py) — Post-score analysis. Actual store counts are never fed to training.
+- [astra_recurrence.py](../scripts/astra_recurrence.py) — Relative seasonal persistence for regular products, without item IDs.
+- [astra_recurrence_check.py](../scripts/astra_recurrence_check.py) — Rebuild active-item models from truncated history and score frozen paths.
+- [astra_repeat.py](../scripts/astra_repeat.py) — IA-REPEAT-05. Recurrent-store features at closed historical cutoffs.
+- [astra_report.py](../scripts/astra_report.py) — Offline scoring only. Oracle diagnostics never feed back to forecasting.
+- [astra_risk.py](../scripts/astra_risk.py) — Constrained opinion pools calibrated exclusively on closed pre-2017 paths.
+- [astra_risk_check.py](../scripts/astra_risk_check.py) — Verify frozen OOF weights, independent pooled scores and historical labels.
+- [astra_rival33.py](../scripts/astra_rival33.py) — CER-RIVAL-33. Weekly store overlap and promotion exposure, fixed monthly origins.
+- [astra_rival_report.py](../scripts/astra_rival_report.py) — Matched path scoring for CER-RIVAL-33.
+- [astra_score_2021.py](../scripts/astra_score_2021.py) — Single evaluation of the locked 2021 Iowa issue. No model fitting.
+- [astra_share.py](../scripts/astra_share.py) — Fixed-origin monthly company exposure and product share.
+- [astra_share_check.py](../scripts/astra_share_check.py) — Reconstruct historical share labels and check persisted boosters.
+- [astra_size38.py](../scripts/astra_size38.py) — CER-SIZE-38. Fixed occurrence probabilities, factorial amount ablation.
+- [astra_size38_report.py](../scripts/astra_size38_report.py) — CER-SIZE-38. Paired path report and descriptive ROC on seen periods.
+- [astra_store40.py](../scripts/astra_store40.py) — CER-STORE-40. Phase-specific store mix learned at each inner cutoff.
+- [astra_store_history.py](../scripts/astra_store_history.py) — Build historical store recurrence without using future store or item lists.
+- [astra_timing.py](../scripts/astra_timing.py) — IA-TIMING-06. Calendar-conditioned occurrence and amount for non-core items.
+- [astra_timing35.py](../scripts/astra_timing35.py) — Event information diagnostics only. Do not expose any result as a forecast.
+- [astra_timing_data.py](../scripts/astra_timing_data.py) — Monthly point-in-time labels for catalog timing. No target-year joins.
+- [astra_timing_diagnostics.py](../scripts/astra_timing_diagnostics.py) — Post-issue timing diagnostics with separate ledger and score verification.
+- [astra_traffic41.py](../scripts/astra_traffic41.py) — CER-TRAFFIC-41: use historical customer counts matched to store weeks.
+- [astra_variance.py](../scripts/astra_variance.py) — Out-of-fold risk-dependent blends of three fixed-origin revenue models.
+- [astra_verified_run.py](../scripts/astra_verified_run.py) — Route only the duplicate-checked export to the original locked scorer.
+- [astra_verify_export.py](../scripts/astra_verify_export.py) — Produce a separate verified 2020 ledger only for identical duplicate records.
+- [astra_volume.py](../scripts/astra_volume.py) — Forecast annual bottle volume and convert to dollars at historical prices.
+- [astra_volume_check.py](../scripts/astra_volume_check.py) — Retrospective diagnostics only. Never export oracle values to forecasting.
+- [build_automl_demo.py](../scripts/build_automl_demo.py) — Generate the small, synthetic monthly panel used by the AutoML tutorial.
+- [capture-inventory.py](../scripts/capture-inventory.py) — Capture D00 provenance without copying sales rows or model payloads.
+- [catalog_peer_day_seven.py](../scripts/catalog_peer_day_seven.py) — Use contemporaneous demand from products with similar catalog descriptions.
+- [catalog_seasonal_index.py](../scripts/catalog_seasonal_index.py) — Monthly product forecast adjusted by last year's catalog-word seasonality.
+- [cereal_benchmark.py](../scripts/cereal_benchmark.py) — USD category benchmark. Forecast total recorded revenue per UPC, grouped by week end.
+- [cereal_bias.py](../scripts/cereal_bias.py) — Closed-history bias correction for the weekly cereal ensemble.
+- [cereal_gap.py](../scripts/cereal_gap.py) — Fixed-origin gap simulation on the frozen cereal cohort. USD per UPC-month.
+- [cereal_pace.py](../scripts/cereal_pace.py) — Cereal weekly price and promotion models, local USD research.
+- [cereal_residual.py](../scripts/cereal_residual.py) — Walk-forward calibration using only residuals available at each issue date.
+- [cereal_seasonal.py](../scripts/cereal_seasonal.py) — Backtest historical seasonality for the frozen 194 cereal UPCs.
+- [cereal_signals.py](../scripts/cereal_signals.py) — Fixed-origin USD cereal experiment. All features use pre-issue weeks.
+- [cereal_spikes.py](../scripts/cereal_spikes.py) — Fixed-origin spike probabilities. Future campaigns are scoring data only.
+- [cereal_stability.py](../scripts/cereal_stability.py) — Re-run frozen cereal forecasts on matched historical origins. No tuning.
+- [cereal_stores.py](../scripts/cereal_stores.py) — Weekly active stores and ticket size, fixed cereal UPC cohort.
+- [channel_day_seven.py](../scripts/channel_day_seven.py) — Forecast day-seven remaining monthly value separately by customer sales channel.
+- [comparable_month_revenue.py](../scripts/comparable_month_revenue.py) — Forecast remaining revenue from each product's comparable past month starts.
+- [compose-snapshot.py](../scripts/compose-snapshot.py) — Back up and restore a stopped Compose application's PostgreSQL and model volumes.
+- [daily_robust.py](../scripts/daily_robust.py) — Evaluate day 7–28 updates at 30% WAPE and 5% absolute bias.
+- [daily_tempo.py](../scripts/daily_tempo.py) — Run from project root with PYTHONPATH=backend. All amounts in 1/10000 GBP.
+- [day21_blend_evaluation.py](../scripts/day21_blend_evaluation.py) — Evaluate a fixed midpoint of the two day-21 product forecasts in a backtest CSV.
+- [day21_calendar_portfolio.py](../scripts/day21_calendar_portfolio.py) — Issue monthly product revenue forecasts using 21 closed days of sales.
+- [day_seven_allocation_audit.py](../scripts/day_seven_allocation_audit.py) — Separate portfolio and allocation errors and test an early-selected allocation change.
+- [day_seven_augmented_origin.py](../scripts/day_seven_augmented_origin.py) — Train on nearby historical issue dates while evaluating exactly at day seven.
+- [day_seven_basket_transition.py](../scripts/day_seven_basket_transition.py) — Transfer basket-conditioned repeat-buyer demand into the day-seven forecast.
+- [day_seven_bias_objective.py](../scripts/day_seven_bias_objective.py) — Learn product corrections with a smooth absolute-error and aggregate-bias objective.
+- [day_seven_blend_frontier.py](../scripts/day_seven_blend_frontier.py) — Measure what aligned forecast combinations can achieve with existing signals.
+- [day_seven_blend_headroom.py](../scripts/day_seven_blend_headroom.py) — Bound the gain available from existing day-seven candidates by forecast group.
+- [day_seven_buyer_concentration.py](../scripts/day_seven_buyer_concentration.py) — Test customer concentration as a day-seven product-demand signal.
+- [day_seven_buyer_exposure.py](../scripts/day_seven_buyer_exposure.py) — Measure whether prior buyers' activity elsewhere predicts remaining product revenue.
+- [day_seven_buyer_product_state.py](../scripts/day_seven_buyer_product_state.py) — Estimate remaining sales from past states for recurring buyer-product pairs.
+- [day_seven_buyer_quantity.py](../scripts/day_seven_buyer_quantity.py) — Compare buyer tempo and units for recurring customer-product demand.
+- [day_seven_buyer_schedule.py](../scripts/day_seven_buyer_schedule.py) — Use historical within-month buying schedules to estimate remaining demand.
+- [day_seven_buyer_segments.py](../scripts/day_seven_buyer_segments.py) — Backtest volume changes for repeat and other buyers at day seven.
+- [day_seven_buyer_tiers.py](../scripts/day_seven_buyer_tiers.py) — Build buyer-mix features using tiers known at the start of the month.
+- [day_seven_cancel_reissues.py](../scripts/day_seven_cancel_reissues.py) — Use unresolved cancellations as a possible signal of future replacement invoices.
+- [day_seven_catboost.py](../scripts/day_seven_catboost.py) — Compare a chronological CatBoost model with and without a categorical SKU.
+- [day_seven_chronos_bolt.py](../scripts/day_seven_chronos_bolt.py) — Evaluate an external Chronos-Bolt ONNX forecast at the frozen day-seven cutoff.
+- [day_seven_conditional_blend.py](../scripts/day_seven_conditional_blend.py) — Learn product-dependent blend weights from earlier closed forecast months.
+- [day_seven_conditional_shares.py](../scripts/day_seven_conditional_shares.py) — Forecast demand shares from relationships across closed month starts.
+- [day_seven_customer_budget.py](../scripts/day_seven_customer_budget.py) — Forecast customer budgets at day seven and distribute them across past baskets.
+- [day_seven_customer_mix.py](../scripts/day_seven_customer_mix.py) — Separate a change in buyer reach from a change in spending per buyer.
+- [day_seven_disagreement_residual.py](../scripts/day_seven_disagreement_residual.py) — Learn absolute-error corrections from disagreements between archived forecasts.
+- [day_seven_distribution.py](../scripts/day_seven_distribution.py) — Allocate the day-seven remaining total using conditional product quantiles.
+- [day_seven_dynamic_factors.py](../scripts/day_seven_dynamic_factors.py) — Compare pooled dynamic demand factors with product-local weekly estimates.
+- [day_seven_enriched_quantiles.py](../scripts/day_seven_enriched_quantiles.py) — Allocate the calibrated remainder with conditional quantiles of product errors.
+- [day_seven_event_products.py](../scripts/day_seven_event_products.py) — Backtest product-specific lead-up to recurrent retail calendar events.
+- [day_seven_expert_selector.py](../scripts/day_seven_expert_selector.py) — Learn which day-seven forecast families are reliable for each product-month.
+- [day_seven_family_share_response.py](../scripts/day_seven_family_share_response.py) — Learn whether the first-week share shifts persist within stock-code families.
+- [day_seven_forecast_adapter.py](../scripts/day_seven_forecast_adapter.py) — Measure what additional forecasts contribute to a matched retail model.
+- [day_seven_forecast_increment.py](../scripts/day_seven_forecast_increment.py) — Transfer the incremental forecast from two matched models at day seven.
+- [day_seven_forecast_position.py](../scripts/day_seven_forecast_position.py) — Learn where actual revenue tends to fall in the range of day-seven forecasts.
+- [day_seven_frequency_totals.py](../scripts/day_seven_frequency_totals.py) — Walk forward through closed months to calibrate remaining revenue by group.
+- [day_seven_fx_exposure.py](../scripts/day_seven_fx_exposure.py) — Test EUR and USD exchange-rate exposures in the original GBP revenue forecasts.
+- [day_seven_high_value_residual.py](../scripts/day_seven_high_value_residual.py) — Walk-forward residual corrections for the 481 largest remaining forecasts.
+- [day_seven_historical_surprise.py](../scripts/day_seven_historical_surprise.py) — Compare recent sales with each product's own historical forecast origins.
+- [day_seven_hurdle.py](../scripts/day_seven_hurdle.py) — Backtest separate sale probability and positive revenue after day seven.
+- [day_seven_invoice_daypart.py](../scripts/day_seven_invoice_daypart.py) — Recover time-of-day features using only canonical positive invoice lines.
+- [day_seven_invoice_gap.py](../scripts/day_seven_invoice_gap.py) — Test renewal timing for large invoices as an incremental day-seven signal.
+- [day_seven_invoice_persistence.py](../scripts/day_seven_invoice_persistence.py) — Estimate SKU-specific persistence of invoice frequency and invoice value.
+- [day_seven_invoice_rate.py](../scripts/day_seven_invoice_rate.py) — Predict day-seven remaining sales with a discounted Gamma-Poisson invoice-rate model.
+- [day_seven_invoice_rate_features.py](../scripts/day_seven_invoice_rate_features.py) — Evaluate the invoice-rate estimate as a feature in a matched boosting comparison.
+- [day_seven_invoice_sessions.py](../scripts/day_seven_invoice_sessions.py) — Evaluate purchase sessions formed from invoice minutes in Online Retail II.
+- [day_seven_joint_increments.py](../scripts/day_seven_joint_increments.py) — Tune the four established day-seven adjustments jointly on closed months.
+- [day_seven_joint_movements.py](../scripts/day_seven_joint_movements.py) — Estimate cross-product demand movements with regularized temporal regression.
+- [day_seven_large_buyer.py](../scripts/day_seven_large_buyer.py) — Test whether unusually large first-week purchases change remaining product revenue.
+- [day_seven_leading_products.py](../scripts/day_seven_leading_products.py) — Learn directional sales relationships between products from closed weeks.
+- [day_seven_learned_reorders.py](../scripts/day_seven_learned_reorders.py) — Learn customer-product repeat-purchase probabilities using closed months.
+- [day_seven_local_residual.py](../scripts/day_seven_local_residual.py) — Recalculate product shares from similar historical product-month forecast errors.
+- [day_seven_matched_price.py](../scripts/day_seven_matched_price.py) — Backtest matched-buyer and matched-order-size price signals at day seven.
+- [day_seven_model_combination.py](../scripts/day_seven_model_combination.py) — Fit nonnegative forecast combinations using a frozen pre-control window.
+- [day_seven_model_suite.py](../scripts/day_seven_model_suite.py) — Compare day-seven forecast families on matching rolling-origin revenue panels.
+- [day_seven_month_scale_bound.py](../scripts/day_seven_month_scale_bound.py) — Measure how much fixed product allocations could gain from monthly total calibration.
+- [day_seven_neighbor_quantiles.py](../scripts/day_seven_neighbor_quantiles.py) — Allocate a fixed monthly total using local distributions of historical errors.
+- [day_seven_order_coverage_diagnostic.py](../scripts/day_seven_order_coverage_diagnostic.py) — Simulate incomplete order coverage using hindsight invoices, for diagnostics only.
+- [day_seven_peer_seasonal_growth.py](../scripts/day_seven_peer_seasonal_growth.py) — Compare product and catalog-peer year-over-year growth at day seven.
+- [day_seven_persistent_error.py](../scripts/day_seven_persistent_error.py) — Correct SKU-specific misallocation when earlier closes agree on its direction.
+- [day_seven_portfolio_residuals.py](../scripts/day_seven_portfolio_residuals.py) — Learn persistent product allocation errors under a fixed monthly total.
+- [day_seven_price_response.py](../scripts/day_seven_price_response.py) — Test whether past SKU-level price and sales co-movement improves day-seven WAPE.
+- [day_seven_product_calendar.py](../scripts/day_seven_product_calendar.py) — Test product-specific weekday and month-end effects on allocation.
+- [day_seven_profile_increments.py](../scripts/day_seven_profile_increments.py) — Fit per-profile weights for matched forecast differences on closed months.
+- [day_seven_quantity_and_price.py](../scripts/day_seven_quantity_and_price.py) — Forecast units and unit-price changes separately at the fixed day-seven cutoff.
+- [day_seven_quantity_headroom.py](../scripts/day_seven_quantity_headroom.py) — Quantify the value of future quantities in a hindsight-only diagnostic.
+- [day_seven_quiet_frequency.py](../scripts/day_seven_quiet_frequency.py) — Select quiet-product adjustments using only errors from earlier closes.
+- [day_seven_recent_adaptation.py](../scripts/day_seven_recent_adaptation.py) — Measure recent-month adaptation in seventh-day revenue forecasts.
+- [day_seven_regime_change.py](../scripts/day_seven_regime_change.py) — Detect sustained changes in invoice rates before the seventh-day cutoff.
+- [day_seven_remaining_total.py](../scripts/day_seven_remaining_total.py) — Use closed rolling windows to forecast the portfolio total at day seven.
+- [day_seven_reorder_timing.py](../scripts/day_seven_reorder_timing.py) — Evaluate customer-product reorder timing at the seventh-day forecast cutoff.
+- [day_seven_residual_shares.py](../scripts/day_seven_residual_shares.py) — Learn residual product-share changes from comparable closed months.
+- [day_seven_return_patterns.py](../scripts/day_seven_return_patterns.py) — Use dated return and cancellation amounts as separate lagged features.
+- [day_seven_robust_local_level.py](../scripts/day_seven_robust_local_level.py) — Compare ordinary and robust local-level updates on weekly product sales.
+- [day_seven_robust_velocity.py](../scripts/day_seven_robust_velocity.py) — Evaluate robust sales velocity after the first seven days of each month.
+- [day_seven_rolling_weeks.py](../scripts/day_seven_rolling_weeks.py) — Train on rolling closed weeks and evaluate the original day-seven monthly target.
+- [day_seven_sales_silence.py](../scripts/day_seven_sales_silence.py) — Backtest empirical recovery after an unusually long sales gap.
+- [day_seven_seasonal_shape.py](../scripts/day_seven_seasonal_shape.py) — Test same-week annual seasonality relative to an adjacent-week baseline.
+- [day_seven_shallow_network.py](../scripts/day_seven_shallow_network.py) — Test a regularized shallow model for seventh-day remaining revenue.
+- [day_seven_share_loss.py](../scripts/day_seven_share_loss.py) — Train product-share corrections with a monthly normalized absolute-error objective.
+- [day_seven_share_reliability.py](../scripts/day_seven_share_reliability.py) — Update product demand shares from the first week with historical reliability.
+- [day_seven_stock_families.py](../scripts/day_seven_stock_families.py) — Use the sales history of products sharing a stock-code root.
+- [day_seven_stock_movements.py](../scripts/day_seven_stock_movements.py) — Test unpriced workbook adjustments as signals without changing sales outcomes.
+- [day_seven_targeted_concentration.py](../scripts/day_seven_targeted_concentration.py) — Apply customer concentration estimates only where first-week sales are concentrated.
+- [day_seven_targeted_event_adjustment.py](../scripts/day_seven_targeted_event_adjustment.py) — Apply the event model only to products approaching a named calendar event.
+- [day_seven_tier_prices.py](../scripts/day_seven_tier_prices.py) — Compare observed prices within recurring buyer and order-size groups.
+- [day_seven_total_recalibration.py](../scripts/day_seven_total_recalibration.py) — Test portfolio tempo and bias corrections against the current day-seven reference.
+- [day_seven_trajectory.py](../scripts/day_seven_trajectory.py) — Test first-week ordering and weekly trajectory features at a fixed cutoff.
+- [day_seven_trajectory_analogs.py](../scripts/day_seven_trajectory_analogs.py) — Compare same-product historical analogs with and without the seven-day path.
+- [day_seven_weekly_pool.py](../scripts/day_seven_weekly_pool.py) — Train a global remaining-revenue model on weekly historical cutoffs.
+- [day_seven_wholesale_cycle.py](../scripts/day_seven_wholesale_cycle.py) — Transfer purchase-cycle signals from large customers to the product forecast.
+- [diagnose_month_start_pool.py](../scripts/diagnose_month_start_pool.py) — Find a hindsight WAPE floor for convex mixtures of saved product forecasts.
+- [extract_product_returns.py](../scripts/extract_product_returns.py) — Extract dated cancellations and returns from the original Online Retail workbook.
+- [f11-integration.py](../scripts/f11-integration.py) — Measure full import and saved-result API behavior on an isolated demo stack.
+- [fetch_online_retail.py](../scripts/fetch_online_retail.py) — Optional UCI 502 import. Run with uv run --project backend --locked --extra data python.
+- [fetch_uk_mmo.py](../scripts/fetch_uk_mmo.py) — Restore missing UK MMO files from the pinned public release. Run from repo root.
+- [forward_gbp.py](../scripts/forward_gbp.py) — Fixed-origin GBP forecasts. Run with PYTHONPATH=backend from the project root.
+- [holiday_revenue.py](../scripts/holiday_revenue.py) — Apply public England/Wales holiday counts to the existing monthly SKU forecasts.
+- [hurdle_gbp.py](../scripts/hurdle_gbp.py) — Offline, fixed-origin revenue experiment. Run from root with PYTHONPATH=backend.
+- [invoice_frequency_value_revenue.py](../scripts/invoice_frequency_value_revenue.py) — Evaluate separate invoice frequency and order value forecasts after day seven.
+- [invoice_graph_revenue.py](../scripts/invoice_graph_revenue.py) — Forecast seventh-day SKU revenue using historical invoice co-purchases.
+- [issue_scenario_forecast.py](../scripts/issue_scenario_forecast.py) — Issue product forecasts for the supported dataset and horizon combinations.
+- [large_invoice_day_seven.py](../scripts/large_invoice_day_seven.py) — Separate regular and large-invoice revenue at the same seventh-day issue date.
+- [month_start_basket_turnover.py](../scripts/month_start_basket_turnover.py) — Test current buyer activity as a correction to last year's product basket.
+- [month_start_bulk_repeat_diagnostic.py](../scripts/month_start_bulk_repeat_diagnostic.py) — Measure the hindsight value of quantities from previously repeated bulk purchases.
+- [month_start_bulk_repeat_forecast.py](../scripts/month_start_bulk_repeat_forecast.py) — Backtest forecasts of recurrent bulk purchases using pre-issue invoices.
+- [month_start_buyer_mix.py](../scripts/month_start_buyer_mix.py) — Backtest customer and product purchase timing signals at month start.
+- [month_start_calibration.py](../scripts/month_start_calibration.py) — Evaluate month-start ciro calibration using only earlier closed months.
+- [month_start_channel_mix.py](../scripts/month_start_channel_mix.py) — Test whether separately forecasting customer channels improves SKU allocation.
+- [month_start_chronos_mix.py](../scripts/month_start_chronos_mix.py) — Explore zero-shot weekly product forecasts at the beginning of the month.
+- [month_start_chronos_reliability.py](../scripts/month_start_chronos_reliability.py) — Test saved Chronos corrections and additional signals on matched products.
+- [month_start_cross_product_residual.py](../scripts/month_start_cross_product_residual.py) — Transfer lessons from earlier product-share errors across similar forecast rows.
+- [month_start_customer_visits.py](../scripts/month_start_customer_visits.py) — Backtest customer-level repeat visits with a beta-geometric Poisson model.
+- [month_start_demand_signals.py](../scripts/month_start_demand_signals.py) — Test whether sales trajectories and sustained shifts improve month-start allocation.
+- [month_start_error_risk.py](../scripts/month_start_error_risk.py) — Test whether model disagreement locates actionable month-start forecast errors.
+- [month_start_event_alignment.py](../scripts/month_start_event_alignment.py) — Compare prior-year product sales aligned by week or by holiday phase.
+- [month_start_expanded_quantity.py](../scripts/month_start_expanded_quantity.py) — Measure the value of extra training products for a fixed evaluation cohort.
+- [month_start_group_mix.py](../scripts/month_start_group_mix.py) — Backtest product-group forecasts built from catalog words and customer overlap.
+- [month_start_identity_quantity.py](../scripts/month_start_identity_quantity.py) — Measure the contribution of product identity to fixed-price quantity forecasts.
+- [month_start_information_diagnostic.py](../scripts/month_start_information_diagnostic.py) — Measure the hindsight value of next-month volumes, not a deployable forecast.
+- [month_start_invoice_neighbors.py](../scripts/month_start_invoice_neighbors.py) — Test trends in products that are regularly invoiced together.
+- [month_start_leading_factors.py](../scripts/month_start_leading_factors.py) — Backtest lagged shared demand factors derived from closed product weeks.
+- [month_start_matched_price.py](../scripts/month_start_matched_price.py) — Backtest comparable transaction-price movements known at month start.
+- [month_start_mix_blend.py](../scripts/month_start_mix_blend.py) — Fit convex product-mix blends to prior months without changing revenue totals.
+- [month_start_order_components.py](../scripts/month_start_order_components.py) — Compare direct quantity with invoice frequency times basket size at month start.
+- [month_start_pair_value.py](../scripts/month_start_pair_value.py) — Test conditional purchase amounts in day-zero recurring product revenue.
+- [month_start_pooled_mix.py](../scripts/month_start_pooled_mix.py) — Learn month-start product shares from completed rolling sales windows.
+- [month_start_product_choice.py](../scripts/month_start_product_choice.py) — Backtest repeat product choice conditional on a customer shopping day.
+- [month_start_product_mix.py](../scripts/month_start_product_mix.py) — Evaluate month-start product mix rules while holding portfolio revenue fixed.
+- [month_start_quantile_mix.py](../scripts/month_start_quantile_mix.py) — Reconcile monthly product forecasts using product-specific demand quantiles.
+- [month_start_rank_concentration.py](../scripts/month_start_rank_concentration.py) — Calibrate monthly revenue concentration with previously closed forecasts.
+- [month_start_repeat_components.py](../scripts/month_start_repeat_components.py) — Forecast repeat and other monthly product revenue as separate components.
+- [month_start_returns_mix.py](../scripts/month_start_returns_mix.py) — Test whether pre-issue returns add information to monthly sales forecasts.
+- [month_start_revenue_spikes.py](../scripts/month_start_revenue_spikes.py) — Test recent burst timing in a separate month-start spike probability model.
+- [month_start_robust_budget.py](../scripts/month_start_robust_budget.py) — Calibrate a saved month-start forecast against earlier closed months.
+- [month_start_sales_gap.py](../scripts/month_start_sales_gap.py) — Backtest whether unusually long gaps in invoicing inform month-start shares.
+- [month_start_service_mix.py](../scripts/month_start_service_mix.py) — Estimate postage and manual entries separately from merchandise at month start.
+- [month_start_shipment_transfer.py](../scripts/month_start_shipment_transfer.py) — Backtest DataCo backlog and refit the shared history model on Online Retail II.
+- [month_start_sku_error.py](../scripts/month_start_sku_error.py) — Estimate product share corrections from previously closed month-start backtests.
+- [month_start_stock_aliases.py](../scripts/month_start_stock_aliases.py) — Test product-share shifts between historical stock codes with the same description.
+- [month_start_stock_recovery.py](../scripts/month_start_stock_recovery.py) — Test whether post-adjustment recovery improves a day-zero stock movement model.
+- [month_start_weekly_quantity.py](../scripts/month_start_weekly_quantity.py) — Compare weekly and monthly quantity targets at the same month-start cutoff.
+- [monthly_revenue_budget_calibration.py](../scripts/monthly_revenue_budget_calibration.py) — Calibrate month-remaining revenue budgets using only sales available at each cutoff.
+- [monthly_revenue_refresh.py](../scripts/monthly_revenue_refresh.py) — Compare monthly issue dates with updates using sales posted before each issue.
+- [new_buyer_day_seven.py](../scripts/new_buyer_day_seven.py) — Measure whether newly active buyers improve product forecasts at day seven.
+- [olist_delivery_components.py](../scripts/olist_delivery_components.py) — Day-seven Olist forecasts from pending deliveries and not-yet-placed orders.
+- [olist_delivery_revenue.py](../scripts/olist_delivery_revenue.py) — Evaluate as-of order features on Olist product value by delivery month (BRL).
+- [olist_forward_validation.py](../scripts/olist_forward_validation.py) — Forward test of day-7 open-order features using Olist's previously unscored August 2018.
+- [olist_model_benchmark.py](../scripts/olist_model_benchmark.py) — Compare day-seven Olist product-revenue models with chronological model selection.
+- [olist_transfer_revenue.py](../scripts/olist_transfer_revenue.py) — Measure transfer from Olist delivery histories to UCI monthly product forecasts.
+- [open_order_revenue.py](../scripts/open_order_revenue.py) — Backtest the incremental value of open orders at month start or day seven.
+- [price_activity_revenue.py](../scripts/price_activity_revenue.py) — Test recent product activity and price shifts through an explicitly regularized model.
+- [product_month_start_revenue.py](../scripts/product_month_start_revenue.py) — Learn product allocation and remaining revenue from prior seven-day month starts.
+- [remainder_product_correction.py](../scripts/remainder_product_correction.py) — Evaluate early-month demand corrections without changing the issue date.
+- [remaining_month_revenue.py](../scripts/remaining_month_revenue.py) — Train and backtest same-day forecasts of the remaining monthly product revenue.
+- [remaining_revenue_blend.py](../scripts/remaining_revenue_blend.py) — Backtest robust revenue blends with weights fitted before the historical control.
+- [remaining_revenue_residual.py](../scripts/remaining_revenue_residual.py) — Learn direct corrections to the frozen seventh-day monthly forecasts.
+- [reorder_revenue.py](../scripts/reorder_revenue.py) — Estimate repeat purchases from customer-product reorder intervals at each issue date.
+- [repeat_buyer_month_remaining.py](../scripts/repeat_buyer_month_remaining.py) — Forecast remaining monthly sales from repeat buyers' observed basket cadence.
+- [repeat_gbp.py](../scripts/repeat_gbp.py) — Closed-history, multi-horizon GBP sales experiment. Run with PYTHONPATH=backend.
+- [rolling_day_seven_blend.py](../scripts/rolling_day_seven_blend.py) — Weight complementary remaining-revenue models with closed months only.
+- [rolling_revenue_stack.py](../scripts/rolling_revenue_stack.py) — Train or issue a day-seven remaining-revenue model from as-of base forecasts.
+- [seasonal_product_revenue.py](../scripts/seasonal_product_revenue.py) — Backtest seasonal and recent product forecasts against the frozen monthly reference.
+- [segment_forecast.py](../scripts/segment_forecast.py) — Fit a two-segment forecast policy on earlier months or issue forecasts with it.
+- [segmented_product_revenue.py](../scripts/segmented_product_revenue.py) — Compare segmented seasonal product forecasts using closed invoice months.
+- [shared_product_demand.py](../scripts/shared_product_demand.py) — Test whether shared SKU demand changes improve seventh-day product forecasts.
+- [summarize_selection_errors.py](../scripts/summarize_selection_errors.py) — Summarize monthly selection errors and inspect invoices behind the largest misses.
+- [test_astra_adoption.py](../scripts/test_astra_adoption.py) — test_maturity_and_refills, test_cutoff_invariance_and_eligibility, test_reach_fixed_origin
+- [test_astra_annual.py](../scripts/test_astra_annual.py) — test_fixed_origin, test_no_partial_annual_label, test_reject_bad_profile
+- [test_astra_bulk.py](../scripts/test_astra_bulk.py) — test_shipment_as_of, test_bulk_future_invariance
+- [test_astra_catalog.py](../scripts/test_astra_catalog.py) — Frozen, test_future_does_not_change_forecast_or_membership, test_store_dates, test_repeat_fit_closed_history, test_best_
+- [test_astra_cereal.py](../scripts/test_astra_cereal.py) — test_forward_invariance, test_distribution_mass, test_zero_vs_unknown
+- [test_astra_days.py](../scripts/test_astra_days.py) — test_known_holiday_rules, test_calendar_forecast_only_uses_past
+- [test_astra_family.py](../scripts/test_astra_family.py) — test_no_self_or_empty_peer, test_family_cutoff
+- [test_astra_followup.py](../scripts/test_astra_followup.py) — test_iowa_future_and_closed_labels, test_mix_future, test_oof_cannot_read_current_actual_or_future_columns
+- [test_astra_forward.py](../scripts/test_astra_forward.py) — Synthetic invariance checks for the frozen Iowa research forecast.
+- [test_astra_gbp.py](../scripts/test_astra_gbp.py) — test_budget_and_no_demand, test_only_pre_cutoff_gbp_rows
+- [test_astra_group.py](../scripts/test_astra_group.py) — test_point_in_time_labels, test_calibration_uses_only_last_three_closed_years, test_bound_keeps_small_groups_and_inactiv
+- [test_astra_interval.py](../scripts/test_astra_interval.py) — test_calibration_does_not_accept_evaluation_labels, test_interval_groups_use_past_and_horizon
+- [test_astra_lock17.py](../scripts/test_astra_lock17.py) — fixture, test_ledger_counts_once_and_preserves_codes, test_ledger_refuses_corruption, test_tampering_is_rejected
+- [test_astra_mmo.py](../scripts/test_astra_mmo.py) — test_holdout_unparsed, test_mmo_cutoff, test_oof_purge, test_hull, test_analog_currency_and_quantile, test_analog_future
+- [test_astra_pace.py](../scripts/test_astra_pace.py) — test_boundary_and_velocity, test_daily_forecast_cannot_see_later_days_or_later_products
+- [test_astra_phase36.py](../scripts/test_astra_phase36.py) — test_sibling_ignores_own_absent_other, test_week_phase_preserves_gaps, test_full_future_changes_do_not_affect_prediction
+- [test_astra_plan31.py](../scripts/test_astra_plan31.py) — test_plan31_no_future_and_cutoff, test_plan31_plan_only, test_cycle_53_week_window, test_cycle_changing_target_weeks
+- [test_astra_pulse.py](../scripts/test_astra_pulse.py) — test_thresholds_and_store_alignment, test_matching_and_no_future_in_store_flags, test_fixed_origin
+- [test_astra_quantity.py](../scripts/test_astra_quantity.py) — test_quantity_fixed_origin, test_missing_units_not_zero, test_price_relative_and_scale, test_quarterly_schedules_exclude
+- [test_astra_recurrence.py](../scripts/test_astra_recurrence.py) — test_recurrence_respects_product_exposure, test_recurrence_and_replay_are_fixed_origin
+- [test_astra_risk.py](../scripts/test_astra_risk.py) — test_segment_thresholds, test_feasible_convex_pool, test_missing_segment_and_identical_models
+- [test_astra_rival33.py](../scripts/test_astra_rival33.py) — test_exposure_excludes_self_and_disjoint_stores, test_mixture_quantile, test_rival_future_invariance, test_hindsight_bou
+- [test_astra_share.py](../scripts/test_astra_share.py) — test_budget_constant_per_weekday, test_share_cutoff_and_coverage
+- [test_astra_store40.py](../scripts/test_astra_store40.py) — test_store_weights_missing_and_zero, test_timing_matches_week_positions, test_future_stores_and_sales_do_not_change_outp
+- [test_astra_timing.py](../scripts/test_astra_timing.py) — test_mixed_quantile, test_own_sales_excluded_and_unknown_neutral, test_reallocation_zero_profile, test_future_transactio
+- [test_astra_volume.py](../scripts/test_astra_volume.py) — test_volume_cut_and_zero_units, test_bottle_weighted_price, test_oracle_minimum_includes_zero_profile, test_offset_windo
+- [test_cereal_bias.py](../scripts/test_cereal_bias.py) — test_bias_cap_and_distribution, test_stale_products_do_not_determine_uplift, test_zero_baseline_stays_finite, test_targe
+- [test_cereal_gap.py](../scripts/test_cereal_gap.py) — test_missing_weeks_leave_six_recent_and_keep_zero_sales, test_later_outcomes_do_not_change_forecasts, test_selection_rej
+- [test_cereal_pace.py](../scripts/test_cereal_pace.py) — test_issue_does_not_read_later_sales_or_promotions, test_unknown_week_invalidates_only_affected_month, test_promo_cap_an
+- [test_cereal_residual.py](../scripts/test_cereal_residual.py) — sample, test_unclosed_outcomes_cannot_change_calibration, test_missing_or_zero_predictions_excluded, test_cold_start_pre
+- [test_cereal_seasonal.py](../scripts/test_cereal_seasonal.py) — test_redistribution_preserves_total_and_zero_series, test_no_future_data_in_weekly_model, test_no_calendar_signal_for_un
+- [test_cereal_signals.py](../scripts/test_cereal_signals.py) — sample, test_future_promotion_and_sales_mutation, test_missing_history_and_zero_weeks
+- [test_cereal_spikes.py](../scripts/test_cereal_spikes.py) — test_future_campaigns_never_change_forecasts, test_overlap_and_missing_observations
+- [test_cereal_stability.py](../scripts/test_cereal_stability.py) — test_missing_actual_uses_same_mask_but_missing_prediction_is_rejected, test_dates_keep_different_horizons_separate, test
+- [test_cereal_stores.py](../scripts/test_cereal_stores.py) — test_missing_is_not_a_zero_week, test_store_reach_and_outliers, test_no_future_weeks_enter_correction
+- [test_hurdle_gbp.py](../scripts/test_hurdle_gbp.py) — Offline regression tests. Set PYTHONPATH to backend;scripts.
+- [test_repeat_gbp.py](../scripts/test_repeat_gbp.py) — Run with PYTHONPATH=backend;scripts.
+- [verify_day_seven_target.py](../scripts/verify_day_seven_target.py) — Check the five-point day-seven improvement and total-bias gates.
+- [verify_month_start_target.py](../scripts/verify_month_start_target.py) — Verify the historical month-start WAPE milestone on matched GBP product rows.
+- [volume_information_diagnostic.py](../scripts/volume_information_diagnostic.py) — Measure the diagnostic value of future volumes using only historical unit values.
+- [weekly_blocks_remaining.py](../scripts/weekly_blocks_remaining.py) — Backtest direct subperiod forecasts for the remainder after the first seven days.
+- [weekly_origin_revenue.py](../scripts/weekly_origin_revenue.py) — Forecast monthly product revenue from weekly-origin training examples.
+- [year_ago_month_remaining.py](../scripts/year_ago_month_remaining.py) — Compare the current seven-day sales pace to the same calendar month a year earlier.
+
+## backend/app
+
+- [__init__.py](../backend/app/__init__.py) — Shared application package; API and worker entry points follow in F01.
+- [accounts.py](../backend/app/accounts.py) — database, key, current, Credentials, session, logout, enter
+- [astra_research.py](../backend/app/astra_research.py) — Opt-in, read-only research vintage. No access to the production model registry.
+- [automl.py](../backend/app/automl.py) — AutoML v1 for a single complete revenue series. No external or future covariates.
+- [automl_estimators.py](../backend/app/automl_estimators.py) — AutoML._fit ve synthetic.compare için 12 aylık tahminler. y, kesim ayı dahil sıralı geçmiş.
+- [automl_monitor.py](../backend/app/automl_monitor.py) — Describe accepted rows and score an immutable forecast on a later snapshot.
+- [automl_store.py](../backend/app/automl_store.py) — Transactional, single-series AutoML publication and deployment.
+- [backtest.py](../backend/app/backtest.py) — Build paired GBP observations for fixed-origin backtests.
+- [backtest_cohort.py](../backend/app/backtest_cohort.py) — Build a development-only cohort and separately count excluded series.
+- [backtest_diagnostics.py](../backend/app/backtest_diagnostics.py) — Training-only segments and absolute error concentration for research folds.
+- [backtest_features.py](../backend/app/backtest_features.py) — Monthly feature experiment with strict target exclusion and lag coverage.
+- [backtest_intervals.py](../backend/app/backtest_intervals.py) — Research prediction intervals from disjoint, earlier validation windows.
+- [backtest_policies.py](../backend/app/backtest_policies.py) — Fit validation-only policies and apply them to later paired observations.
+- [backtest_reconciliation.py](../backend/app/backtest_reconciliation.py) — Evaluate coherent company and country forecasts with an explicit remainder.
+- [backtest_scope_candidates.py](../backend/app/backtest_scope_candidates.py) — Small fixed candidate set for dense and intermittent revenue research.
+- [backtest_strategies.py](../backend/app/backtest_strategies.py) — Paired direct and recursive feature experiments with pluggable estimators.
+- [baseline_experiment.py](../backend/app/baseline_experiment.py) — Evaluate revenue baselines by explicit experiment stage.
+- [baselines.py](../backend/app/baselines.py) — Deterministic naive and seasonal-naive forecasting in GBP fixed-point units.
+- [buyer_revenue.py](../backend/app/buyer_revenue.py) — Evaluate product revenue forecasts using historical buyer and order activity.
+- [canonical_csv.py](../backend/app/canonical_csv.py) — Validate the canonical CSV before any sales are written.
+- [catalog_revenue.py](../backend/app/catalog_revenue.py) — Pool seasonal demand signals from products with similar catalog descriptions.
+- [config.py](../backend/app/config.py) — Settings
+- [daily_revenue_activity.py](../backend/app/daily_revenue_activity.py) — Purchase activity features measured strictly before the forecast month.
+- [data_quality.py](../backend/app/data_quality.py) — Read-only, identifier-free quality summary for positive-sales canonical data.
+- [dataset_import.py](../backend/app/dataset_import.py) — Validate and persist a canonical upload as one dataset snapshot.
+- [day21_backtest.py](../backend/app/day21_backtest.py) — Evaluate the deployed day-21 functions on paired monthly GBP observations.
+- [day21_revenue.py](../backend/app/day21_revenue.py) — Calculate the current month's product revenue update from sales through the issue date.
+- [dominicks_revenue.py](../backend/app/dominicks_revenue.py) — Calendar-month USD research using the Dominick's daily grocery register file.
+- [experiment_contracts.py](../backend/app/experiment_contracts.py) — Installed experiment contracts available for production jobs.
+- [experiment_v2.py](../backend/app/experiment_v2.py) — Offline v2 protocol checks and selection seals; never publishes a model.
+- [experimental_artifact.py](../backend/app/experimental_artifact.py) — Identity-bound experimental artifacts built only from an accepted sealed test.
+- [forecast_jobs.py](../backend/app/forecast_jobs.py) — Persistent revenue training and forecast jobs.
+- [forecast_metrics.py](../backend/app/forecast_metrics.py) — Unit-aware paired forecast metrics for fixed-origin and rolling experiments.
+- [forecast_monitoring.py](../backend/app/forecast_monitoring.py) — Compare immutable forecasts with an explicitly versioned actuals snapshot.
+- [forecast_promotion.py](../backend/app/forecast_promotion.py) — Compare fixed-origin baselines on separate selection and scoring periods.
+- [historical_accuracy.py](../backend/app/historical_accuracy.py) — Reproduce development-only comparisons on the seen Online Retail II periods.
+- [historical_baselines.py](../backend/app/historical_baselines.py) — Run the frozen D04 historical comparison recipe on Online Retail II.
+- [invoice_components.py](../backend/app/invoice_components.py) — Split invoice revenue into typical sales and unusually large order amounts.
+- [m5_quantity_benchmark.py](../backend/app/m5_quantity_benchmark.py) — Run the fixed-origin annual comparison on M5 item unit sales.
+- [main.py](../backend/app/main.py) — require_session, simulate, error_response, series_error_response, liveness, open_database, readiness, analyze_import, up
+- [median_model.py](../backend/app/median_model.py) — Artifact support for the experimental twelve-month revenue median.
+- [migrate.py](../backend/app/migrate.py) — Apply pending PostgreSQL migrations with a transaction-scoped lock.
+- [model_series.py](../backend/app/model_series.py) — Read a verified canonical snapshot for local analysis and model evaluation.
+- [monitor_report.py](../backend/app/monitor_report.py) — saved_run_points, main
+- [monthly_analysis.py](../backend/app/monthly_analysis.py) — Produce descriptive Online Retail II charts and a cutoff-bound cohort report.
+- [monthly_sales.py](../backend/app/monthly_sales.py) — Monthly actuals and cutoff-based series eligibility.
+- [observability.py](../backend/app/observability.py) — JsonFormatter, configure_logging
+- [pooled_experiment.py](../backend/app/pooled_experiment.py) — Compare pooled XGBoost candidates and evaluate the locked methods.
+- [pooled_features.py](../backend/app/pooled_features.py) — Build cutoff-locked pooled revenue features without reading scoring targets.
+- [prepare_experiment_v2.py](../backend/app/prepare_experiment_v2.py) — Prepare a GBP revenue evaluation plan without opening holdout sales values.
+- [ready_datasets.py](../backend/app/ready_datasets.py) — ReadyDataset, data_root, available_datasets, find_or_import
+- [recency_revenue.py](../backend/app/recency_revenue.py) — Compare one-month recency models on the product and customer revenue cohorts.
+- [refit_experiment_v2.py](../backend/app/refit_experiment_v2.py) — Refit a successful sealed v2 experiment into a local experimental bundle.
+- [retail_workbook.py](../backend/app/retail_workbook.py) — Profile an Online Retail II workbook and produce a canonical CSV.
+- [revenue_exploration.py](../backend/app/revenue_exploration.py) — Compare simple revenue forecasts on the existing F09 validation window.
+- [rolling_revenue.py](../backend/app/rolling_revenue.py) — Select monthly forecasts on early validation and check on later validation.
+- [run_queue.py](../backend/app/run_queue.py) — Atomically claim run rows and fence writes by the active attempt lease.
+- [schemas.py](../backend/app/schemas.py) — main içindeki eğitim ve tahmin uçları için JSON sözleşmeleri. FastAPI, kuyruğa geçmeden
+- [sealed_backtest.py](../backend/app/sealed_backtest.py) — Run sealed annual and monthly baseline research on an attested v2 snapshot.
+- [seasonal_shrinkage.py](../backend/app/seasonal_shrinkage.py) — Compare fixed-origin monthly baselines within the original validation window.
+- [simple_backtest.py](../backend/app/simple_backtest.py) — Compare a fixed set of simple revenue candidates without changing v1 selection.
+- [synthetic.py](../backend/app/synthetic.py) — Scenario, generate, compare, preview
+- [training.py](../backend/app/training.py) — HTTP isteği doğrulandıktan sonra klasik deney veya AutoML kuyruğunu seçer.
+- [weekly_windows.py](../backend/app/weekly_windows.py) — Train on overlapping four-week targets that end before the forecast month.
+- [worker.py](../backend/app/worker.py) — process_once, main

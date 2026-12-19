@@ -1,3 +1,4 @@
+# Model sonrası izleme. API üzerinden gerçekleşen ayları kayıtlı tahminle karşılaştırır.
 """Describe accepted rows and score an immutable forecast on a later snapshot."""
 
 from uuid import UUID

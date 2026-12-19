@@ -1,9 +1,10 @@
+/** Ana sayfada veri seçimi ve tahmin akışına giriş seçeneklerini sunar. */
 import { GuideHint } from "./GuideHint";
 import { useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useQuery } from "../api";
 import { useActiveDataset } from "./ActiveDataset";
-import { ReadyDatasets } from "./CompanyPages";
+import { ReadyDatasets } from "./SalesData";
 import { QueryNotice } from "./Notice";
 
 type Goal = "annual" | "month-end";

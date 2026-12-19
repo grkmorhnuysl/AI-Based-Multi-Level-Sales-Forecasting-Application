@@ -29,7 +29,7 @@ test("presentation follows the live demo through evaluation and forecast", async
   await guide.getByRole("button",{name:/Grafik ve büyüme/}).click();
   await expect(page.locator("figure.guide-highlight")).toBeVisible();
   await page.screenshot({path:info.outputPath("result.png")});
-  await page.getByRole("button",{name:"Sunum modu"}).click();
+  await guide.getByRole("button",{name:"Rehberi kapat"}).click();
   await expect(page.locator(".guide-hint, .guide-highlight")).toHaveCount(0);
   await expect(page.locator(".forecast-total")).toBeVisible();
 });

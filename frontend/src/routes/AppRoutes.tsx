@@ -1,13 +1,17 @@
+/** Layout, URL üzerindeki dataset ile etkin veri seçimini birleştirir. Gate girişten sonra sayfaları açar. */
 import { GuideEnabled } from "./GuideHint";
 import { PresentationGuide, usePresentation } from "./Presentation";
-import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
+import { History, Overview, Upload } from "./SalesData";
+import { Training } from "./Training";
+import { Forecast, SavedForecastsPage } from "./Forecast";
 import { Evaluation } from "./Evaluation";
 import { Day21Revenue } from "./Day21Revenue";
 import { ForecastGuide } from "./ForecastGuide";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } from "react-router";
 
-import { Gate, Account, Lab } from "./Lab";
+import { Gate, Account } from "./Account";
+import { Lab } from "./Lab";
 
 function Layout() {
   const presentation = usePresentation();

@@ -1,3 +1,4 @@
+# API işleri kuyruğa yazar. Worker eğitim ve tahmin aşamalarında dosya ile veritabanı kaydını eşler.
 """Persistent revenue training and forecast jobs."""
 
 import hashlib
@@ -209,6 +210,7 @@ def _publish_artifact(root: Path, claim: Claim, model: Baseline, validation: dic
     return filename, digest, predictions
 
 
+# Dosya özetini ve model biçimini denetle. Uyuşmayan bir sürümden tahmin üretme.
 def load_artifact(
     root: Path, filename, digest, algorithm, fit_end, *, experimental_identity=None, automl=False
 ):
@@ -332,6 +334,8 @@ def read_model_evaluation(connection, model_id):
     }
 
 
+# İşin deney sürümüne göre eğitim yolunu seç. Kayıtla dosya arasındaki bağ sonraki tahminde
+# doğrulanır.
 def train(connect, claim: Claim, root: Path):
     with connect() as connection:
         dataset_id, scope, target, entity_id, experiment, dataset_hash = connection.execute(
@@ -443,6 +447,7 @@ def train(connect, claim: Claim, root: Path):
     return True
 
 
+# Kayıtlı modeli yeniden aç. Üretilen aylık noktalar ancak iş hâlâ bu işçiye aitse yayımlanır.
 def forecast(connect, claim: Claim, root: Path):
     with connect() as connection:
         row = connection.execute(

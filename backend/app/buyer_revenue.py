@@ -276,7 +276,16 @@ def volume_bias_adjustment(current, past_forecasts, past_actuals):
     return np.rint(updated * current.sum() / max(1, updated.sum()))
 
 
-def run(csv_path, profile, config, rolling, selection_errors=None, control_errors=None):
+def run(
+    csv_path,
+    profile,
+    config,
+    rolling,
+    selection_errors=None,
+    control_errors=None,
+    *,
+    uncalibrated_errors=False,
+):
     if (selection_errors or control_errors) and not rolling:
         raise ValueError("Selection error export requires rolling forecasts")
     snapshot = load_snapshot(csv_path, profile)
@@ -508,7 +517,9 @@ def run(csv_path, profile, config, rolling, selection_errors=None, control_error
             )
         output = selection_errors if partition == "validation" else control_errors
         if output is not None:
-            reference = candidates["gap_bias_adjusted_calibrated"]
+            reference = candidates[
+                "gap_bias_adjusted" if uncalibrated_errors else "gap_bias_adjusted_calibrated"
+            ]
             rows = []
             for j, month in enumerate(months[cutoff + 1 : cutoff + 7]):
                 for i, entity in enumerate(entities):
@@ -617,6 +628,11 @@ if __name__ == "__main__":
     parser.add_argument("--rolling", action="store_true")
     parser.add_argument("--selection-errors", type=Path)
     parser.add_argument("--control-errors", type=Path)
+    parser.add_argument(
+        "--uncalibrated-errors",
+        action="store_true",
+        help="Export rolling forecasts without the factor fitted to the full selection period",
+    )
     args = parser.parse_args()
     run(
         args.csv,
@@ -625,4 +641,5 @@ if __name__ == "__main__":
         args.rolling,
         args.selection_errors,
         args.control_errors,
+        uncalibrated_errors=args.uncalibrated_errors,
     )

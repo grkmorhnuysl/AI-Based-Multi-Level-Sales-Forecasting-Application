@@ -1,3 +1,4 @@
+# forecast_jobs için klasik referans karşılaştırması. AutoML aday sıralamasından ayrı yürür.
 """Evaluate revenue baselines by explicit experiment stage."""
 
 import argparse

@@ -1,3 +1,4 @@
+/** Ay içi gerçekleşmeleri kullanarak önceden yüklenen aylık ciro tahminini günceller. */
 import { GuideHint } from "./GuideHint";
 import { useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";

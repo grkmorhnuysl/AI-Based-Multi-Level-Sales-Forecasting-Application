@@ -3,6 +3,7 @@
 | Belge | İçerik |
 | --- | --- |
 | [Teknik rapor PDF](rapor.pdf) | Veri, yöntem, deney sonuçları, entegrasyon ve sınırlamalar |
+| [Güncel durum raporu PDF](Bitirme_Projesi_Durum_Raporu.pdf) | Olist doğrulaması ve 8 Aralık 2026 canlı test sonuçları |
 | [Rapor kaynağı](../FINAL_REPORT.md) | Düzenlenebilir metin, mimari ve sıra diyagramları, bağlı kanıtlar |
 | [Poster PDF](poster.pdf) | A2 yatay proje özeti ve gerçek demo ekranı |
 | [Sunum PPTX](sunum.pptx) | Yedi slayt, düzenlenebilir yöntem karşılaştırma tablosu |

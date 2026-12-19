@@ -1,3 +1,5 @@
+# Lab senaryosundan kanonik CSV ve iki aylık seri üretir. main üzerinden automl_estimators ile
+# son yılı sınar.
 import csv
 import hashlib
 import io
@@ -27,7 +29,8 @@ class Scenario(BaseModel):
     inflation: int = Field(ge=-10, le=40)
 
 
-def generate(s):
+def generate(s: Scenario) -> tuple[bytes, dict, list[int], list[int]]:
+    """Aynı tohum ve senaryodan tekrarlanabilir satış satırları ile aylık toplamlar üret."""
     rng = random.Random(s.seed)
     out = io.StringIO()
     writer = csv.writer(out)
@@ -40,11 +43,13 @@ def generate(s):
         months.append(month)
         units.append(0)
         revenue.append(0)
+        # Bileşik büyümeyi kosinüs dalgasıyla birleştir. Yapısal değişim sadece son yıl başlar.
         base = s.volume * (1 + s.growth / 100) ** (t / 12)
         base *= 1 + s.season / 100 * math.cos(math.tau * (m - s.peak) / 12)
         if t >= (s.years - 1) * 12:
             base *= 1 + s.shift / 100
         for p in range(s.products):
+            # Satış oluşmasa bile üç çekilişi tamamla. Sıra değişirse sonraki ürünler de değişir.
             noise, gap, promo = rng.gauss(0, 1), rng.random(), rng.random()
             q = round(
                 base
@@ -85,7 +90,8 @@ def generate(s):
     return raw, meta, units, revenue
 
 
-def compare(values, end):
+def compare(values: list[int], end: str) -> dict[str, float | None]:
+    """Son 12 ayı sakla. Tahminler 10.000 ölçeğinde olduğu için yüzdeye geçişte 100'e böl."""
     actual = values[-12:]
     total = sum(actual)
     scores = {}
@@ -105,3 +111,16 @@ def compare(values, end):
         errors = sum(abs(a * 10000 - b) for a, b in zip(actual, pred, strict=True))
         scores[model] = errors / 100 / total if total else None
     return scores
+
+
+def preview(scenario: Scenario) -> dict:
+    """Son yılı dışarıda tutarak adet ve ciroyu ayrı puanla. CSV henüz veritabanına yazılmaz."""
+    raw, meta, units, revenue = generate(scenario)
+    end = meta["coverage"]["complete_months"][-13]
+    return dict(
+        csv=raw.decode(),
+        metadata=meta,
+        units=units,
+        revenue=revenue,
+        scores={"units": compare(units, end), "revenue": compare(revenue, end)},
+    )

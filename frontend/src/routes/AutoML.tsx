@@ -1,3 +1,4 @@
+/** Training için aday uygunluğu ve parametreler, Evaluation için hata sıralaması. Kararı backend verir. */
 import { Fragment, useId, useState } from "react";
 import { Link } from "react-router";
 import { errorMessage, post, useQuery } from "../api";
@@ -41,6 +42,7 @@ const fmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 3 });
 const num = (v?: Metric, suffix = "") => typeof v === "number" ? fmt.format(v) + suffix : "—";
 const pct = (v?: Metric) => num(v, "%");
 
+/** Formdaki mod ve varsa algoritma parametresini TrainingRequest alanlarına dönüştürür. */
 export function trainingOptions(mode: string, form: FormData) {
   if (!mode) return {};
   const algorithm = form.get("algorithm");
@@ -205,6 +207,7 @@ function ErrorBand({ band }: { band: NonNullable<AutoReport["uncertainty"]> }) {
 }
 
 const columns = ["Model adı", "WAPE", "MAE", "RMSE", "Bias", "Süre", "Durum"];
+/** En iyi ölçüm ile üretime önerilen aday farklı olabilir. Sunucu gerekçelerini koru. */
 export function Comparison({ report: r, dataset, scope, entity }: {
   report: AutoReport; dataset: string; scope: string; entity: string;
 }) {

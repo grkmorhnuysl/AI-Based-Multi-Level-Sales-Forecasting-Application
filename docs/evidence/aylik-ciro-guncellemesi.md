@@ -185,7 +185,7 @@ $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_robust_velocity.py $sales "$dir/product-month-start.csv" "$dir/day-seven-robust-velocity.csv"
 & $py scripts/day_seven_augmented_origin.py $sales "$dir/product-month-start.csv" "$dir/day-seven-augmented-origin.csv"
-& $py scripts/day_seven_service_revenue.py $sales "$dir/product-month-start.csv"
+& $py research/day_seven/day_seven_service_revenue.py $sales "$dir/product-month-start.csv"
 ~~~
 
 ## Katalog benzerliği ve ilk hafta yeni alıcılar
@@ -299,7 +299,7 @@ En düşük WAPE’li temel karışım bu düzeltmeyle %33,01’den %33,58’e �
 ~~~powershell
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
-& $py scripts/day_seven_product_effect.py "$dir/rolling-day-seven-blend-peer.csv" "$dir/day-seven-product-effect.csv"
+& $py research/day_seven/day_seven_product_effect.py "$dir/rolling-day-seven-blend-peer.csv" "$dir/day-seven-product-effect.csv"
 ~~~
 
 CatBoost 1.2.10 ayrıca çalışma alanındaki deney dizinine kuruldu. Depo bağımlılıkları değiştirilmedi. Her ay için yalnız önceki kapanmış ayların eğitim örnekleri kullanıldı. Ürün kimliğinin açık olduğu koşuda StockCode kategorikti ve eğitim satırları zaman sırasındaydı. İki koşu da aynı sayısal özellikleri, kaybı ve ağaç ayarlarını kullandı. [CatBoost zaman sırası parametresi](https://catboost.ai/docs/en/references/training-parameters/common#has_time)
@@ -355,7 +355,7 @@ Tablo Mart–Mayıs ağırlıklı karışımı temel alır. En iyi satır, çık
 ~~~powershell
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
-& $py scripts/day_seven_uncertainty_calibration.py "$dir/product-month-start.csv" "$dir/rolling-day-seven-blend-peer.csv" "$dir/day-seven-uncertainty-conservative.csv" --conservative
+& $py research/day_seven/day_seven_uncertainty_calibration.py "$dir/product-month-start.csv" "$dir/rolling-day-seven-blend-peer.csv" "$dir/day-seven-uncertainty-conservative.csv" --conservative
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-uncertainty-conservative.csv" capped_fixed_False_uncertainty_root
 ~~~
 
@@ -370,7 +370,7 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-shares.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-shares.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-calibrated.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-shares.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-calibrated.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-conditional-calibrated.csv" forecast
 ~~~
 
@@ -397,7 +397,7 @@ $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_month_scale_bound.py "$dir/day-seven-conditional-calibrated.csv" forecast
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-segmented.csv" --segmented
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-segmented.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-segmented-calibrated.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-segmented.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-segmented-calibrated.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" forecast
 ~~~
 
@@ -418,9 +418,9 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-seasonal.csv" --segmented --seasonal
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-seasonal.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-seasonal-calibrated.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-seasonal.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-seasonal-calibrated.csv"
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-recent.csv" --segmented --recent
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-recent.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-recent-calibrated.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-recent.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-recent-calibrated.csv"
 ~~~
 
 ## Aylık toplamı koruyan öğrenme kaybı ve adet profili
@@ -434,9 +434,9 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_share_loss.py $sales "$dir/product-month-start.csv" "$dir/day-seven-share-loss.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-share-loss.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-share-loss-calibrated.csv" --column-prefix share_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-share-loss.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-share-loss-calibrated.csv" --column-prefix share_ --anchor-column forecast
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-activity.csv" --segmented --activity
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-activity.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-activity-calibrated.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-activity.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-activity-calibrated.csv"
 ~~~
 
 ## Veriden öğrenilen tekrar sipariş olasılığı
@@ -457,7 +457,7 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_learned_reorders.py $sales "$dir/product-month-start.csv" "$dir/day-seven-learned-reorders.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-learned-reorders.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-learned-reorders-calibrated.csv" --column-prefix hazard_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-learned-reorders.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-learned-reorders-calibrated.csv" --column-prefix hazard_ --anchor-column forecast
 ~~~
 
 ## Müşteri bütçesinden ürün payı
@@ -476,8 +476,8 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_customer_budget.py $sales "$dir/product-month-start.csv" "$dir/day-seven-customer-budget.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-customer-budget.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-customer-budget-control.csv" --column-prefix budget_False_ --anchor-column forecast
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-customer-budget.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-customer-budget-calibrated.csv" --column-prefix budget_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-customer-budget.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-customer-budget-control.csv" --column-prefix budget_False_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-customer-budget.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-customer-budget-calibrated.csv" --column-prefix budget_True_ --anchor-column forecast
 ~~~
 
 ## Benzer ürün-aylardan yerel hata düzeltmesi
@@ -490,7 +490,7 @@ Mart–Mayıs seçimi 180 komşu ve 0,75 düzeltme gücünü belirledi. Bu ayar 
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_local_residual.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" "$dir/day-seven-local-residual.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-local-residual.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-local-residual-calibrated.csv" --column-prefix neighbors --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-local-residual.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-local-residual-calibrated.csv" --column-prefix neighbors --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-local-residual-calibrated.csv" forecast
 ~~~
 
@@ -505,7 +505,7 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_regime_change.py $sales "$dir/product-month-start.csv" "$dir/day-seven-regime-change.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-regime-change.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-regime-calibrated.csv" --column-prefix regime_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-regime-change.csv" "$dir/day-seven-conditional-segmented-calibrated.csv" "$dir/day-seven-regime-calibrated.csv" --column-prefix regime_True_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-regime-calibrated.csv" forecast
 ~~~
 
@@ -520,8 +520,8 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_conditional_shares.py $sales "$dir/product-month-start.csv" "$dir/day-seven-conditional-analogs.csv" --segmented --analogs
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-analogs.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-analogs-calibrated.csv"
-& $py scripts/day_seven_group_share_selection.py "$dir/day-seven-conditional-segmented.csv" "$dir/day-seven-conditional-analogs.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-group-share-selection.csv"
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-conditional-analogs.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-conditional-analogs-calibrated.csv"
+& $py research/day_seven/day_seven_group_share_selection.py "$dir/day-seven-conditional-segmented.csv" "$dir/day-seven-conditional-analogs.csv" "$dir/day-seven-uncertainty-conservative.csv" "$dir/day-seven-group-share-selection.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" forecast
 ~~~
 
@@ -535,7 +535,7 @@ Seçilen düzeltme en iyi benzer ay adayına uygulandığında aynı 14.418 kont
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_residual_shares.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" "$dir/day-seven-residual-shares.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-residual-shares.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-residual-shares-calibrated.csv" --column-prefix residual_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-residual-shares.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-residual-shares-calibrated.csv" --column-prefix residual_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-residual-shares-calibrated.csv" forecast
 ~~~
 
@@ -551,7 +551,7 @@ Aralık–Mayıs seçimi haftalık tahminleri aylık toplamı koruyarak toplama 
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_rolling_weeks.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" "$dir/day-seven-rolling-weeks.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-rolling-weeks.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-rolling-weeks-calibrated.csv" --column-prefix weeks_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-rolling-weeks.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-rolling-weeks-calibrated.csv" --column-prefix weeks_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-rolling-weeks-calibrated.csv" forecast
 ~~~
 
@@ -567,7 +567,7 @@ Aynı 14.418 kontrol satırında bu ikinci yöntem **%33,181248 WAPE ve −%4,91
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_hurdle.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" "$dir/day-seven-hurdle.csv"
-& $py scripts/day_seven_low_probability.py "$dir/day-seven-hurdle.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-low-probability.csv"
+& $py research/day_seven/day_seven_low_probability.py "$dir/day-seven-hurdle.csv" "$dir/day-seven-conditional-analogs-calibrated.csv" "$dir/day-seven-low-probability.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-low-probability.csv" forecast
 ~~~
 
@@ -581,7 +581,7 @@ Aralık–Mayıs seçimi medyana yakın tahminin XGBoost ile eşit karışımın
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_distribution.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" "$dir/day-seven-distribution.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-distribution.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-distribution-calibrated.csv" --column-prefix distribution_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-distribution.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-distribution-calibrated.csv" --column-prefix distribution_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-distribution-calibrated.csv" forecast
 ~~~
 
@@ -602,8 +602,8 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_expert_selector.py $dir "$dir/day-seven-expert-selector.csv"
 & $py scripts/day_seven_expert_selector.py $dir "$dir/day-seven-expert-relative.csv" --relative
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-expert-selector.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-expert-selector-calibrated.csv" --column-prefix expert_ --anchor-column forecast
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-expert-relative.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-expert-relative-calibrated.csv" --column-prefix expert_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-expert-selector.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-expert-selector-calibrated.csv" --column-prefix expert_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-expert-relative.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-expert-relative-calibrated.csv" --column-prefix expert_ --anchor-column forecast
 ~~~
 
 ## Tahmin aralığındaki konumu öğrenme
@@ -616,7 +616,7 @@ Seçilen modelin kendi kontrolünde WAPE %33,45 ve sapma −%5,77. Mevcut en iyi
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_forecast_position.py data/canonical/online_retail_II.csv $dir "$dir/day-seven-forecast-position.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-forecast-position.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-position-calibrated.csv" --column-prefix position_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-forecast-position.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-position-calibrated.csv" --column-prefix position_ --anchor-column forecast
 ~~~
 
 ## Dış veri olarak döviz kuru
@@ -631,7 +631,7 @@ Seçimde belirlenen kur bilgili şekil, en iyi kalibre adaya aktarıldığında 
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 & $py scripts/day_seven_fx_exposure.py data/canonical/online_retail_II.csv "$dir/product-month-start.csv" data/raw/online-retail-fred-fx.csv "$dir/day-seven-fx-exposure.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-fx-exposure.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-fx-calibrated.csv" --column-prefix fx_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-fx-exposure.csv" "$dir/day-seven-low-probability.csv" "$dir/day-seven-fx-calibrated.csv" --column-prefix fx_True_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-fx-calibrated.csv" forecast
 ~~~
 
@@ -671,7 +671,7 @@ $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
 $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_buyer_concentration.py $sales "$dir/product-month-start.csv" "$dir/day-seven-buyer-concentration.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-buyer-concentration.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-buyer-concentration-calibrated.csv" --column-prefix concentration_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-buyer-concentration.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-buyer-concentration-calibrated.csv" --column-prefix concentration_True_ --anchor-column forecast
 & $py scripts/day_seven_targeted_concentration.py $sales "$dir/day-seven-buyer-concentration.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-targeted-concentration.csv"
 ~~~
 
@@ -691,7 +691,7 @@ Aralık–Mayıs seçiminde haftalık medyan tahmininin mevcut kalan ciro modeli
 ~~~powershell
 $py = 'backend/.venv/Scripts/python.exe'
 $dir = 'artifacts/evaluations'
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-bolt.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-calibrated.csv" --column-prefix chronos_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-bolt.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-calibrated.csv" --column-prefix chronos_ --anchor-column forecast
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-chronos-calibrated.csv" forecast
 ~~~
 
@@ -719,9 +719,9 @@ $env:PYTHONPATH = (Resolve-Path "$dir/onnx-python").Path
 & $py scripts/day_seven_chronos_bolt.py "$dir/chronos" $sales "$dir/product-month-start.csv" "$dir/day-seven-chronos-quantity.csv" --quantity
 & $py scripts/day_seven_forecast_adapter.py $sales "$dir/day-seven-chronos-bolt.csv" "$dir/day-seven-chronos-adapter.csv"
 & $py scripts/day_seven_forecast_adapter.py $sales "$dir/day-seven-chronos-quantity.csv" "$dir/day-seven-chronos-quantity-adapter.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-quantity.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-quantity-calibrated.csv" --column-prefix chronos_ --anchor-column forecast
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-quantity-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-quantity-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-quantity.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-quantity-calibrated.csv" --column-prefix chronos_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-chronos-quantity-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-quantity-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
 & $py scripts/day_seven_forecast_increment.py "$dir/day-seven-chronos-adapter.csv" "$dir/day-seven-chronos-quantity-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-chronos-increment.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-chronos-increment.csv" forecast
 ~~~
@@ -784,7 +784,7 @@ $sales = 'data/canonical/online_retail_II.csv'
 & $py scripts/day_seven_invoice_daypart.py data/raw/uci-502.zip $sales "$dir/product-month-start.csv" "$dir/day-seven-invoice-daypart.csv"
 $daypartArgs = 0..11 | ForEach-Object { '--numeric-feature'; "daypart_$_" }
 & $py scripts/day_seven_forecast_adapter.py $sales "$dir/day-seven-invoice-daypart.csv" "$dir/day-seven-invoice-daypart-adapter.csv" @daypartArgs
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-invoice-daypart-adapter.csv" "$dir/day-seven-local-forecast-increment.csv" "$dir/day-seven-invoice-daypart-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-invoice-daypart-adapter.csv" "$dir/day-seven-local-forecast-increment.csv" "$dir/day-seven-invoice-daypart-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
 & $py scripts/day_seven_forecast_increment.py "$dir/day-seven-invoice-daypart-adapter.csv" "$dir/day-seven-local-weekly-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-daypart-weekly-increment.csv"
 & $py scripts/verify_day_seven_target.py "$dir/product-month-start.csv" "$dir/day-seven-daypart-weekly-increment.csv" forecast
 ~~~
@@ -851,8 +851,8 @@ Eş karışımda kontrol WAPE'si %34,149910'dan %34,110414'e düştü. Bu dağı
 & $py scripts/day_seven_stock_families.py $sales "$dir/product-month-start.csv" "$dir/day-seven-stock-families.csv"
 $familyArgs = 0..11 | ForEach-Object { '--numeric-feature'; "family_feature_$_" }
 & $py scripts/day_seven_forecast_adapter.py $sales "$dir/day-seven-stock-families.csv" "$dir/day-seven-stock-family-adapter.csv" @familyArgs
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-stock-families.csv" "$dir/day-seven-session-weekly-increment.csv" "$dir/day-seven-stock-variant-calibrated.csv" --column-prefix family_variant_ --anchor-column forecast
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-stock-family-adapter.csv" "$dir/day-seven-session-weekly-increment.csv" "$dir/day-seven-stock-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-stock-families.csv" "$dir/day-seven-session-weekly-increment.csv" "$dir/day-seven-stock-variant-calibrated.csv" --column-prefix family_variant_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-stock-family-adapter.csv" "$dir/day-seven-session-weekly-increment.csv" "$dir/day-seven-stock-adapter-calibrated.csv" --column-prefix adapter_True_ --anchor-column forecast
 ~~~
 
 ## Müşterinin ay içindeki alışveriş takvimi
@@ -904,7 +904,7 @@ Geniş geçmişin yakın aylara daha fazla ağırlık verilen koşusunda önceki
 ~~~powershell
 & $py scripts/day_seven_forecast_adapter.py $sales "$dir/day-seven-invoice-sessions-expanded.csv" "$dir/day-seven-invoice-sessions-decayed-adapter.csv" --omit-anchor-feature --half-life 3 @sessionArgs
 & $py scripts/day_seven_forecast_increment.py "$dir/day-seven-invoice-sessions-decayed-adapter.csv" "$dir/day-seven-invoice-sessions-short-adapter.csv" "$dir/day-seven-targeted-events.csv" "$dir/day-seven-session-decayed-increment.csv"
-& $py scripts/day_seven_apply_conditional_shares.py "$dir/day-seven-invoice-sessions-decayed-adapter.csv" "$dir/day-seven-history-length-increment.csv" "$dir/day-seven-decayed-shares.csv" --column-prefix adapter_True_ --anchor-column forecast
+& $py research/day_seven/day_seven_apply_conditional_shares.py "$dir/day-seven-invoice-sessions-decayed-adapter.csv" "$dir/day-seven-history-length-increment.csv" "$dir/day-seven-decayed-shares.csv" --column-prefix adapter_True_ --anchor-column forecast
 ~~~
 
 ## Değerlendirme dışındaki benzer stok kodları
