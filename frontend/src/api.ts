@@ -31,6 +31,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   const body = await response.json().catch(() => {
     throw new ApiError("API yanıtı okunamadı.", undefined, undefined, unavailable);
   });
+  if (response.status === 401 && !path.startsWith("/auth/")) window.location.reload();
   if (!response.ok) {
     throw new ApiError(
       body?.error?.message ?? "İstek tamamlanamadı.",

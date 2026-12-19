@@ -40,8 +40,11 @@ def connect_to_test_schema(database):
 
 
 @pytest.fixture
-def client(database, connect_to_test_schema, monkeypatch):
+def client(database, connect_to_test_schema, monkeypatch, tmp_path):
+    monkeypatch.setenv("ACCOUNT_DB", str(tmp_path / "accounts.db"))
     migrate(database)
     monkeypatch.setattr(main, "open_database", connect_to_test_schema)
     with TestClient(main.app) as client:
+        login = {"email": "analist@example.com", "password": "Demo2026!"}
+        assert client.post("/api/v1/auth/login", json=login).is_success
         yield client

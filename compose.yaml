@@ -34,9 +34,11 @@ services:
     pull_policy: never
     environment:
       <<: *backend-environment
+      ACCOUNT_DB: /accounts/users.db
       READY_DATASETS_DIR: /app/data
       MODEL_ARTIFACT_DIR: /app/artifacts/models
     volumes:
+      - accounts:/accounts
       - ./data:/app/data:ro
       - model_artifacts:/app/artifacts/models:ro
     depends_on:
@@ -81,5 +83,6 @@ services:
       - "127.0.0.1:${FRONTEND_PORT:-5173}:80"
 
 volumes:
+  accounts:
   pgdata:
   model_artifacts:

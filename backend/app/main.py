@@ -7,7 +7,7 @@ from typing import Annotated, Literal
 from uuid import UUID, uuid4
 
 import psycopg
-from fastapi import BackgroundTasks, FastAPI, File, Form, Header, Request, UploadFile
+from fastapi import BackgroundTasks, Depends, FastAPI, File, Form, Header, Request, UploadFile
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
@@ -15,7 +15,7 @@ from psycopg.rows import dict_row
 from pydantic import BaseModel, ConfigDict, Field
 from starlette.exceptions import HTTPException
 
-from app import automl_store
+from app import accounts, automl_store, synthetic
 from app.astra_research import register_iowa_research
 from app.automl_monitor import register_monitor
 from app.config import Settings
@@ -45,8 +45,35 @@ from app.run_queue import Queue
 settings = Settings.from_environment()
 configure_logging(settings.log_level)
 logger = logging.getLogger(__name__)
-app = FastAPI(title="Sales Forecasting API", version="0.1.0")
+
+
+def require_session(request: Request):
+    if request.url.path.startswith(("/api/v1/auth/", "/api/v1/health/")):
+        return
+    if not accounts.current(request):
+        raise HTTPException(401, "Giriş yapmalısın.")
+
+
+app = FastAPI(
+    dependencies=[Depends(require_session)], title="Sales Forecasting API", version="0.1.0"
+)
+app.include_router(accounts.router)
 register_iowa_research(app)
+
+
+@app.post("/api/v1/synthetic")
+def simulate(scenario: synthetic.Scenario):
+    raw, meta, units, revenue = synthetic.generate(scenario)
+    end = meta["coverage"]["complete_months"][-13]
+    return dict(
+        csv=raw.decode(),
+        metadata=meta,
+        units=units,
+        revenue=revenue,
+        scores={"units": synthetic.compare(units, end), "revenue": synthetic.compare(revenue, end)},
+    )
+
+
 REQUEST_ID_PATTERN = re.compile(r"[A-Za-z0-9._-]{1,64}")
 
 

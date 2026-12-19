@@ -191,6 +191,8 @@ export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void
 export function Overview() {
   return <Page title="Hangi satış verisiyle başlayalım?">
     <p className="page-intro">Bir veri seti seç. Geçmiş satışları gördükten sonra gelecek 12 ay için tahmin oluşturabilirsin.</p>
+    <Link className="lab-link" to="/synthetic"><strong>Sentetik veri üretme merkezi →</strong>
+      <span>Bir satış senaryosu kur, son 12 ayda 10 modeli karşılaştır.</span></Link>
     <ReadyDatasets />
     <div className="page-links actions">
       <Link to="/upload">Kendi satış dosyamı yükle</Link>

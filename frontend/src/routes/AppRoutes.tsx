@@ -1,11 +1,13 @@
 import { GuideEnabled } from "./GuideHint";
-import { PresentationButton, PresentationGuide, usePresentation } from "./Presentation";
+import { PresentationGuide, usePresentation } from "./Presentation";
 import { Forecast, History, Overview, SavedForecastsPage, Training, Upload } from "./CompanyPages";
 import { Evaluation } from "./Evaluation";
 import { Day21Revenue } from "./Day21Revenue";
 import { ForecastGuide } from "./ForecastGuide";
 import { useEffect, useState } from "react";
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } from "react-router";
+
+import { Gate, Account, Lab } from "./Lab";
 
 function Layout() {
   const presentation = usePresentation();
@@ -45,7 +47,7 @@ function Layout() {
         {datasetLabel && <p className="active-dataset">
           <Link to={"/history" + search}>{datasetLabel}</Link>
         </p>}
-        <PresentationButton {...presentation} />
+        <Account />
       </header>
       <div className={presentation.active ? "presentation-layout" : undefined}>
         <main id="main-content" tabIndex={-1}>
@@ -61,8 +63,9 @@ function Layout() {
 
 export function AppRoutes() {
   return (
-    <Routes>
+    <Gate><Routes>
       <Route element={<Layout />}>
+        <Route path="/synthetic" element={<Lab />} />
         <Route index element={<Overview />} />
         <Route path="/upload" element={<Upload />} />
         <Route path="/history" element={<History />} />
@@ -76,6 +79,6 @@ export function AppRoutes() {
         <Route path="/evaluation" element={<Evaluation />} />
         <Route path="*" element={<h1>Sayfa bulunamadı</h1>} />
       </Route>
-    </Routes>
+    </Routes></Gate>
   );
 }
