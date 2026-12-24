@@ -14,7 +14,7 @@
 
 ## Teslim
 
-[Plan](ASTRA_RESEARCH_PLAN.md) · [Literatür](ASTRA_LITERATURE.md) · [Envanter](ASTRA_INVENTORY.md) · [Deney kaydı](EXPERIMENT_REGISTRY.md) · [Sıralama](MODEL_LEADERBOARD.md) · [Sızıntı denetimi](DATA_LEAKAGE_AUDIT.md) · [İstikrar](MODEL_STABILITY_REPORT.md) · [Devam](NEXT_SESSION_HANDOFF.md)
+[Plan](ASTRA_RESEARCH_PLAN.md) · [Literatür](ASTRA_LITERATURE.md) · [Envanter](ASTRA_INVENTORY.md) · [Deney kaydı](EXPERIMENT_REGISTRY.md) · [Sıralama](MODEL_LEADERBOARD.md) · [Sızıntı denetimi](DATA_LEAKAGE_AUDIT.md) · [İstikrar](MODEL_STABILITY_REPORT.md)
 
 İsteğe bağlı salt okunur Iowa araştırma API'si ve 2021 tahmin dosyası hazır. 2021 tahmini ölçülmedi. Model üretim varsayılanı, worker, veritabanı şeması ve frontend değişmedi. Geçici PostgreSQL 16 ile 187 Python, Chrome ile 10 Playwright ve 6 Node sözleşme testi geçti. Frontend derlendi. FastAPI TestClient için httpx kullanımdan kalkma uyarısı ve derlemede React Router yönerge uyarısı vardı. Test konteyneri kaldırıldı. Git'e ham veri eklenmedi, commit veya push yapılmadı.
 

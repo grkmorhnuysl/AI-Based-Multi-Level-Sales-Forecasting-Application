@@ -22,3 +22,7 @@ artifacts/evaluations/*
 !**/.gitkeep
 frontend/test-results/
 frontend/playwright-report/
+
+# Local AI prompts and session notes
+**/*_NEXT_PROMPT.md
+**/*_SESSION_HANDOFF.md

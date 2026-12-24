@@ -16,7 +16,7 @@ Kök artifacts/evaluations/astra. C = d11003f6388fed78, M = 28aebe8f11a07edf, I 
 - CER-DIST-01 ve CER-MIX-02 önceki WCER haftalarına genişleyen 29 başlangıçta sabit kohortla, IA-REV-01 2012'den başlayıp 25 başlangıçta aynı yöntemle çalıştı. Tam özellikler ve her adayın parametreleri sürümü özetlenmiş betiklerdedir. Ağaç tohumları 42. Aynı kaynak ve kodla biten başlangıçlar atlanır. İçerik değişirse ilk üç koşunun yeni klasör oluşturduğunu kontrol et. OOF hızlı toplu hesaplama. İleri koşu bir defada bir sonraki yılı kilitler. Kilitli girdiler değişirse durur. Yerel dosyalar Git dışında olduğundan başka makinede otomatik taşınmaz.
 - İlk koşunun eğitim ve çıkarımı referanslarla yaklaşık 113 sn, ikinci koşu 49 sn. Iowa 25 koşu için cash50 19,53 + 0,29 sn, store50 34,74 + 0,33 sn, Tweedie 23,20 + 0,30 sn. Son üç store50 eğitimi 4,68 / 6,19 / 7,80 sn, çıkarım yaklaşık 0,016 sn. Ortak veri hazırlama maliyeti ayrı. Süreler donanıma bağımlı. GPU kullanılmadı. Tepe RAM güvenilir biçimde kaydedilmedi.
 - İlk 2014 indirmesi kesildi. Eksik kopyalar eğitimde kullanılmadı. İleri deney ilk başlatmada dönüş sayısı hatasıyla tahmin üretmeden durdu, kod düzeltildi. 2020 puanlamasında tekrar kontrolü durdurdu. Çözüm ve bağımsız hesap [burada](ASTRA_REPLICATION.md). 2017 kilidi 4b9e935c1202f5eb2bab8306af8267600d4339c023e212d817716a828cce7c1f.
-- [Sonuç tabloları](MODEL_LEADERBOARD.md), [istatistik](MODEL_STABILITY_REPORT.md), [devam komutları](NEXT_SESSION_HANDOFF.md).
+- [Sonuç tabloları](MODEL_LEADERBOARD.md), [istatistik](MODEL_STABILITY_REPORT.md).
 
 ## 14 Aralık 2026 · katalog genişletme
 
