@@ -1,6 +1,6 @@
 # IA-LOCK-17 · 14 Aralık 2026
 
-**Karar — aday reddedildi.** [Ön kayıt](ASTRA_2021_PROTOCOL.md) ve [geliştirme deneyleri](ASTRA_RECURRENCE_RESULTS.md). 2012–2020 Iowa USD geçmişinden 2021 Ocak–Aralık için tek başlangıç. Sonuçlara göre ayar veya yeniden seçim yapılmadı. Aynı kaynağın görülmemiş bir yılı, farklı işletme genellemesi ve %80 dönem istikrarı kanıtlanmadı. Projenin resmi GBP kabul kararı değişmedi.
+**Karar — aday reddedildi.** [Ön kayıt](ASTRA_2021_PROTOCOL.md) ve [geliştirme deneyleri](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_RECURRENCE_RESULTS.md). 2012–2020 Iowa USD geçmişinden 2021 Ocak–Aralık için tek başlangıç. Sonuçlara göre ayar veya yeniden seçim yapılmadı. Aynı kaynağın görülmemiş bir yılı, farklı işletme genellemesi ve %80 dönem istikrarı kanıtlanmadı. Projenin resmi GBP kabul kararı değişmedi.
 
 ## Karşılaştırma
 

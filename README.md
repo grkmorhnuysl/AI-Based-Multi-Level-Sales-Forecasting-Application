@@ -1,11 +1,8 @@
 # Sales Forecasting
 
-[Sunumda kod bul](KOD_REHBERI.md) · [Jüri provası](docs/SUNUM_HIZLI_ERISIM.md) · [Mimari](docs/MIMARI.md) · [Veri akışı](docs/VERI_AKISI.md) · [Modeller](docs/MODELLER.md) · [API](docs/API_REHBERI.md) · [Veritabanı](docs/VERITABANI.md) · [Doğrulama raporu](REFACTORING_RAPORU.md)
+[Kurulum](docs/REPRODUCIBILITY.md) · [Kullanım](docs/USER_GUIDE.md) · [Mimari](docs/MIMARI.md) · [Modeller](docs/MODELLER.md) · [API](docs/API_REHBERI.md) · [Model yönetimi](docs/MODEL_DEPLOYMENT.md)
 
 React arayüzü satışları şirket, ülke, müşteri ve ürün düzeyinde inceler. FastAPI ve worker hizmetleri eğitimle tahmini yürütür. İlk açılışta örnek hesabı seçin veya kayıt olun. Sentetik veri sayfasında bir senaryo seçip adet ve ciro grafiklerini inceleyebilirsiniz. Kaydetme işlemleri için PostgreSQL gerekir.
-
-
-Yapay zekâ tabanlı çok seviyeli satış tahmin sistemi.
 
 ## AutoML ile 12 aylık tahmin
 
@@ -21,11 +18,6 @@ Yirmi adaydan seriye uygun olanlar aynı aylarda sınanır. Genel model
 başarısı veri setine göre değişir. Kısa demoda tek doğrulama başlangıcı
 olduğundan yeni yönteme otomatik terfi verilmez.
 
-- [Kullanım kılavuzu](docs/USER_GUIDE.md) ve [tekrarlanabilir kurulum](docs/REPRODUCIBILITY.md)
-- [Mimari](docs/AUTOML_ARCHITECTURE.md), [modeller ve deney envanteri](docs/AUTOML_MODEL_REGISTRY.md)
-- [Seçim politikası](docs/AUTOML_SELECTION_POLICY.md) ve [doğrulama raporu](docs/AUTOML_VALIDATION_REPORT.md)
-- [Model kaydı, sürüm dönüşü ve izleme](docs/MODEL_DEPLOYMENT.md)
-
 ## Mevcut aşama
 
 React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
@@ -37,12 +29,10 @@ React arayüzü, PostgreSQL, API ve worker ile dört kapsamda kayıtlı
 - backend/: FastAPI ve worker giriş noktalarını içeren ortak Python paketi.
 - frontend/: React + TypeScript arayüzü.
 - docs/contracts/: canonical veri, API, enum ve deney sözleşmeleri.
-- docs/decisions/: K01–K12 kararları ve açık teyitler.
+- docs/decisions/: model değerlendirme politikası.
 - docs/evidence/: doğrulama kayıtları.
 - data/fixtures/: küçük, tamamen sentetik örnekler.
-- scripts/: bağımlılıksız sözleşme kontrolü.
-- docs/GELISTIRME_YOL_HARITASI.md: kaynak planın bu depodaki takip kopyası.
-- docs/STATUS.md: bu çalışma oturumunun durumu.
+- scripts/: sözleşme kontrolleri ve araştırma betikleri.
 
 ## Yerel servisler (Windows PowerShell)
 
@@ -61,9 +51,6 @@ Geliştirme adresi varsayılan olarak `http://localhost:5173`. Üretim derlemesi
 `npm run build` kullan. Worker eğitim ve tahmin kuyruğunu işler.
 `docker compose down` servisleri durdurur, veritabanı ve model
 volume'larını korur.
-
-Önceden hazırlanmış imajlarla çalışma, demo yedeği ve sunum sırası için
-[yerel demo kılavuzuna](docs/DEMO.md) bak.
 
 Uygulama istek logları JSON olarak yazılır. `X-Request-ID` yanıt başlığındaki
 kimlikle API logundaki `request_id` alanı eşleştirilebilir. Log seviyesini
@@ -168,12 +155,6 @@ ondalık basamağı aşan fiyat hazırlamayı durdurur. Hata mesajı kaynak sayf
 satırı içerir. Üretilen dosyalar Git tarafından yok sayılan veri dizinlerinde tutulur.
 Ham veri, modeller ve DB yedekleri Git'e eklenmez. Gerçek müşteri kimlikleri test fixture'larına veya loglara kopyalanmaz.
 
-## GitHub
-
-Depo sınırı bu klasördür; üst klasördeki analiz belgeleri taşınmaz.
-Uzak depo: https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application
-`origin` bu adrese bağlıdır. Uzak depodaki ilk yol haritası commit'i ve kök `GELISTIRME_YOL_HARITASI.md` dosyası birleştirilerek korundu.
-
 ## PostgreSQL migration
 
 Migration komutu sürümleri sırayla uygular ve başarılı sürümleri
@@ -252,7 +233,7 @@ Rapor gözlem, tahmin, origin, ufuk ve bölüm bilgilerini içerir. Satır
 tutarları GBP'nin 1/10.000 biriminde tamsayıdır. MAE ve RMSE GBP olarak
 raporlanır. `test` ve `demo-refit` aşamaları ayrı çalışır ve açık
 `--algorithm` seçimi ister. Bağımsız gerçek veri testi F09 aşamasına
-bırakılmıştır. [Validation sonuçları](docs/evidence/F05.md)
+bırakılmıştır.
 
 ## Kalıcı eğitim ve tahmin işleri
 
@@ -349,12 +330,3 @@ uv run --project backend --locked --extra forecasting python -m app.pooled_exper
 Tahmin satırları gerçek kimlik içerebildiği için raporlar yerel, Git'in
 yok saydığı artifact dizinine yazılır. Test sonucu aynı dizinde bir kez
 kaydedilir.
-
-## Sonraki iş
-
-Yeni geliştirmeleri [Tahmin Doğruluğu Yol Haritası](docs/TAHMIN_DOGRULUGU_YOL_HARITASI.md)
-üzerinden takip et. İlk adım D00 başlangıç ve deney envanteri; ardından
-deney v2, bağımsız veri ve ortak backtest çalışmalarıdır.
-Ekip üyesiyle temiz kurulum ve canlı demo provası kayıtları da yeni planın D09 aşamasında izlenir.
-[Teslim belgeleri](docs/delivery/README.md) · [Demo kılavuzu](docs/DEMO.md)
-Resmi teslim tarihi ve onaylı RAD sürümü için ekip teyidi açık; geçici çalışma hedefi yol haritasındaki Ocak 2027 tarihleridir.

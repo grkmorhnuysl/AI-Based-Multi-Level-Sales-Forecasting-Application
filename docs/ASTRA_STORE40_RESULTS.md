@@ -1,6 +1,6 @@
 # Mağaza ve müşteri trafiği deneyleri · 14 Aralık 2026
 
-Kilts Center for Marketing at the University of Chicago Booth School of Business, [Dominick’s](https://www.chicagobooth.edu/research/kilts/research-data/dominicks), yalnız akademik kullanım. wcer ürün cirosu USD. [Önceki referans](ASTRA_PHASE36_RESULTS.md) own. 194 sabit UPC, her başlangıçta tek seferde 12 tahmin. Önceden görülmüş 29 örtüşen başlangıç, 67.512 tahmin, 52.938 ölçülebilir hücre. WAPE başlangıç ortalaması, bias ve parasal hatalar birleşik hücrelerden. Eksik haftası olan ürün-ayın tutarı bilinmiyor, kayıtlı sıfır korunuyor.
+Kilts Center for Marketing at the University of Chicago Booth School of Business, [Dominick’s](https://www.chicagobooth.edu/research/kilts/research-data/dominicks), yalnız akademik kullanım. wcer ürün cirosu USD. [Önceki referans](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_PHASE36_RESULTS.md) own. 194 sabit UPC, her başlangıçta tek seferde 12 tahmin. Önceden görülmüş 29 örtüşen başlangıç, 67.512 tahmin, 52.938 ölçülebilir hücre. WAPE başlangıç ortalaması, bias ve parasal hatalar birleşik hücrelerden. Eksik haftası olan ürün-ayın tutarı bilinmiyor, kayıtlı sıfır korunuyor.
 
 | Model | WAPE % | Bias % | MAE USD | RMSE USD | ≤ %30 | own karşısında daha düşük mutlak hatalı UPC |
 |---|---:|---:|---:|---:|---:|---:|

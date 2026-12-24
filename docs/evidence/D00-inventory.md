@@ -52,10 +52,10 @@ Tüm Online Retail II ciro deneyleri GBP, M5 deneyleri adet hedefindedir.
 | Deney / kaynak | Kapsam ve ufuk | Seçim / değerlendirme dönemi | D00 statüsü ve sonuç |
 |---|---|---|---|
 | [F09](F09.md), yerel `f09-experiment/{selection,validation,test}.json` | Ülke, ürün, müşteri; sabit origin 6 ay | Validation 2010-12–2011-05; test 2011-06–11 | İlk koşuda kilitli bağımsız test; şimdi tarihsel test. XGBoost üç kapsamda da baseline'ı geçemedi. |
-| [Medyan terfi](forecast-promotion.json) / [açıklama](forecast-promotion.md) | Ürün/müşteri; sabit origin 6 ay | Seçim 2010-12–2011-05; karşılaştırma 2011-06–11 | Tarihsel test; MAE azalması %33,08 / %22,21. Yeni bağımsız başarı değil. |
-| [Shrinkage](seasonal-shrinkage.json) / [açıklama](seasonal-shrinkage.md) | Dört kapsam; origin 2010-11, h=1…6 | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; ürün/müşteri medyan WAPE %75,37 / %82,68. |
-| [Rolling](rolling-revenue.md), yerel `rolling-revenue.json` | Ürün/müşteri ve kohort toplamları; aylık h=1 | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; seçilen tekil aday WAPE %64,76 / %71,32; kalibrasyon ve TSB de denenmiş. |
-| [Recency](recency-revenue.md), yerel `recency-revenue-daily.json` | Ürün/müşteri; aylık h=1, günlük girdiler | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; WAPE %51,65 / %67,18, bias −%32,43 / −%15,03. |
+| [Medyan terfi](forecast-promotion.json) / [açıklama](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/evidence/forecast-promotion.md) | Ürün/müşteri; sabit origin 6 ay | Seçim 2010-12–2011-05; karşılaştırma 2011-06–11 | Tarihsel test; MAE azalması %33,08 / %22,21. Yeni bağımsız başarı değil. |
+| [Shrinkage](seasonal-shrinkage.json) / [açıklama](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/evidence/seasonal-shrinkage.md) | Dört kapsam; origin 2010-11, h=1…6 | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; ürün/müşteri medyan WAPE %75,37 / %82,68. |
+| [Rolling](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/evidence/rolling-revenue.md), yerel `rolling-revenue.json` | Ürün/müşteri ve kohort toplamları; aylık h=1 | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; seçilen tekil aday WAPE %64,76 / %71,32; kalibrasyon ve TSB de denenmiş. |
+| [Recency](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/evidence/recency-revenue.md), yerel `recency-revenue-daily.json` | Ürün/müşteri; aylık h=1, günlük girdiler | Seçim 2010-12–2011-02; kontrol 2011-03–05 | Keşif; WAPE %51,65 / %67,18, bias −%32,43 / −%15,03. |
 | [M5 CA_1](m5-annual-quantity.json), [tüm mağazalar](m5-annual-all-stores.json) / [açıklama](m5-annual-quantity.md) | Ürün adedi; sabit origin 12 ay | Eğitim 2012-12–2013-11; seçim 2013-12–2014-11; test 2014-12–2015-11 | Artık görülmüş tarihsel test; karma aday MAE azalması %11,44 / %7,81. Ciro başarısına taşınamaz. |
 | [F09 demo refit](F09.md) | Ülke/ürün/müşteri; 12 ay demo | Fit 2009-12–2011-11; sonraki 12 ay | Demo; 12 aylık gerçekleşen test kanıtı değil. |
 
@@ -77,8 +77,8 @@ Sahipler eski plandaki rol önerileridir; yeni kişisel taahhüt alınmadı.
 | Resmi teslim tarihi ve RAD sürümü (K01/K02) | Tüm ekip, danışman teyidi | D09.04; resmi teyit kaynağı |
 | Kuruma teslim | Tüm ekip | D09.04; teslim sürümü ve alındı kaydı |
 
-Kaynak: [STATUS](../STATUS.md), [F12](F12.md),
-[eski iş listesi](../GELISTIRME_YOL_HARITASI.md). Eski kutular değiştirilmedi.
+Kaynak: [STATUS](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/STATUS.md), [F12](F12.md),
+[eski iş listesi](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/GELISTIRME_YOL_HARITASI.md). Eski kutular değiştirilmedi.
 
 ## Sonraki iş
 

@@ -27,4 +27,4 @@ flowchart TD
 
 Web isteği ile eğitim farklı süreçlerde yürür. API uzun işlemin kimliğini döndürür. Worker aynı veritabanındaki bekleyen işleri alır. Model dosyalarının bulunduğu alan API ve worker tarafından erişilebilir olmalıdır. Oturumlar ayrı SQLite dosyasındadır.
 
-[Deney dizini](../research/README.md) ve scripts içindeki karşılaştırmalar ayrı çalışır. Bir deneyin raporda görünmesi kullanıcıya açılmış bir yöntem olduğunu göstermez. Canlı adayların kaynağı [NAMES ve inspect_series](../backend/app/automl.py) listesidir.
+[Deney dizini](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/research/README.md) ve scripts içindeki karşılaştırmalar ayrı çalışır. Bir deneyin raporda görünmesi kullanıcıya açılmış bir yöntem olduğunu göstermez. Canlı adayların kaynağı [NAMES ve inspect_series](../backend/app/automl.py) listesidir.

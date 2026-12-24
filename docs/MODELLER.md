@@ -51,7 +51,7 @@ Başlangıç düzeyi ilk değer, eğilim sıfırdır. L yeni düzey, B yeni eği
 
 ## Diğer tahmin akışları
 
-[Sentetik karşılaştırma](../backend/app/synthetic.py) on yöntemi son yılda adet ve ciro için ayrı ölçer. [Ay içi ciro](../backend/app/day21_revenue.py) takvim planı ile gerçekleşeni birleştirir. day21_calendar_v1 kalan bütçeyi takvimden alır. day21_tempo_v1, early_tempo_v1 ve daily_tempo_v1 beklenen satış pozitifse hız oranını 0,3–1,7 aralığına sınırlar ve farkın yarısını bütçeye uygular. Erken yöntem 17. gün, diğerlerinin varsayılanı 21. gündür. Araştırma komutları ve deney raporları için [dizin](ARASTIRMA_DIZINI.md).
+[Sentetik karşılaştırma](../backend/app/synthetic.py) on yöntemi son yılda adet ve ciro için ayrı ölçer. [Ay içi ciro](../backend/app/day21_revenue.py) takvim planı ile gerçekleşeni birleştirir. day21_calendar_v1 kalan bütçeyi takvimden alır. day21_tempo_v1, early_tempo_v1 ve daily_tempo_v1 beklenen satış pozitifse hız oranını 0,3–1,7 aralığına sınırlar ve farkın yarısını bütçeye uygular. Erken yöntem 17. gün, diğerlerinin varsayılanı 21. gündür. Araştırma komutları ve deney raporları için [dizin](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ARASTIRMA_DIZINI.md).
 
 ## Deney kodunu canlı yöntemlerden ayırma
 

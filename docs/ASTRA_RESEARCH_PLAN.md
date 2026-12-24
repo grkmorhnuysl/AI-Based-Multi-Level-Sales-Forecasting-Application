@@ -1,6 +1,6 @@
 # ASTRA araştırma protokolü · 13 Aralık 2026
 
-Git tabanı 95d89ca ve yereldeki cereal_stability dahil kaydedilmemiş çalışmalar. [Envanter](ASTRA_INVENTORY.md), [literatür](ASTRA_LITERATURE.md), [denetim](DATA_LEAKAGE_AUDIT.md). Uygulamadan ayrı araştırma. İlk koşudan önce sabitlendi.
+Git tabanı 95d89ca ve yereldeki cereal_stability dahil kaydedilmemiş çalışmalar. [Envanter](ASTRA_INVENTORY.md), [literatür](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_LITERATURE.md), [denetim](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/DATA_LEAKAGE_AUDIT.md). Uygulamadan ayrı araştırma. İlk koşudan önce sabitlendi.
 
 ## CER-DIST-01 · USD
 
@@ -19,11 +19,11 @@ Her adayda eşit başlangıç ortalaması WAPE ≤ %30, havuz mutlak bias ≤ %1
 
 Araştırma segmentleri (D03 kararı açık) son 52 takvim haftasında kayıtlı ciroya göre ilk %20 ve bilinen haftaların en az yarısında satışsız olanlar. Yaprak ormanları 48 paralel ağaç, derinlik 6, örnek ve düğüm özellik payı 0,75, en az 40 ağırlık. Doğrudan model derinlik 3, 60 tur, öğrenme 0,06. Aynı kohortla çalışılır.
 
-## [GBP-BULK-09 ve DC-OPEN-10](ASTRA_BULK_RESULTS.md) · 14 Aralık 2026
+## [GBP-BULK-09 ve DC-OPEN-10](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_BULK_RESULTS.md) · 14 Aralık 2026
 
 Büyük fatura ve açık sipariş hipotezleri tamamlandı. Kapsam değişimini gerçek satışsızlıktan ayıracak tarihli ürün kataloğu ve ileri teslimat kayıtlarını araştır.
 
-## [Iowa 12–16 · 14 Aralık 2026](ASTRA_RECURRENCE_RESULTS.md)
+## [Iowa 12–16 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_RECURRENCE_RESULTS.md)
 
 Günlük tempo, göreli pay, sıçrama tutarlılığı ve aralıklar sınandı. Yeni öncelik önceden duyurulmuş fiyat ve dağıtım bilgisi. Aynı dönem üzerinde katsayı arama.
 
@@ -31,19 +31,19 @@ Günlük tempo, göreli pay, sıçrama tutarlılığı ve aralıklar sınandı. 
 
 2021 değerlendirmesi kapandı. 2022+ açılmadan önce yalnız 2012–2020 içinde yıllık ürün toplamı ve aylık dağılım hatalarını ayrı karşılaştır.
 
-## [Iowa 18–20 · 14 Aralık 2026](ASTRA_ANNUAL_RESULTS.md)
+## [Iowa 18–20 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_ANNUAL_RESULTS.md)
 
 Yıllık pay, adet ve fiyat ayrımı ile başlangıç ayına duyarlılık incelendi. Yeni dağıtım verisi olmadan fiyat ortalaması ayarlama.
 
-## [Iowa 21–22 · 14 Aralık 2026](ASTRA_ADOPTION_RESULTS.md)
+## [Iowa 21–22 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_ADOPTION_RESULTS.md)
 
 Yeni kodlara özel iki deney tamamlandı. Düzenli ürünlerde mağaza bazlı zamanlamanın katkısını önceki tekrar özelliklerinden ayrı sınamak öncelikli.
 
-## [Iowa 23–25 · 14 Aralık 2026](ASTRA_PULSE_RESULTS.md)
+## [Iowa 23–25 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_PULSE_RESULTS.md)
 
 Aylık katsayı sınırı ölçüldü. Tedarikçi duyurularının sipariş öncesinde erişilebilir olduğunu doğrulamadan yeni girdi yapma.
 
-## [Iowa 26–27 · 14 Aralık 2026](ASTRA_QUANTITY_RESULTS.md)
+## [Iowa 26–27 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_QUANTITY_RESULTS.md)
 
 IA-26/27 sonrasında yıllık toplam bias ve yüksek hacimde kare hata ayrı izlenmeli. Aynı dönemlerde elle ürün eşiği ayarlama.
 
@@ -51,21 +51,21 @@ IA-26/27 sonrasında yıllık toplam bias ve yüksek hacimde kare hata ayrı izl
 
 Aynı üç GBP tahmininin karışımı %30 için yetersiz. Öncelik uzun SKU geçmişi, önceden bilinen sipariş ve kampanya kayıtları. MMO ayrı piyasa.
 
-[Deneyler 28–30](ASTRA_VARIANCE_RESULTS.md) · [UK MMO veri ve sonuçları](ASTRA_MMO_RESULTS.md)
+[Deneyler 28–30](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_VARIANCE_RESULTS.md) · [UK MMO veri ve sonuçları](ASTRA_MMO_RESULTS.md)
 
-## [CER-PLAN-31 ve CER-CYCLE-32 · 14 Aralık 2026](ASTRA_PLAN_RESULTS.md)
+## [CER-PLAN-31 ve CER-CYCLE-32 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_PLAN_RESULTS.md)
 
 Geçmiş senaryo %33,47, 52 haftalık takvim %32,32 WAPE. İki aday elendi. %27,93 yalnız gerçekleşmiş fiyat ve kampanya tanısıdır. Sonraki araştırma için tahmin öncesi tarihli plan verisi aranmalı. MMO 2025 ve Iowa 2022+ kapalı.
 
-## [CER-RIVAL-33, CER-CHOICE-34 ve CER-TIMING-35 · 14 Aralık 2026](ASTRA_RIVAL_RESULTS.md)
+## [CER-RIVAL-33, CER-CHOICE-34 ve CER-TIMING-35 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_RIVAL_RESULTS.md)
 
 Rakipli %32,129, rakipsiz %32,127 WAPE. İkisi de 0/29 geçiş. Aynı beş tahmini konveks birleştirmede en iyi olası ortalama %30,986. Gerçek sıçrama zamanı ile %23,955 yalnız tanı. Sıradaki araştırma için tahmin öncesi kayıtlı plan ve sipariş sinyallerine öncelik ver. GBP varsayılanı korundu.
 
-## [CER-PHASE-36, CER-ALERT-37 ve CER-SIZE-38 · 14 Aralık 2026](ASTRA_PHASE36_RESULTS.md)
+## [CER-PHASE-36, CER-ALERT-37 ve CER-SIZE-38 · 14 Aralık 2026](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_PHASE36_RESULTS.md)
 
 Ürün döngüleriyle %31,992 WAPE, −%11,20 birleşik bias, 0/29 geçiş. %1 yanlış alarm sınırındaki sıralama tanısında %8,35 duyarlılık. Tutar modeline ek fayda görülmedi. Dış doğrulama yok. Sıradaki hipotez geçmişte kapanmış tahminlerle parasal kayıp farkı öğrenimi. GBP varsayılanı korundu.
 
-[CER-COST-39](ASTRA_PHASE36_RESULTS.md) kapanmış geçmişin bulunduğu 17 başlangıçta değişiklik yapmadı. Ek kazanç yok. 151 test geçti.
+[CER-COST-39](https://github.com/grkmorhnuysl/AI-Based-Multi-Level-Sales-Forecasting-Application/blob/33381e36738f4377fdcaf1cdbcb6a56db3b53175/docs/ASTRA_PHASE36_RESULTS.md) kapanmış geçmişin bulunduğu 17 başlangıçta değişiklik yapmadı. Ek kazanç yok. 151 test geçti.
 
 ## [CER-STORE-40, CER-TRAFFIC-41 ve CER-FOOTPRINT-42 · 14 Aralık 2026](ASTRA_STORE40_RESULTS.md)
 
