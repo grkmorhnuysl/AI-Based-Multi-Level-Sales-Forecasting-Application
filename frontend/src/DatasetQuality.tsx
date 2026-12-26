@@ -8,6 +8,9 @@ type Quality = {
     entity: string | null; retrain: boolean; metrics: { wape_percent: number | null } }[];
 };
 
+// BÖLÜM | VERİ KALİTESİ
+// Eksik müşteri ve ülke oranlarını gösterir.
+// Yeni satışlar varsa önceki tahminlerin hata oranını da raporlar.
 export function DatasetQuality({ datasetId }: { datasetId: string }) {
   const result = useQuery<Quality>("/datasets/" + encodeURIComponent(datasetId) + "/quality");
   const q = result?.data;

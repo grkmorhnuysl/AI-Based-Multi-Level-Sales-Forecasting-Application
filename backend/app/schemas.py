@@ -17,6 +17,9 @@ class ModelParameters(BaseModel):
 
 
 # method eski deney yolunu, mode AutoML yolunu seçer. İkisini birden servis reddeder.
+# BÖLÜM | EĞİTİM FORMU
+# FastAPI eğitimden önce veri seti kimliğini, kapsamı ve yöntem alanlarını doğrular.
+# Bu istek yalnızca ciro hedefini kabul eder.
 class TrainingRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset_id: UUID
@@ -31,6 +34,9 @@ class TrainingRequest(BaseModel):
     force: bool = False
 
 
+# BÖLÜM | TAHMİN FORMU
+# Tahmin için veri seti, model kimliği, kapsam, hedef ve başlangıç tarihi gerekir.
+# FastAPI, beklenmeyen alanları kuyruğa ulaşmadan reddeder.
 class ForecastRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     dataset_id: UUID

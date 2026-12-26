@@ -117,6 +117,9 @@ def _value(total, coverage, target):
     return format(total or Decimal(0), ".4f" if target == "revenue" else ".0f")
 
 
+# BÖLÜM | SATIŞ GEÇMİŞİ
+# Satışları ay bazında toplar.
+# Tam bir ayda satış yoksa sıfır döndürür, eksik bir ayda kayıt yoksa değeri bilinmiyor olarak bırakır.
 def monthly_history(connection, dataset_id, scope, target, entity_id, unknown, start, end):
     validate_selection(scope, target, entity_id, unknown)
     if start >= end:
@@ -147,6 +150,9 @@ def monthly_history(connection, dataset_id, scope, target, entity_id, unknown, s
     return {"target": target, "currency": currency, "points": points}
 
 
+# BÖLÜM | VERİ YETERLİLİĞİ
+# Eğitim tarihine kadar tam ayları ve satış görülen ayları ayrı sayar.
+# Asgari sayılara ulaşılamazsa hangi koşulun eksik olduğunu bildirir.
 def monthly_eligibility(connection, dataset_id, scope, target, entity_id, cutoff):
     validate_selection(scope, target, entity_id)
     coverage, _ = _dataset(connection, dataset_id)

@@ -72,6 +72,9 @@ function RevenueForm({ dataset, initialMonth }: { dataset: string; initialMonth:
   const [pending, setPending] = useState(false);
   const template = `month,product,forecast_units\n${month || "2011-11"},URUN-001,1000000\n`;
 
+  // BÖLÜM | AY İÇİ CİRO TAHMİNİ
+  // Satışlar onaylanınca ay başı tahmin dosyasını ve form seçimlerini main.py içindeki
+  // day21_revenue işlemine gönderir. Güncellenen tahmini ekrana alır.
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!salesConfirmed) return;

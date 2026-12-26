@@ -46,6 +46,9 @@ export function Forecast() {
   return <ForecastPage key={id ?? params.toString()} id={id} params={params} />;
 }
 
+// BÖLÜM | KAYITLI TAHMİNLER
+// ForecastHistory, seçili veri setinin tamamlanan tahminlerini listeler.
+// İş kimliği biliniyorsa /forecast/:id ile doğrudan açılır.
 export function SavedForecastsPage() {
   const [params] = useSearchParams();
   const active = useActiveDataset();
@@ -59,6 +62,9 @@ export function SavedForecastsPage() {
   </Page>;
 }
 
+// BÖLÜM | SATIŞ TAHMİNİ
+// AutoML için başlangıcı eğitimin bittiği aydan sonraki aya sabitler.
+// Adreste iş kimliği varsa mevcut tahmini sorgular.
 function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) {
   const active = useActiveDataset();
   const navigate = useNavigate();
@@ -78,6 +84,9 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
     setModel(value);
     setYear(null);
   }
+  // BÖLÜM | SATIŞ TAHMİNİ
+  // Modeli, satış kapsamını ve başlangıç tarihini /forecast-runs adresine gönderir.
+  // Dönen iş kimliğiyle sonuç ekranını açar.
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const fields = new FormData(event.currentTarget);
@@ -131,6 +140,9 @@ function ForecastPage({ id, params }: { id?: string; params: URLSearchParams }) 
   </Page>;
 }
 
+// BÖLÜM | TAHMİN SONUCU
+// İş sürerken durumunu gösterir.
+// Tahmin hazır olunca kullanılan yöntemi ve aylık sonuçları aynı ekranda sunar.
 function ForecastResult({ result }: { result: ForecastRun }) {
   const algorithm = result.provenance?.algorithm;
   const method = algorithm && Object.hasOwn(forecastMethods, algorithm) ? forecastMethods[algorithm] : null;
@@ -171,6 +183,9 @@ function ForecastResult({ result }: { result: ForecastRun }) {
   </div>;
 }
 
+// BÖLÜM | TAHMİN KARŞILAŞTIRMASI
+// 12 aylık tahmini toplar.
+// Büyüme oranını yalnızca önceki yılın tüm ayları tam ve toplam satış sıfırdan büyükse hesaplar.
 function ForecastComparison({ result, points }: { result: ForecastRun; points: NonNullable<ForecastRun["points"]> }) {
   const fiscalYear = Number(result.fiscal_start.slice(0, 4));
   const start = fiscalYear > 1 ? String(fiscalYear - 1).padStart(4, "0") + result.fiscal_start.slice(4) : result.fiscal_start;

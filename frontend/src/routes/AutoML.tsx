@@ -43,6 +43,9 @@ const num = (v?: Metric, suffix = "") => typeof v === "number" ? fmt.format(v) +
 const pct = (v?: Metric) => num(v, "%");
 
 /** Formdaki mod ve varsa algoritma parametresini TrainingRequest alanlarına dönüştürür. */
+// BÖLÜM | MODEL SEÇİMİ
+// Eğitim modunu isteğe ekler. Manuel seçimde algoritmayı, basit üstel düzeltmede (SES) güncel
+// verinin ağırlığı olan alfa değerini gönderir.
 export function trainingOptions(mode: string, form: FormData) {
   if (!mode) return {};
   const algorithm = form.get("algorithm");
@@ -114,6 +117,9 @@ function Versions({ models }: { models: Saved[] }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [active, setActive] = useState(models.find(m => m.active)?.id);
+  // BÖLÜM | MODEL ETKİNLEŞTİRME
+  // Kullanıcı onay verince model kimliğini /models/{id}/activate adresine gönderir.
+  // Ekranı sunucunun döndürdüğü etkin sürümle günceller.
   async function activate(id: string) {
     if (!window.confirm("Seçilen sürüm bu seri için etkinleştirilsin mi? Önceki tahminler korunur.")) return;
     setBusy(true);
@@ -149,6 +155,9 @@ function Bars({ title, data, suffix = "" }: { title: string; data: Bar[]; suffix
   </figure>;
 }
 
+// BÖLÜM | MODEL BAŞARISI
+// Her doğrulama döneminde model yalnızca o tarihe kadarki veriyi görür.
+// WAPE değerlerinin standart sapması, hatanın dönemden döneme ne kadar değiştiğini gösterir.
 function Diagnostics({ result }: { result: Result }) {
   const folds = result.folds ?? [];
   const [index, setIndex] = useState(folds.length - 1);
@@ -208,6 +217,9 @@ function ErrorBand({ band }: { band: NonNullable<AutoReport["uncertainty"]> }) {
 
 const columns = ["Model adı", "WAPE", "MAE", "RMSE", "Bias", "Süre", "Durum"];
 /** En iyi ölçüm ile üretime önerilen aday farklı olabilir. Sunucu gerekçelerini koru. */
+// BÖLÜM | MODEL KARŞILAŞTIRMA
+// automl.py içindeki rank_candidates, en düşük WAPE’li adayı winner olarak döndürür.
+// recommended ise tüm güvenilirlik kontrollerini geçenler arasındaki en düşük WAPE’li adaydır.
 export function Comparison({ report: r, dataset, scope, entity }: {
   report: AutoReport; dataset: string; scope: string; entity: string;
 }) {

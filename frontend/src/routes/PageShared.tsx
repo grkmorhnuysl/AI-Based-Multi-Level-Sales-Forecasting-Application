@@ -52,6 +52,9 @@ export function Status({ run }: { run: Run }) {
   </>;
 }
 
+// BÖLÜM | İŞLEM DURUMU
+// İşlem başlarken busy değerini açar ve eski hatayı temizler.
+// İşlem hata verse bile finally ile bekleme durumunu sonlandırır.
 export function useAction<T>() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<Error | null>(null);

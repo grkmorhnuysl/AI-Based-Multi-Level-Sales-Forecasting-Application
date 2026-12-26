@@ -39,6 +39,18 @@ F09_SELECTION = json.loads(files("app").joinpath("f09-selection.json").read_byte
 F09_EVALUATION = json.loads(files("app").joinpath("f09-evaluation.json").read_bytes())
 
 
+def _f09_records():
+    records = {F09_SELECTION["identity"]["canonical_sha256"]: (F09_SELECTION, F09_EVALUATION)}
+    original = json.loads(files("app").joinpath("f09-original-selection.json").read_bytes())
+    evaluation = json.loads(files("app").joinpath("f09-original-evaluation.json").read_bytes())
+    records[original["identity"]["canonical_sha256"]] = (original, evaluation)
+    return records
+
+
+# Keep pre-correction models tied to the evaluation of their own ledger.
+F09_RECORDS = _f09_records()
+
+
 class ArtifactError(ValueError):
     pass
 
@@ -55,16 +67,16 @@ def dataset_training_contract(connection, dataset_id, version):
         raise SeriesError(404, "NotFound", "Dataset not found")
     try:
         adapted = dataset_contract(version, dataset[1])
-        if (
-            dataset[0] == F09_SELECTION["identity"]["canonical_sha256"]
-            and adapted["demo_fit"] == original["demo_fit"]
-        ):
+        if dataset[0] in F09_RECORDS and adapted["demo_fit"] == original["demo_fit"]:
             return dataset[0], original
         return dataset[0], adapted
     except ValueError as error:
         raise SeriesError(422, "InsufficientHistory", str(error)) from error
 
 
+# BÖLÜM | MODEL EĞİTİMİ
+# Klasik deney için eğitim dönemlerini ve seçilen yöntemi kontrol eder.
+# İşi veritabanına yazar, takip için kimliğini ve durumunu döndürür.
 def enqueue_training(
     connection, dataset_id, scope, target, entity_id, method=None, *, experiment_version="1"
 ):
@@ -100,6 +112,9 @@ def enqueue_training(
     return {"id": row[0], "status": row[1]}
 
 
+# BÖLÜM | SATIŞ TAHMİNİ
+# Modelin veri seti, kapsam, hedef ve seçilen kayıtla eşleşmesini kontrol eder.
+# Başlangıç ayı ve tahmin süresi de uygunsa işi sıraya alır.
 def enqueue_forecast(
     connection, dataset_id, model_id, fiscal_start, max_horizon, scope, target, entity_id
 ):
@@ -211,6 +226,9 @@ def _publish_artifact(root: Path, claim: Claim, model: Baseline, validation: dic
 
 
 # Dosya özetini ve model biçimini denetle. Uyuşmayan bir sürümden tahmin üretme.
+# BÖLÜM | MODEL DOSYASI
+# Dosyanın SHA-256 özetini kayıtlı değerle karşılaştırır.
+# Özet, algoritma veya eğitim bitişi uyuşmazsa modeli reddeder.
 def load_artifact(
     root: Path, filename, digest, algorithm, fit_end, *, experimental_identity=None, automl=False
 ):
@@ -267,14 +285,16 @@ def reconcile_artifacts(connection, root: Path):
 
 
 def locked_selection(dataset_hash, experiment, scope, target):
-    identity = F09_SELECTION["identity"]
+    if dataset_hash not in F09_RECORDS:
+        return None
+    selection, _ = F09_RECORDS[dataset_hash]
+    identity = selection["identity"]
     if (
         target == "revenue"
-        and dataset_hash == identity["canonical_sha256"]
         and experiment == EXPERIMENT
         and hashlib.sha256(EXPERIMENT_BYTES).hexdigest() == identity["experiment_sha256"]
     ):
-        return F09_SELECTION["scopes"].get(scope)
+        return selection["scopes"].get(scope)
     return None
 
 
@@ -314,7 +334,7 @@ def read_model_evaluation(connection, model_id):
         pooled = {
             "cutoff": experiment["eligibility"]["cohort_cutoff"],
             "selection": lock,
-            "partitions": F09_EVALUATION[model["scope"]],
+            "partitions": F09_RECORDS[dataset_hash][1][model["scope"]],
         }
     return {
         **model,
@@ -336,6 +356,9 @@ def read_model_evaluation(connection, model_id):
 
 # İşin deney sürümüne göre eğitim yolunu seç. Kayıtla dosya arasındaki bağ sonraki tahminde
 # doğrulanır.
+# BÖLÜM | MODEL EĞİTİMİ
+# Worker, deney sürümüne göre eğitim yolunu seçer.
+# AutoML’de train_automl modeli ve ölçümleri kaydeder, ardından 12 aylık tahmini sıraya alır.
 def train(connect, claim: Claim, root: Path):
     with connect() as connection:
         dataset_id, scope, target, entity_id, experiment, dataset_hash = connection.execute(
@@ -389,7 +412,7 @@ def train(connect, claim: Claim, root: Path):
         selection_reason = locked["reason"]
         validation["pooled_selection"] = {
             **locked,
-            "validation_sha256": F09_SELECTION["validation_sha256"],
+            "validation_sha256": F09_RECORDS[dataset_hash][0]["validation_sha256"],
         }
     fit = experiment["demo_fit"]
     training = covered_series(observations, complete, fit["start"], fit["end"])
@@ -448,6 +471,9 @@ def train(connect, claim: Claim, root: Path):
 
 
 # Kayıtlı modeli yeniden aç. Üretilen aylık noktalar ancak iş hâlâ bu işçiye aitse yayımlanır.
+# BÖLÜM | SATIŞ TAHMİNİ
+# Kaydedilen modeli yükler ve model.forecast ile aylık değerleri üretir.
+# İstenen dönemi ayırıp complete_forecast ile kaydeder.
 def forecast(connect, claim: Claim, root: Path):
     with connect() as connection:
         row = connection.execute(

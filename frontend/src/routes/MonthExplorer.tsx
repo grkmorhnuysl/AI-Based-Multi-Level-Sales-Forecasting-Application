@@ -9,6 +9,9 @@ import "./months.css";
 
 type DemoRun = Run & { forecast_id?: string; progress?: {completed:number;total:number} };
 
+// BÖLÜM | DEMO BAŞLATMA
+// Hazır demo verisini seçer ve eğitimi başlatır.
+// Eğitim kaydına forecast_id eklenince ilgili tahmin ekranına geçer.
 export function DemoLaunch() {
   const navigate = useNavigate();
   const { selectDataset } = useActiveDataset();
@@ -65,6 +68,9 @@ const percent = new Intl.NumberFormat("tr-TR",{style:"percent", maximumFractionD
 const money = (v?:number|null) => v == null ? "—" : gbp.format(v);
 const pct = (v?:number|null) => v == null ? "—" : percent.format(v/100);
 
+// BÖLÜM | AYLIK SATIŞ İNCELEME
+// Doğrulamada tahmini aynı ayın gerçekleşen satışıyla karşılaştırır.
+// Gelecek aylar için varsa önceki yılın aynı ayını gösterir.
 export function MonthExplorer({modelId,points,history}:{
   modelId:string; points:Point[]; history:Map<string,Actual>;
 }) {

@@ -41,6 +41,9 @@ OWNED = sql.SQL(
 
 
 # İki işçinin aynı işi almasını satır kilidiyle önle.
+# BÖLÜM | İŞ KUYRUĞU
+# Bekleyen en eski uygun işi seçer.
+# SKIP LOCKED başka bir worker’ın kilitlediği satırı atlayarak aynı işin iki kez alınmasını önler.
 def claim_next(connection: Connection, queue: Queue, worker_id: UUID, lease: timedelta):
     if connection.info.transaction_status != TransactionStatus.IDLE:
         raise ValueError(
@@ -123,6 +126,9 @@ def expire_runs(connection: Connection, queue: Queue) -> int:
 
 
 # Noktalar ve tamamlanma durumu aynı işlemde yazılır.
+# BÖLÜM | TAHMİN KAYDI
+# İşin hâlâ bu worker’a ait olduğunu kontrol eder.
+# Aylık değerleri ve tamamlandı bilgisini tek işlemde kaydederek yarım kayıt oluşmasını önler.
 def complete_forecast(
     connection: Connection,
     claim: Claim,

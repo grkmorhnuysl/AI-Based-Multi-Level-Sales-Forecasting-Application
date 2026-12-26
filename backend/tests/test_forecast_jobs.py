@@ -64,6 +64,22 @@ def test_f09_selection_requires_matching_dataset_scope_target_and_experiment():
     assert locked_selection(digest, {**EXPERIMENT, "version": "2"}, "country", "revenue") is None
 
 
+def test_f09_preserves_each_ledger_and_its_validation_results():
+    from app.forecast_jobs import F09_RECORDS
+
+    assert len(F09_RECORDS) == 2
+    for digest, (selection, evaluation) in F09_RECORDS.items():
+        assert (
+            locked_selection(digest, EXPERIMENT, "country", "revenue")
+            == selection["scopes"]["country"]
+        )
+        for result in evaluation.values():
+            assert result["validation"]["source_sha256"] == selection["validation_sha256"]
+        expected = 6319.21 if selection is F09_SELECTION else 9572.32
+        metrics = evaluation["country"]["validation"]["metrics"]["seasonal_naive"]
+        assert round(metrics["mae_gbp"], 2) == expected
+
+
 def test_company_training_forecast_and_model_integrity(
     client, database, connect_to_test_schema, tmp_path, monkeypatch, caplog
 ):

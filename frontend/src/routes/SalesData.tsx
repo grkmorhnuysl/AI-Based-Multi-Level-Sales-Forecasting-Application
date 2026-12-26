@@ -24,6 +24,9 @@ const readyDatasets = [
   { id: "online-retail-ii", name: "Online Retail II", description: "Gerçek mağaza satışlarını incele. İlk açılış biraz sürebilir.", action: "Gerçek satışları aç" },
 ] as const;
 
+// BÖLÜM | HAZIR VERİ SETLERİ
+// /datasets/ready ile kullanılabilir örnekleri alır.
+// Seçilen örneğin kimliği, sonraki ekranların aynı veriyi kullanmasını sağlar.
 export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void }) {
   const query = useQuery<{ items: string[] }>("/datasets/ready");
   const action = useAction<{ dataset_id: string }>();
@@ -66,6 +69,9 @@ export function ReadyDatasets({ onOpen }: { onOpen?: (datasetId: string) => void
   </section>;
 }
 
+// BÖLÜM | ANA SAYFA
+// Ana adreste veri kaynağı seçilir.
+// Kullanıcı hazır örnek açabilir, sentetik veri üretebilir veya kendi CSV dosyasını yükleyebilir.
 export function Overview() {
   return <Page title="Hangi satış verisiyle başlayalım?">
     <p className="page-intro">Bir veri seti seç. Geçmiş satışları gördükten sonra gelecek 12 ay için tahmin oluşturabilirsin.</p>
@@ -83,6 +89,9 @@ export function Upload() {
   const { selectDataset } = useActiveDataset();
   const action = useAction<ImportResult>();
   const [result, setResult] = useState<ImportResult | null>(null);
+  // BÖLÜM | CSV YÜKLEME
+  // CSV dosyasını ve veri açıklamasını aynı formda upload_dataset işlemine gönderir.
+  // Başarılıysa dönen kimliği etkin veri seti olarak seçer.
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setResult(null);
@@ -127,6 +136,9 @@ function historyUrl(id: string) {
   return "/history?dataset=" + encodeURIComponent(id);
 }
 
+// BÖLÜM | SATIŞ GEÇMİŞİ
+// Seçilen veri setini kimliğiyle getirir.
+// Tarih aralığı ve kapsama göre /sales adresinden aylık satışları sorgular.
 export function History() {
   const [params, setParams] = useSearchParams();
   const active = useActiveDataset();

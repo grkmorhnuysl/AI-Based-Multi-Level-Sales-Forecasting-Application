@@ -3,6 +3,9 @@ import os
 from dataclasses import dataclass, field
 
 
+# BÖLÜM | UYGULAMA AYARLARI
+# PostgreSQL ayarlarını ve tahminin kaç ay ileri gidebileceğini ortam değişkenlerinden okur.
+# Üst sınır 12 aydan küçükse ayarı reddeder.
 @dataclass(frozen=True)
 class Settings:
     db_host: str

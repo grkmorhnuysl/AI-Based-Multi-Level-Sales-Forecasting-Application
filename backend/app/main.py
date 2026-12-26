@@ -49,6 +49,9 @@ logger = logging.getLogger(__name__)
 
 
 # Sağlık ve kimlik uçları herkese açık. Kalan uçlarda oturumu sunucuda doğrula.
+# BÖLÜM | OTURUM KONTROLÜ
+# Hesap ve sağlık kontrolleri dışındaki isteklerde accounts.current ile oturumu doğrular.
+# Geçerli oturum yoksa 401 döndürür.
 def require_session(request: Request):
     if request.url.path.startswith(("/api/v1/auth/", "/api/v1/health/")):
         return
@@ -63,6 +66,9 @@ app.include_router(accounts.router)
 register_iowa_research(app)
 
 
+# BÖLÜM | YAPAY VERİ
+# Lab.tsx ayarlarını synthetic.preview işlevine iletir.
+# Adet, ciro ve son 12 ayın hata ölçümlerini veritabanına yazmadan döndürür.
 @app.post("/api/v1/synthetic")
 def simulate(scenario: synthetic.Scenario):
     return synthetic.preview(scenario)
@@ -144,6 +150,9 @@ def liveness():
     return {"status": "alive"}
 
 
+# BÖLÜM | VERİTABANI BAĞLANTISI
+# Uygulama ayarlarıyla PostgreSQL bağlantısı açar.
+# Satışlar ve tahmin işleri burada tutulur, hesap oturumları için accounts.py SQLite kullanır.
 def open_database():
     return psycopg.connect(
         host=settings.db_host,
@@ -183,6 +192,9 @@ def analyze_import(dataset_id):
         logger.warning("dataset_profile_unavailable")
 
 
+# BÖLÜM | CSV YÜKLEME
+# CSV ve veri açıklamasını dataset_import.py içindeki import_csv ile işler.
+# Başarılı yüklemede veri analizini arka planda başlatır.
 @app.post(
     "/api/v1/datasets/import",
     status_code=201,
@@ -220,6 +232,9 @@ def list_ready_datasets():
     return {"items": [item.id for item in available_datasets(data_root())]}
 
 
+# BÖLÜM | HAZIR VERİ SETLERİ
+# Seçilen örnek daha önce yüklendiyse kimliğini döndürür.
+# Yeni örneği içe aktarır ve arayüze kullanacağı veri seti kimliğini verir.
 @app.post("/api/v1/datasets/ready/{key}")
 def select_ready_dataset(request: Request, key: str, background: BackgroundTasks):
     root = data_root()
@@ -250,6 +265,9 @@ def read_import_attempt(attempt_id: UUID):
     return summary
 
 
+# BÖLÜM | AY İÇİ CİRO TAHMİNİ
+# Ay başı tahmin dosyasını seçilen ay için okur. estimate, ay içindeki satışları ve seçilen
+# yöntemi kullanarak ay sonu cirosunu günceller.
 @app.post("/api/v1/datasets/{dataset_id}/day21-revenue")
 def day21_revenue(
     request: Request,
@@ -279,6 +297,9 @@ def day21_revenue(
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+# BÖLÜM | SATIŞ GEÇMİŞİ
+# Veri seti, tarih aralığı ve kapsamı monthly_history işlevine iletir.
+# Arayüz her ayın satış değerini ve verinin tamlık durumunu alır.
 @app.get("/api/v1/datasets/{dataset_id}/sales")
 def dataset_sales(
     request: Request,
@@ -337,6 +358,9 @@ def dataset_series_coverage(request: Request, dataset_id: UUID, scope: str, cuto
 register_monitor(app, lambda: open_database())
 
 
+# BÖLÜM | MODEL SEÇİMİ
+# automl_store.preview, seçilen satış geçmişini inceler.
+# Eğitim başlamadan uygun yöntemleri ve önceki model sürümlerini arayüze bildirir.
 @app.get("/api/v1/automl")
 def automl_preview(
     request: Request,
@@ -354,6 +378,9 @@ def automl_preview(
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+# BÖLÜM | MODEL ETKİNLEŞTİRME
+# automl_store.activate önce model dosyasını doğrular.
+# Seçilen seri için eski sürümü pasifleştirip yeni sürümü etkinleştirir ve kimliğini döndürür.
 @app.post("/api/v1/models/{model_id}/activate")
 def activate_model(request: Request, model_id: UUID):
     try:
@@ -381,6 +408,9 @@ def experiment_contract(request: Request, version: str, dataset_id: UUID | None 
         raise HTTPException(status_code=404, detail=str(error)) from error
 
 
+# BÖLÜM | MODEL EĞİTİMİ
+# training.py içindeki submit_training, Training.tsx’ten gelen eğitim talebini sıraya alır.
+# HTTP 202 talebin kabul edildiğini bildirir. Arayüz, dönen iş kimliğiyle eğitimi takip eder.
 @app.post("/api/v1/training-runs", status_code=202)
 def create_training_run(request: Request, body: TrainingRequest):
     try:
@@ -393,6 +423,9 @@ def create_training_run(request: Request, body: TrainingRequest):
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+# BÖLÜM | SATIŞ TAHMİNİ
+# Forecast.tsx seçimlerini enqueue_forecast ile doğrulayıp sıraya alır.
+# 202 yanıtındaki iş kimliğiyle arayüz daha sonra sonucu sorgular.
 @app.post("/api/v1/forecast-runs", status_code=202)
 def create_forecast_run(request: Request, body: ForecastRequest):
     try:
@@ -425,11 +458,17 @@ def run_details(queue: Queue, run_id: UUID):
     return result
 
 
+# BÖLÜM | EĞİTİM DURUMU
+# Training.tsx, run_id ile eğitim kaydını sorgular. run_details mevcut durumu döndürür, bu
+# kimlikte bir iş yoksa 404 verir.
 @app.get("/api/v1/training-runs/{run_id}")
 def training_details(run_id: UUID):
     return run_details(Queue.TRAINING, run_id)
 
 
+# BÖLÜM | MODEL BAŞARISI
+# Model kimliğiyle kayıtlı değerlendirmeyi okur.
+# Evaluation.tsx, bu sonuçlarla yöntemlerin geçmiş satışları ne kadar iyi tahmin ettiğini gösterir.
 @app.get("/api/v1/models/{model_id}/evaluation")
 def model_evaluation(model_id: UUID):
     try:
@@ -442,6 +481,9 @@ def model_evaluation(model_id: UUID):
     return result
 
 
+# BÖLÜM | TAHMİN SONUCU
+# Forecast.tsx iş kimliğiyle durumu sorar. read_run, tamamlanmış işlerde yanıta aylık tahmin
+# değerlerini de ekler.
 @app.get("/api/v1/forecast-runs/{run_id}")
 def forecast_details(run_id: UUID):
     return run_details(Queue.FORECAST, run_id)
@@ -492,6 +534,9 @@ def dataset_entities(
         raise HTTPException(status_code=503, detail="Database unavailable") from error
 
 
+# BÖLÜM | KAYITLI TAHMİNLER
+# Tamamlanan tahminleri veri seti, kapsam ve hedefe göre filtreler. offset başlangıç sırasını,
+# limit tek seferde dönecek kayıt sayısını belirler.
 @app.get("/api/v1/forecast-runs")
 def completed_forecasts(
     request: Request,

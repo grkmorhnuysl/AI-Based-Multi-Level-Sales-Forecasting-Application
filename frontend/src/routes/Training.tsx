@@ -31,6 +31,9 @@ interface TrainingExperiment {
   sarima: { required_complete_training_months: number };
 }
 
+// BÖLÜM | EĞİTİM PLANI
+// Klasik deneyde eğitim, doğrulama ve test tarihlerini gösterir.
+// Yöntem doğrulamada seçilir, bağımsız test son kontrol için ayrılır.
 function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
   const periods = [
     ["Geliştirme eğitimi", experiment.development_fit],
@@ -60,6 +63,9 @@ function TrainingPlan({ experiment }: { experiment: TrainingExperiment }) {
   </fieldset>;
 }
 
+// BÖLÜM | MODEL EĞİTİMİ
+// Yeni eğitimde seçilen yönteme uygun planı getirir.
+// Adreste iş kimliği varsa useQuery ile o eğitimin durumunu takip eder.
 export function Training() {
   const [params] = useSearchParams();
   const active = useActiveDataset();
@@ -87,6 +93,9 @@ export function Training() {
   const query = useQuery<TrainingRun>(id ? "/training-runs/" + encodeURIComponent(id) : null, waiting);
   const run = query?.data;
   const ready = mode ? plan?.data?.registry.some(item => item.enabled) : !!experiment;
+  // BÖLÜM | MODEL EĞİTİMİ
+  // Seçilen satış serisini ve yöntemi /training-runs adresine gönderir. main.py içindeki
+  // create_training_run iş kimliğini döndürünce takip ekranını açar.
   async function start(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!ready) return;
@@ -103,6 +112,9 @@ export function Training() {
       navigate("/training/" + created.id);
     }
   }
+  // BÖLÜM | MODEL EĞİTİMİ
+  // “Tahmini hazırla” formu gönderir ve onSubmit ile start çalışır.
+  // Plan hazır değilken veya istek sürerken düğme pasiftir.
   const form = <form className="panel form" onSubmit={start}>
       <label>Eğitim modu
         <select name="mode" value={mode} onChange={e => setMode(e.target.value)}>

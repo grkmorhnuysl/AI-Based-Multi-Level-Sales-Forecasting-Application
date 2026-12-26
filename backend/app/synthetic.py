@@ -12,6 +12,9 @@ from app.automl_estimators import estimate
 from app.canonical_csv import COLUMNS
 
 
+# BÖLÜM | YAPAY VERİ
+# Senaryoda kullanılabilecek değerleri sınırlar.
+# Örneğin rastgele sayı üretimini başlatan seed, 0 ile 999999 arasında olmalıdır.
 class Scenario(BaseModel):
     seed: int = Field(ge=0, le=999999)
     years: int = Field(ge=3, le=10)
@@ -29,6 +32,9 @@ class Scenario(BaseModel):
     inflation: int = Field(ge=-10, le=40)
 
 
+# BÖLÜM | YAPAY VERİ
+# Aynı ayarlar ve seed ile aynı satış örneğini üretir.
+# Böylece farklı yöntemlerin aynı verideki sonuçları karşılaştırılabilir.
 def generate(s: Scenario) -> tuple[bytes, dict, list[int], list[int]]:
     """Aynı tohum ve senaryodan tekrarlanabilir satış satırları ile aylık toplamlar üret."""
     rng = random.Random(s.seed)

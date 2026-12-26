@@ -176,6 +176,8 @@ def incumbent(db, key):
         ).fetchone()
 
 
+# BÖLÜM | MODEL EĞİTİMİ
+# Otomatik veya elle seçilen model için eğitim işini sıraya alır.
 def enqueue(db, body):
     dataset, scope, entity = body.dataset_id, body.scope, body.entity_id
     series, _, quantities = inputs(db, dataset, scope, entity)
@@ -263,6 +265,8 @@ def enqueue(db, body):
 
 
 # Seriyi kilitle. Devam eden işin daha yeni bir kullanıcı seçimini ezmesini engelle.
+# BÖLÜM | MODEL ETKİNLEŞTİRME
+# Hangi modelin kullanılacağını veritabanında günceller.
 def activate(db, model_id, *, automatic=False, expected=None):
     with db.cursor(row_factory=dict_row) as cursor:
         row = cursor.execute(
@@ -294,6 +298,8 @@ def activate(db, model_id, *, automatic=False, expected=None):
 
 
 # Eğitimin sonuçlarını kaydet. Manuel deneyi otomatik etkinleştirme.
+# BÖLÜM | MODEL EĞİTİMİ
+# Eğitim verisini hazırlar ve AutoML sonuçlarının kaydını yönetir.
 def train_automl(connect, claim, root, dataset, scope, entity, split, digest):
     from app.forecast_jobs import _publish_artifact, enqueue_forecast, load_artifact
 

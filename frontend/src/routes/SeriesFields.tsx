@@ -48,6 +48,9 @@ interface EntityPage {
   items: { entity_id: string; label: string }[];
 }
 
+// BÖLÜM | SERİ SEÇİMİ
+// Formu API’nin beklediği alanlara dönüştürür.
+// Şirket genelinde entity_id boş kalır, diğer kapsamlarda seçilen kaydın kimliği gönderilir.
 export function seriesPayload(fields: FormData) {
   const scope = String(fields.get("scope"));
   return {
@@ -72,6 +75,9 @@ export function TargetField({ revenueOnly = false }: { revenueOnly?: boolean }) 
   </label>;
 }
 
+// BÖLÜM | SERİ SEÇİMİ
+// Kapsama göre seçim alanlarını değiştirir.
+// Şirket dışındaki kapsamlarda ilgili ülke, müşteri veya ürün seçeneklerini sunucudan getirir.
 export function SeriesFields({ initialDataset, initialScope, initialEntity, history, onSeriesChange, onDatasetChange }: {
   initialDataset?: string | null;
   initialScope?: string | null;

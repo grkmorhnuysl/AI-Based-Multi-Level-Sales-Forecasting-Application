@@ -19,6 +19,9 @@ function monthLabel(month: string) {
   }).format(new Date(month + "-01"));
 }
 
+// BÖLÜM | TAHMİN REHBERİ
+// Kullanıcının amacına göre geçmiş satışlarla 12 aylık tahmine veya ay içi satışlarla ay sonu
+// tahminini güncellemeye yönlendirir.
 export function ForecastGuide() {
   const { dataset, datasetLabel } = useActiveDataset();
   const [goal, setGoal] = useState<Goal | null>(null);

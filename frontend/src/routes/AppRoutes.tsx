@@ -13,6 +13,9 @@ import { Link, NavLink, Outlet, Route, Routes, useLocation, useSearchParams } fr
 import { Gate, Account } from "./Account";
 import { Lab } from "./Lab";
 
+// BÖLÜM | MENÜ VE SAYFA DÜZENİ
+// Layout, menüyü sayfalar arasında ortak tutar.
+// Outlet, seçilen ekranı açar ve etkin veri setini o ekrana aktarır.
 function Layout() {
   const presentation = usePresentation();
   const [params] = useSearchParams();
@@ -65,6 +68,9 @@ function Layout() {
   );
 }
 
+// BÖLÜM | SAYFA ADRESLERİ
+// Routes, tarayıcı adresini path ile eşleştirir.
+// Örneğin /training/:id, Training ekranında id ile belirtilen işi açar.
 export function AppRoutes() {
   return (
     <Gate><Routes>

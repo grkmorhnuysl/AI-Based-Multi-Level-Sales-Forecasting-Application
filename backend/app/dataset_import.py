@@ -221,6 +221,9 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
 
 # Boyut, içerik ve üst veriyi doğrula. Tekrarlanan istek anahtarını içerik eşleşmesiyle birlikte
 # değerlendir.
+# BÖLÜM | CSV YÜKLEME
+# CSV içeriğini ve veri açıklamasını doğrular.
+# Aynı veri daha önce yüklendiyse ikinci bir kopya yerine mevcut veri setinin kimliğini bildirir.
 def import_csv(
     connect: Connect,
     raw: bytes | None,

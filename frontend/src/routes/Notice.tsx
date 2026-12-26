@@ -10,6 +10,9 @@ export function Notice({ kind, children }: { kind: NoticeKind; children: ReactNo
   </p>;
 }
 
+// BÖLÜM | YÜKLEME VE HATA MESAJLARI
+// Yanıt beklenirken yükleme mesajı verir.
+// Hata oluşursa hizmete erişilemediğini veya işlemin başarısız olduğunu ayrı ayrı bildirir.
 export function QueryNotice({ query, loading }: {
   query: { error?: string; unavailable?: boolean } | null;
   loading: string;

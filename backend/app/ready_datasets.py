@@ -24,7 +24,11 @@ class ReadyDataset:
             "canonical_sha256": metadata["canonical_sha256"],
             "currency": "GBP",
             "date_convention": "source-local-calendar-date",
-            "source": {"kind": "uci", "raw_sha256": metadata["raw_sha256"]},
+            "source": {
+                "kind": "uci",
+                "raw_sha256": metadata["raw_sha256"],
+                "adapter_version": metadata.get("adapter_version"),
+            },
             "coverage": metadata["coverage"],
         }
 

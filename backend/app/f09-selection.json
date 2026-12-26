@@ -1,13 +1,13 @@
 {
   "identity": {
-    "canonical_sha256": "417bf65ca7dd5db6b53e7360de3ac6890a9c1aa8dddeb13e731fa698296c6deb",
-    "profile_sha256": "5ee5b00df42fab3290622c3e2e9de5b7534f8a0b4265b828808fb760a5e3327b",
+    "canonical_sha256": "459178d3ec287217aac0b476b2b54d4d1a7a5fa087ac83bd084092c04947e60a",
+    "profile_sha256": "f58f6e4e406f15da4752e8935d8c317a9dd8f40b039d6dabf50737fa218bd46c",
     "experiment_sha256": "a4b31eb0e15a0edaf6caa767466698caaeecae1f885a4ff63d845994bd32fc66",
     "implementation_sha256": {
-      "pooled_experiment.py": "406690436b83a90a2f226c99f8bfc4decbdd789aa6cb08bb4449a41138cbf2ee",
+      "pooled_experiment.py": "41dbc611232e968ad7de9107d3d15f8df1796cef293831f7f0914da247854eba",
       "pooled_features.py": "43c0669b7e8109241ac8bca2c4bb4145f4b8a5d5f98575c3d5961ae78318dc3d",
-      "model_series.py": "498e709e1618763a54bdc1057b43acf99a3289b5f5694d238c2f948906c51df1",
-      "baselines.py": "f4779e47c724296bef96381a706a2a62336ea2f6c506b4f3afb8fd14ace84cb8"
+      "model_series.py": "20942bcf5e1a06a3b8256dc2802ab3c9c9e15782c392c5b8d40045090e9d5319",
+      "baselines.py": "b0d2095e581802a229edb3a556d0a33ef573e5aca886d4ae413e8fdf954ebd07"
     },
     "xgboost_version": "3.4.1",
     "numpy_version": "2.5.4",
@@ -28,7 +28,7 @@
     "unknown_entity_policy": "reject_unseen_entity",
     "negative_prediction_policy": "clip_to_zero"
   },
-  "validation_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279",
+  "validation_sha256": "8869d0c2983a59bbf2205edfa5d054fc4fc747234955e76f450553a13bee1884",
   "scopes": {
     "country": {
       "method": "seasonal_naive",
@@ -38,7 +38,7 @@
         "max_depth": 2,
         "n_estimators": 50
       },
-      "relative_mae_improvement": -0.8060883074871471,
+      "relative_mae_improvement": -1.4381537280945433,
       "reason": "BaselineRetained"
     },
     "product": {
@@ -49,7 +49,7 @@
         "max_depth": 2,
         "n_estimators": 50
       },
-      "relative_mae_improvement": -0.11391910194672521,
+      "relative_mae_improvement": -0.12901911884178074,
       "reason": "BaselineRetained"
     },
     "customer": {
@@ -60,7 +60,7 @@
         "max_depth": 3,
         "n_estimators": 50
       },
-      "relative_mae_improvement": -0.04362936849300725,
+      "relative_mae_improvement": -0.009919972800494435,
       "reason": "BaselineRetained"
     }
   }

@@ -34,6 +34,9 @@ def _renew(connect, claim, stopped):
             )
 
 
+# BÖLÜM | ARKA PLAN İŞLERİ
+# Önce tahmin, iş yoksa eğitim kuyruğunu kontrol eder.
+# Aldığı işi forecast_jobs.py içindeki forecast veya train ile API’den bağımsız yürütür.
 def process_once(connect, worker_id, root: Path) -> bool:
     with connect() as connection:
         for queue in Queue:
@@ -73,6 +76,9 @@ def process_once(connect, worker_id, root: Path) -> bool:
     return True
 
 
+# BÖLÜM | WORKER BAŞLANGICI
+# Worker’a benzersiz kimlik verir ve process_once ile kuyruğu tarar.
+# İş bulamazsa iki saniye bekleyerek gereksiz sorguları azaltır.
 def main() -> None:
     stopped = Event()
 

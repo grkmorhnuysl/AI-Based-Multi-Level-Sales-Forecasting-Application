@@ -114,12 +114,14 @@ def prepare(workbook_path, output, *, verify_uci_coverage=False):
     from openpyxl import load_workbook
 
     profile = {
+        "adapter_version": "uci502-sheet-overlap-v2",
         "policy_version": "positive-sales-gbp-v1",
         "raw_sha256": sha256(workbook_path),
         "sheets": {},
         "canonical_rows": 0,
     }
     exclusions = Counter()
+    overlap = Counter()
     excluded_rows = []
     output.parent.mkdir(parents=True, exist_ok=True)
     workbook = load_workbook(workbook_path, read_only=True, data_only=True)
@@ -146,6 +148,15 @@ def prepare(workbook_path, output, *, verify_uci_coverage=False):
                             raise ValueError(f"{sheet.title}:{row_number}: {error}") from error
                         source_date = record["sale_date"]
                         dates[source_date.strftime("%Y-%m-%d")] += 1
+                        # UCI 502 repeats nine days across its annual worksheets.
+                        # Consume one matching occurrence at a time, never a whole invoice.
+                        if row and "2010-12-01" <= row[0] <= "2010-12-09":
+                            key = row[:8] + row[10:]
+                            if sheet == workbook.worksheets[0]:
+                                overlap[key] += 1
+                            elif sheet == workbook.worksheets[1] and overlap[key]:
+                                overlap[key] -= 1
+                                reason = "cross_sheet_overlap"
                         if reason is not None:
                             exclusions[reason] += 1
                             excluded_rows.append(

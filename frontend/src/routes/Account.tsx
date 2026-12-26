@@ -4,6 +4,9 @@ import { post, request } from "../api";
 
 const User = createContext("");
 type Session = {email:string|null};
+// BÖLÜM | OTURUM KONTROLÜ
+// Gate, /auth/session üzerinden oturumu kontrol eder.
+// Geçerli oturum varsa uygulamayı, yoksa giriş formunu açar.
 export function Gate({children}:{children:ReactNode}){
   const [email,setEmail]=useState<string|null>();
   const [register,setRegister]=useState(false);
@@ -19,6 +22,9 @@ export function Gate({children}:{children:ReactNode}){
       });
   }, []);
 
+  // BÖLÜM | KULLANICI GİRİŞİ VE KAYIT
+  // Giriş veya kayıt için sunucuya e-posta ve parolayı gönderir. accounts.py içindeki enter
+  // başarılı olursa oturum açılır.
   async function enter(credentials: unknown) {
     setBusy(true);
     setError("");
@@ -54,6 +60,9 @@ export function Gate({children}:{children:ReactNode}){
 
 export function Account() {
   const email = useContext(User);
+  // BÖLÜM | OTURUMU KAPATMA
+  // Sunucudan oturumu silmesini ister.
+  // İşlem başarılıysa ana sayfayı yeniden açarak oturum kontrolünü tekrar çalıştırır.
   async function logout() {
     try {
       await post("/auth/logout", {});

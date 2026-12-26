@@ -7,6 +7,9 @@ from app.monthly_sales import SeriesError
 from app.schemas import TrainingRequest
 
 
+# BÖLÜM | MODEL EĞİTİMİ
+# mode verilirse automl_store.enqueue, klasik deneyde forecast_jobs.enqueue_training çalışır.
+# İki yöntemin ayarları karışırsa istek reddedilir.
 def submit_training(connection, body: TrainingRequest):
     """Manuel algoritma ve parametrelerin klasik deneyde sessizce yok sayılmasını engelle."""
     if body.mode:
@@ -14,6 +17,8 @@ def submit_training(connection, body: TrainingRequest):
             raise SeriesError(
                 422, "InvalidMethod", "AutoML için algorithm alanını kullanın."
             )
+        # AutoML aynı ayarlarla başlatılmış uygun bir iş bulursa onun kimliğini döndürür.
+        # Böylece aynı eğitim gereksiz yere tekrarlanmaz.
         return automl_store.enqueue(connection, body)
     if body.params or body.algorithm or body.force:
         raise SeriesError(422, "InvalidMode", "AutoML eğitim modu gerekli.")

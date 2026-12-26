@@ -37,6 +37,23 @@ def save_workbook(path, rows, *, second_sheet=False):
     workbook.save(path)
 
 
+def test_overlap_matches_across_sheets_once_per_occurrence(tmp_path):
+    source = tmp_path / "source.xlsx"
+    book = Workbook()
+    row = (*SOLD[:4], datetime(2010, 12, 9), *SOLD[5:])
+    for sheet, copies in [(book.active, 2), (book.create_sheet(), 3)]:
+        sheet.append(HEADERS)
+        for _ in range(copies):
+            sheet.append(row)
+    sheet.append((*row[:5], 2, *row[6:]))
+    book.save(source)
+    profile = prepare(source, tmp_path / "sales.csv")
+    assert profile["canonical_rows"] == 4
+    assert profile["exclusions"] == {"cross_sheet_overlap": 2}
+    assert [x["source_row"] for x in profile["excluded_rows"]] == [2, 3]
+    assert all(x["source_sheet"] == sheet.title for x in profile["excluded_rows"])
+
+
 def test_prepare_writes_repeatable_rows_and_profile(tmp_path):
     source = tmp_path / "retail.xlsx"
     cancelled = ("c101", *SOLD[1:3], -1, SOLD[4], 0, *SOLD[6:])

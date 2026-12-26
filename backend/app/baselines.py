@@ -76,6 +76,8 @@ def future_months(origin: str, horizon: int) -> list[str]:
 
 # Ayları birebir eşleştir. WAPE toplam hatayı, MAPE tek tek oranları kullanır. Sıfır ay varsa
 # MAPE tanımsızdır.
+# BÖLÜM | MODEL BAŞARISI
+# Gerçek ve tahmin edilen değerleri eşleştirir. MAE için mutlak hataların ortalamasını alır.
 def metrics(actuals: list[int], predictions: list[int]) -> dict:
     pairs = list(zip(actuals, predictions, strict=True))
     if not pairs:

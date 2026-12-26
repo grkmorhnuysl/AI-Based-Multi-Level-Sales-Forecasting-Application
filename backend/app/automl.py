@@ -245,6 +245,8 @@ def _money(values):
 
 # Her kesitte yalnızca önceki ayları eğitime ver. Sonraki 12 gerçek değeri tahminle eşleştir,
 # ölçekli hatayı eğitim farklarından türet.
+# BÖLÜM | MODEL BAŞARISI
+# Geçmişi farklı tarihlerde keserek adayın tahminlerini gerçekleşen değerlerle karşılaştırır.
 def _evaluate(key, months, y, cuts, params, quantities):
     start = perf_counter()
     actual, predicted, folds, scaled, squared = [], [], [], [], []
@@ -304,6 +306,8 @@ def _evaluate(key, months, y, cuts, params, quantities):
 
 # Boş liste terfiye uygunluk anlamına gelir. Tek bir hata eşiği yerine kararlılık ve referans
 # kazanımı birlikte aranır.
+# BÖLÜM | MODEL SEÇİMİ
+# Hata oranlarının ve dönemler arası değişimin kabul koşullarını kontrol eder.
 def _gate(result, benchmarks):
     m = result["metrics"]
     reasons = []
@@ -340,6 +344,8 @@ def _error_band(model, folds):
     return dict(point=point, lower=lower, upper=upper, origins=len(folds))
 
 
+# BÖLÜM | MODEL KARŞILAŞTIRMA
+# Adayları sıralar. En düşük hatalı aday ile önerilen model farklı olabilir.
 def rank_candidates(results: dict, benchmarks: set[str]) -> tuple[str | None, str | None]:
     """En düşük WAPE ile güvenilirlik koşullarını da geçen en düşük WAPE'yi ayrı döndür.
 
@@ -366,6 +372,8 @@ def rank_candidates(results: dict, benchmarks: set[str]) -> tuple[str | None, st
 
 # Önce uygun adayları bul, aynı kesitlerde ölç, ardından seçilen yöntemi bütün geçmişte yeniden
 # eğit. Manuel seçim deneysel kalır.
+# BÖLÜM | MODEL SEÇİMİ
+# Adayların değerlendirilmesini ve rank_candidates ile sıralanmasını yönetir.
 def run(
     series,
     scope,

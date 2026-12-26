@@ -17,6 +17,9 @@ export class ApiError extends Error {
   }
 }
 
+// BÖLÜM | API BAĞLANTISI
+// İstek adresinin başına /api/v1 ekler.
+// Başarılı yanıtı ekrana iletir, bağlantı veya sunucu hatasını ApiError ile bildirir.
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
@@ -44,6 +47,8 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+// BÖLÜM | VERİ GÖNDERME
+// Form verisini JSON metnine çevirir. request, bu veriyi POST ile sunucuya gönderir.
 export function post<T>(path: string, payload: unknown, signal?: AbortSignal) {
   return request<T>(path, {
     method: "POST",
@@ -60,6 +65,9 @@ export interface Run {
   error_code?: string | null;
 }
 
+// BÖLÜM | VERİ OKUMA
+// İlk yanıtı alır. pending işin sürdüğünü bildirirse bir saniye sonra tekrar sorar, iş bitince
+// durur.
 export function useQuery<T>(path: string | null, pending?: (data: T) => boolean) {
   const [state, setState] = useState<{ path: string; data?: T; error?: string; unavailable?: boolean } | null>(null);
 

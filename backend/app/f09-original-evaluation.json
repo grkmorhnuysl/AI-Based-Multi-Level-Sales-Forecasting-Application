@@ -1,0 +1,212 @@
+{
+  "country": {
+    "validation": {
+      "cohort_size": 21,
+      "metrics": {
+        "naive": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 34744.37453174603,
+          "rmse_gbp": 148160.97010534935,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "seasonal_naive": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 9572.317825396825,
+          "rmse_gbp": 40507.61250144831,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=50)": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 17288.4513,
+          "rmse_gbp": 60004.58431342858,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=100)": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 25905.22337777778,
+          "rmse_gbp": 106927.36566419991,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=50)": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 18806.987093650794,
+          "rmse_gbp": 60540.67324461216,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=100)": {
+          "observations": 126,
+          "zero_actuals": 19,
+          "mae_gbp": 25514.01562936508,
+          "rmse_gbp": 106996.64117567892,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+    },
+    "test": {
+      "cohort_size": 21,
+      "metrics": {
+        "seasonal_naive": {
+          "observations": 126,
+          "zero_actuals": 21,
+          "mae_gbp": 5908.967460317461,
+          "rmse_gbp": 15256.581432874336,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+    }
+  },
+  "product": {
+    "validation": {
+      "cohort_size": 2403,
+      "metrics": {
+        "naive": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 256.45189970869745,
+          "rmse_gbp": 1055.676074820566,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "seasonal_naive": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 171.10100360660286,
+          "rmse_gbp": 662.7934800261507,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=50)": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 190.59267627965045,
+          "rmse_gbp": 692.6971604001234,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=100)": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 211.77708240393954,
+          "rmse_gbp": 738.1851057295656,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=50)": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 195.08179010958526,
+          "rmse_gbp": 673.7675717134797,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=100)": {
+          "observations": 14418,
+          "zero_actuals": 4515,
+          "mae_gbp": 214.97227833957552,
+          "rmse_gbp": 757.8141854017227,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+    },
+    "test": {
+      "cohort_size": 2403,
+      "metrics": {
+        "seasonal_naive": {
+          "observations": 14418,
+          "zero_actuals": 5381,
+          "mae_gbp": 169.23786301844916,
+          "rmse_gbp": 726.624222264862,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+    }
+  },
+  "customer": {
+    "validation": {
+      "cohort_size": 395,
+      "metrics": {
+        "naive": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 938.9576046413501,
+          "rmse_gbp": 2564.5566647407795,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "seasonal_naive": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 610.5727780590718,
+          "rmse_gbp": 1839.8116609414228,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=50)": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 647.3904112658228,
+          "rmse_gbp": 1853.0689267617665,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=2, trees=100)": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 651.2340018565401,
+          "rmse_gbp": 2009.5003833838186,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=50)": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 637.2116827848101,
+          "rmse_gbp": 1935.1634225790717,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        },
+        "xgboost (depth=3, trees=100)": {
+          "observations": 2370,
+          "zero_actuals": 1127,
+          "mae_gbp": 644.1215013080168,
+          "rmse_gbp": 2133.3620098284077,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+    },
+    "test": {
+      "cohort_size": 395,
+      "metrics": {
+        "seasonal_naive": {
+          "observations": 2370,
+          "zero_actuals": 1113,
+          "mae_gbp": 675.9300219409282,
+          "rmse_gbp": 2376.4071965976386,
+          "mape_percent": null,
+          "mape_reason": "ZeroActual"
+        }
+      },
+      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+    }
+  }
+}

@@ -258,6 +258,9 @@ function Conditions({ rules, favorable }: {
   </div>;
 }
 
+// BÖLÜM | MODEL REHBERİ
+// Yöntemin nasıl hesaplandığını ve hangi koşullarda risk taşıdığını açıklar.
+// Renkler veri özelliklerini, WAPE ölçülen hatayı gösterir.
 export function ModelMethodGuide({ guide, name }: { guide: EvaluatedGuide; name: string }) {
   return <section className="ml-method-guide" aria-label={name + " yöntem rehberi"}>
     <h3>{name} nasıl hesaplıyor?</h3>

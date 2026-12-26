@@ -75,6 +75,9 @@ function MetricTable({ title, metrics }: { title: string; metrics: MetricsByMeth
   </div>;
 }
 
+// BÖLÜM | MODEL BAŞARISI
+// Model kimliğiyle kayıtlı ölçümleri getirir.
+// MAE ortalama mutlak hatayı, WAPE toplam mutlak hatanın gerçekleşen satışlara oranını gösterir.
 export function Evaluation() {
   const [params, setParams] = useSearchParams();
   const id = params.get("model");

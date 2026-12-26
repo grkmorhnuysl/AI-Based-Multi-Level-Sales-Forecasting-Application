@@ -6,53 +6,53 @@
         "naive": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 34744.37453174603,
-          "rmse_gbp": 148160.97010534935,
+          "mae_gbp": 38145.788817460314,
+          "rmse_gbp": 155060.4041142043,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "seasonal_naive": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 9572.317825396825,
-          "rmse_gbp": 40507.61250144831,
+          "mae_gbp": 6319.209888888889,
+          "rmse_gbp": 18736.361808503716,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=50)": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 17288.4513,
-          "rmse_gbp": 60004.58431342858,
+          "mae_gbp": 15407.20514920635,
+          "rmse_gbp": 52588.265613835516,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=100)": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 25905.22337777778,
-          "rmse_gbp": 106927.36566419991,
+          "mae_gbp": 28025.61133333333,
+          "rmse_gbp": 110570.1850476805,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=50)": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 18806.987093650794,
-          "rmse_gbp": 60540.67324461216,
+          "mae_gbp": 16963.789553968254,
+          "rmse_gbp": 53357.01872387978,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=100)": {
           "observations": 126,
           "zero_actuals": 19,
-          "mae_gbp": 25514.01562936508,
-          "rmse_gbp": 106996.64117567892,
+          "mae_gbp": 27654.483253174603,
+          "rmse_gbp": 110679.5584174659,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+      "source_sha256": "8869d0c2983a59bbf2205edfa5d054fc4fc747234955e76f450553a13bee1884"
     },
     "test": {
       "cohort_size": 21,
@@ -66,7 +66,7 @@
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+      "source_sha256": "cf0f7643d8d9dbe278f720edabd2d0acb8540adadef06c1b0350e9fa20388b8f"
     }
   },
   "product": {
@@ -76,53 +76,53 @@
         "naive": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 256.45189970869745,
-          "rmse_gbp": 1055.676074820566,
+          "mae_gbp": 259.9871057012068,
+          "rmse_gbp": 1053.2690252815407,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "seasonal_naive": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 171.10100360660286,
-          "rmse_gbp": 662.7934800261507,
+          "mae_gbp": 166.22841378832015,
+          "rmse_gbp": 622.8476459131049,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=50)": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 190.59267627965045,
-          "rmse_gbp": 692.6971604001234,
+          "mae_gbp": 187.67505726175614,
+          "rmse_gbp": 638.4125211291899,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=100)": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 211.77708240393954,
-          "rmse_gbp": 738.1851057295656,
+          "mae_gbp": 210.98495933555276,
+          "rmse_gbp": 694.9139047659095,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=50)": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 195.08179010958526,
-          "rmse_gbp": 673.7675717134797,
+          "mae_gbp": 192.53865648494937,
+          "rmse_gbp": 618.8039468059059,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=100)": {
           "observations": 14418,
           "zero_actuals": 4515,
-          "mae_gbp": 214.97227833957552,
-          "rmse_gbp": 757.8141854017227,
+          "mae_gbp": 214.98599841170758,
+          "rmse_gbp": 721.1608658142513,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+      "source_sha256": "8869d0c2983a59bbf2205edfa5d054fc4fc747234955e76f450553a13bee1884"
     },
     "test": {
       "cohort_size": 2403,
@@ -136,7 +136,7 @@
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+      "source_sha256": "cf0f7643d8d9dbe278f720edabd2d0acb8540adadef06c1b0350e9fa20388b8f"
     }
   },
   "customer": {
@@ -146,53 +146,53 @@
         "naive": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 938.9576046413501,
-          "rmse_gbp": 2564.5566647407795,
+          "mae_gbp": 905.0673388185654,
+          "rmse_gbp": 2420.5321073428186,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "seasonal_naive": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 610.5727780590718,
-          "rmse_gbp": 1839.8116609414228,
+          "mae_gbp": 579.1318962025316,
+          "rmse_gbp": 1772.3838399845913,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=50)": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 647.3904112658228,
-          "rmse_gbp": 1853.0689267617665,
+          "mae_gbp": 596.4314927848102,
+          "rmse_gbp": 1571.51442831624,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=2, trees=100)": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 651.2340018565401,
-          "rmse_gbp": 2009.5003833838186,
+          "mae_gbp": 600.3908953586498,
+          "rmse_gbp": 1776.3640159846277,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=50)": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 637.2116827848101,
-          "rmse_gbp": 1935.1634225790717,
+          "mae_gbp": 584.8768688607595,
+          "rmse_gbp": 1618.9151256352109,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         },
         "xgboost (depth=3, trees=100)": {
           "observations": 2370,
           "zero_actuals": 1127,
-          "mae_gbp": 644.1215013080168,
-          "rmse_gbp": 2133.3620098284077,
+          "mae_gbp": 592.0671625738396,
+          "rmse_gbp": 1806.9548264019527,
           "mape_percent": null,
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "293702091c7d9cff2a0efa920d328bc24edb704e4099b9e938a163beb148a279"
+      "source_sha256": "8869d0c2983a59bbf2205edfa5d054fc4fc747234955e76f450553a13bee1884"
     },
     "test": {
       "cohort_size": 395,
@@ -206,7 +206,7 @@
           "mape_reason": "ZeroActual"
         }
       },
-      "source_sha256": "62fb1295498d0a8b5b313b0cecbe685cd5cbb43549d029c46f39cb7605b95219"
+      "source_sha256": "cf0f7643d8d9dbe278f720edabd2d0acb8540adadef06c1b0350e9fa20388b8f"
     }
   }
 }

@@ -298,7 +298,7 @@ adresine yönlendirir. Farklı API portu için `API_PROXY_TARGET`
 değeriyle Vite'ı yeniden başlat.
 
 Tarayıcı testini çalışır API, worker ve yalnız testte kullanılan bir
-veritabanıyla `npm --prefix frontend run test:e2e` komutuyla başlat.
+veritabanıyla `npm --prefix frontend run test:e2e -- --config=check.config.ts` komutuyla başlat.
 Varsayılan arayüz `http://127.0.0.1:5173`. Farklı adres
 `PLAYWRIGHT_BASE_URL` ile verilebilir. Chrome kuruluysa
 `PLAYWRIGHT_CHANNEL=chrome` kullanılabilir. Chromium kurulumu için

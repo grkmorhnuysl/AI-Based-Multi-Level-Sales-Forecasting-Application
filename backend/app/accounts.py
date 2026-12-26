@@ -17,6 +17,9 @@ TTL = 86400
 DEMOS = {"analist@example.com", "planlama@example.com"}
 
 
+# BÖLÜM | VERİTABANI BAĞLANTISI
+# SQLite içinde hesapları ve oturumları ayrı tablolarda tutar.
+# Oturum kaydı, kullanıcıyı ve oturumun geçerlilik süresini belirtir.
 def database() -> sqlite3.Connection:
     """Hesap ve oturumu satış verisinden ayrı SQLite dosyasında tut."""
     path = Path(os.getenv("ACCOUNT_DB", Path.home() / ".sales-forecast/accounts.db"))
@@ -52,6 +55,9 @@ def session(request: Request):
     return {"email": current(request)}
 
 
+# BÖLÜM | OTURUMU KAPATMA
+# Oturum kaydını SQLite’tan siler ve tarayıcıdaki çerezi kaldırır.
+# Sonraki isteklerde kullanıcı yeniden giriş yapmalıdır.
 @router.post("/logout")
 def logout(request: Request, response: Response):
     with closing(database()) as db, db:
@@ -60,6 +66,9 @@ def logout(request: Request, response: Response):
     return {}
 
 
+# BÖLÜM | KULLANICI GİRİŞİ VE KAYIT
+# Account.tsx üzerinden gelen kayıt isteğinde hesap oluşturur, girişte parolayı doğrular.
+# Başarılı işlemde oturum açıp tarayıcıya çerez gönderir.
 @router.post("/{mode}")
 def enter(mode: str, data: Credentials, request: Request, response: Response):
     email = data.email.lower()

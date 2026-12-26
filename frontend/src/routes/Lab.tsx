@@ -49,6 +49,9 @@ type Result = {
 };
 const PREVIEW_DELAY_MS = 180;
 
+// BÖLÜM | YAPAY VERİ
+// Senaryo değişince /synthetic adresinden yeni bir önizleme ister.
+// Önceki isteği iptal ederek eski sonucun ekrana gelmesini önler.
 export function Lab(){
   const [config,set]=useState(defaults);
   const [metric,choose]=useState<"units"|"revenue">("units");
@@ -80,6 +83,9 @@ export function Lab(){
   }, [config]);
 
   // Aynı CSV daha önce kaydedildiyse hata yanıtındaki kimlikle mevcut geçmişi aç.
+  // BÖLÜM | YAPAY VERİ KAYDI
+  // Önizlemedeki CSV ve veri açıklamasını /datasets/import adresine gönderir.
+  // Dönen veri seti kimliğiyle satış geçmişini açar.
   async function saveDataset(preview: Result) {
     save(true);fail("");
     const form=new FormData();

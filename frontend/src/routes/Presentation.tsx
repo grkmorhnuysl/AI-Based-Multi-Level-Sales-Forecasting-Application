@@ -106,6 +106,9 @@ export function Deck({offline=false}:{offline?:boolean}) {
   </>;
 }
 
+// BÖLÜM | SUNUM REHBERİ
+// Sayfa adresine göre sunum notlarını seçer.
+// Yalnızca ekranda karşılığı bulunan öğeler için rehber adımı hazırlar.
 export function PresentationGuide({path,close}:{path:string;close:()=>void}) {
   const guide=guideFor(path);
   const [step, setStep] = useState(0);
