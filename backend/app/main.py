@@ -2,6 +2,7 @@
 # ve HTTP hatalarını biçimlendirir.
 import logging
 import re
+from contextvars import ContextVar
 from datetime import date
 from time import perf_counter
 from typing import Annotated, Literal
@@ -13,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from psycopg.rows import dict_row
+from starlette.concurrency import run_in_threadpool
 from starlette.exceptions import HTTPException
 
 from app import accounts, automl_store, synthetic
@@ -50,13 +52,18 @@ logger = logging.getLogger(__name__)
 
 # Sağlık ve kimlik uçları herkese açık. Kalan uçlarda oturumu sunucuda doğrula.
 # BÖLÜM | OTURUM KONTROLÜ
-# Hesap ve sağlık kontrolleri dışındaki isteklerde accounts.current ile oturumu doğrular.
+# Hesap ve sağlık kontrolleri dışındaki isteklerde accounts.workspace ile oturumu doğrular.
 # Geçerli oturum yoksa 401 döndürür.
-def require_session(request: Request):
+workspace_id: ContextVar[str] = ContextVar("workspace_id")
+
+
+async def require_session(request: Request):
     if request.url.path.startswith(("/api/v1/auth/", "/api/v1/health/")):
         return
-    if not accounts.current(request):
+    owner = await run_in_threadpool(accounts.workspace, request)
+    if not owner:
         raise HTTPException(401, "Giriş yapmalısın.")
+    workspace_id.set(owner)
 
 
 app = FastAPI(
@@ -110,6 +117,7 @@ async def request_context(request: Request, call_next):
             },
         )
         response = error_response(request, 500, "InternalError", "Unexpected server error")
+    response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Request-ID"] = request.state.request_id
     route = request.scope.get("route")
     logger.info(
@@ -153,7 +161,7 @@ def liveness():
 # BÖLÜM | VERİTABANI BAĞLANTISI
 # Uygulama ayarlarıyla PostgreSQL bağlantısı açar.
 # Satışlar ve tahmin işleri burada tutulur, hesap oturumları için accounts.py SQLite kullanır.
-def open_database():
+def connect_database():
     return psycopg.connect(
         host=settings.db_host,
         port=settings.db_port,
@@ -164,10 +172,24 @@ def open_database():
     )
 
 
+def open_database():
+    # Each request and its profiling task use fresh, restricted connections.
+    owner = workspace_id.get()
+    connection = connect_database()
+    try:
+        connection.execute("SET ROLE sales_workspace_api")
+        connection.execute("SELECT set_config('sales.owner', %s, false)", (owner,))
+        connection.commit()
+        return connection
+    except Exception:
+        connection.close()
+        raise
+
+
 @app.get("/api/v1/health/ready")
 def readiness():
     try:
-        with open_database() as connection:
+        with connect_database() as connection:
             connection.execute("SELECT 1")
     except psycopg.Error as error:
         raise HTTPException(status_code=503, detail="Database unavailable") from error

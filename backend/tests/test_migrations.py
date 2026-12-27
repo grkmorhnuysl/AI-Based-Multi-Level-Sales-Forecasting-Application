@@ -29,6 +29,7 @@ def test_empty_install_and_snapshot_constraints(database):
         "005_model_entities.sql",
         "006_forecast_completed_at.sql",
         "007_automl.sql",
+        "008_workspace.sql",
     ]
     assert migrate(database) == []
 
@@ -70,6 +71,7 @@ def test_upgrade_preserves_existing_dataset(database):
         "005_model_entities.sql",
         "006_forecast_completed_at.sql",
         "007_automl.sql",
+        "008_workspace.sql",
     ]
     assert database.execute("SELECT id FROM dataset").fetchone() == (dataset_id,)
     assert (

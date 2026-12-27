@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from fastapi.testclient import TestClient
 from psycopg.types.json import Jsonb
 
 from app import main
@@ -169,6 +170,16 @@ def test_company_training_forecast_and_model_integrity(
             assert unavailable.status_code == 503
             assert unavailable.json()["request_id"] == "f11-db-interrupted"
     assert client.get(path).json() == result
+
+    with TestClient(main.app) as other:
+        credentials = {"email": "second@example.org", "password": "private-test"}
+        assert other.post("/api/v1/auth/register", json=credentials).is_success
+        for url in (path, train_path, f"/api/v1/models/{model}/evaluation"):
+            assert other.get(url).status_code == 404
+        assert other.get("/api/v1/forecast-runs").json()["items"] == []
+        assert other.post("/api/v1/forecast-runs", json=request).status_code == 404
+        assert other.post(f"/api/v1/models/{model}/activate").status_code == 404
+        assert client.get(path).json() == result
 
     missing = client.post("/api/v1/forecast-runs", json=request)
     assert missing.status_code == 202

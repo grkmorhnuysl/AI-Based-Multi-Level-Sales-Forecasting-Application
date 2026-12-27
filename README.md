@@ -4,6 +4,14 @@
 
 React arayüzü satışları şirket, ülke, müşteri ve ürün düzeyinde inceler. FastAPI ve worker hizmetleri eğitimle tahmini yürütür. İlk açılışta örnek hesabı seçin veya kayıt olun. Sentetik veri sayfasında bir senaryo seçip adet ve ciro grafiklerini inceleyebilirsiniz. Kaydetme işlemleri için PostgreSQL gerekir.
 
+## Hesaplara özel çalışma alanları
+
+Her hesap kendi veri setlerini, yükleme geçmişini, modellerini ve tahminlerini görür. Hazır örnekler her hesaba ayrı aktarılır. Aynı örnek hesabı kullanan herkes o hesabın verilerini görebilir. Özel veriler için kişisel hesap açın.
+
+API, doğrulanmış oturumdan aldığı çalışma alanı kimliğiyle PostgreSQL üzerinde `sales_workspace_api` rolünü kullanır. Satır düzeyinde güvenlik kuralları hesapları ayırır. Arka plan işçisi tüm hesapların işlerini yürütür. Kurulum için Compose yapılandırmasındaki PostgreSQL yöneticisi rolü oluşturur. Yedek alırken SQLite hesap eşlemesini (`accounts`), PostgreSQL verilerini (`pgdata`) ve model dosyalarını (`model_artifacts`) birlikte koruyun.
+
+`008_workspace.sql` öncesindeki ortak kayıtların sahibi bilinmediği için bu kayıtlar veritabanında tutulur ve kullanıcı hesaplarına gösterilmez. Kendi CSV dosyanızı tekrar yükleyerek yeni bir çalışma başlatabilirsiniz.
+
 ## AutoML ile 12 aylık tahmin
 
 Docker Desktop açıkken Windows'ta [baslat.bat](baslat.bat) çalıştırın.

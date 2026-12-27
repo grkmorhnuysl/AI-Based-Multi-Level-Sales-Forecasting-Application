@@ -1,5 +1,5 @@
 # AppRoutes giriş ekranının SQLite hesap ve oturum işlemleri. main.require_session korumalı
-# isteklerde current çağırır.
+# isteklerde workspace çağırır.
 import hashlib
 import os
 import secrets
@@ -27,7 +27,31 @@ def database() -> sqlite3.Connection:
     db = sqlite3.connect(path)
     db.execute("CREATE TABLE IF NOT EXISTS accounts(email TEXT PRIMARY KEY,salt BLOB,digest BLOB)")
     db.execute("CREATE TABLE IF NOT EXISTS sessions(id TEXT PRIMARY KEY,email TEXT,expires REAL)")
+    db.execute("CREATE TABLE IF NOT EXISTS workspaces(email TEXT PRIMARY KEY, id TEXT UNIQUE)")
     return db
+
+
+def workspace(request: Request) -> str | None:
+    """Use a persistent random ID, even for pre-existing sessions and demo users."""
+    if not request.cookies.get(COOKIE):
+        return None
+    with closing(database()) as db, db:
+        row = db.execute(
+            "SELECT s.email, w.id FROM sessions s LEFT JOIN workspaces w USING(email) "
+            "WHERE s.id=? AND s.expires>?",
+            (key(request), time.time()),
+        ).fetchone()
+        if not row:
+            return None
+        email, owner = row
+        if owner:
+            return owner
+        ensure_workspace(db, email)
+        return db.execute("SELECT id FROM workspaces WHERE email=?", (email,)).fetchone()[0]
+
+
+def ensure_workspace(db, email):
+    db.execute("INSERT OR IGNORE INTO workspaces VALUES (?,?)", (email, secrets.token_hex(16)))
 
 
 def key(request):
@@ -93,6 +117,7 @@ def enter(mode: str, data: Credentials, request: Request, response: Response):
         ):
             raise HTTPException(401, "E-posta veya parola hatalı.")
         # Oturum değişince eski belirteci iptal et. Veritabanına yalnızca özetini yaz.
+        ensure_workspace(db, email)
         token = secrets.token_urlsafe(32)
         db.execute("DELETE FROM sessions WHERE expires<=? OR id=?", (time.time(), key(request)))
         db.execute(

@@ -183,3 +183,34 @@ def test_concurrent_different_payloads_cannot_share_key(client, database):
     )
     assert conflict["code"] == "IdempotencyConflict"
     assert counts(database) == (1, 3)
+
+
+def test_workspace_isolation_and_relogin(client, database):
+    first = submit(client, VALID, key="same").json()
+    failed = submit(client, INVALID).json()["error"]["details"]
+    ready = "/api/v1/datasets/ready/company-demo"
+    sample = client.post(ready).json()["dataset_id"]
+    dataset = f"/api/v1/datasets/{first['dataset_id']}"
+    other = {"email": "other@example.org", "password": "private-test"}
+    assert client.post("/api/v1/auth/register", json=other).is_success
+    for path in (
+        dataset,
+        dataset + "/quality",
+        f"/api/v1/imports/{first['id']}",
+        f"/api/v1/imports/{failed['id']}",
+        f"/api/v1/datasets/{sample}",
+    ):
+        assert client.get(path).status_code == 404
+    assert client.post(ready).json()["dataset_id"] != sample
+    second = submit(client, VALID, key="same")
+    assert second.status_code == 201
+    second_id = second.json()["dataset_id"]
+    assert second_id != first["dataset_id"]
+    assert database.execute("SELECT count(*) FROM automl_profile").fetchone()[0] == 4
+    assert client.post("/api/v1/auth/logout").is_success
+    assert client.get(dataset).status_code == 401
+    login = {"email": "analist@example.com", "password": "Demo2026!"}
+    assert client.post("/api/v1/auth/login", json=login).is_success
+    assert client.get(dataset).status_code == 200
+    assert client.get(f"/api/v1/datasets/{second_id}").status_code == 404
+    assert client.post(ready).json()["dataset_id"] == sample

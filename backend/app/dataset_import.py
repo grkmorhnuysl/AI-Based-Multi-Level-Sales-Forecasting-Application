@@ -128,7 +128,7 @@ def _claim_key(connection, key, metadata):
     inserted = connection.execute(
         """
         INSERT INTO import_idempotency_key (key, request_sha256) VALUES (%s, %s)
-        ON CONFLICT (key) DO NOTHING RETURNING request_sha256
+        ON CONFLICT (owner_id, key) DO NOTHING RETURNING request_sha256
         """,
         (key, fingerprint),
     ).fetchone()
@@ -151,7 +151,7 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
             canonical_sha256, raw_sha256, schema_version, policy_version, currency,
             date_convention, source, coverage
         ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
-        ON CONFLICT (canonical_sha256) DO NOTHING RETURNING id
+        ON CONFLICT (owner_id, canonical_sha256) DO NOTHING RETURNING id
         """,
         (
             digest,
@@ -173,12 +173,16 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
         )
 
     dataset_id = inserted[0]
+    # PostgreSQL disallows COPY FROM into RLS tables. Stage only in this transaction.
+    connection.execute(
+        "CREATE TEMP TABLE sale_upload (LIKE sale INCLUDING DEFAULTS) ON COMMIT DROP"
+    )
     with (
         io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8-sig", newline="") as stream,
         connection.cursor() as cursor,
         cursor.copy(
             """
-            COPY sale (
+            COPY sale_upload (
                 dataset_id, sale_date, invoice_no, product_id, customer_id, country,
                 quantity, unit_price, revenue, source_sheet, source_row, description
             ) FROM STDIN
@@ -216,6 +220,7 @@ def _insert_snapshot(connection, raw, metadata, validation, idempotency_key):
                     desc.strip() or None,
                 )
             )
+    connection.execute("INSERT INTO sale SELECT * FROM sale_upload")
     return _save_attempt(connection, digest, validation, dataset_id=dataset_id)
 
 

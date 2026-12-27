@@ -54,7 +54,7 @@ export function Gate({children}:{children:ReactNode}){
     </form>
     <button className="plain" disabled={busy} onClick={()=>{setRegister(!register);setError("")}}>{register?"Hesabım var, giriş yap":"Yeni hesap oluştur"}</button>
     {!register&&<><h3>Örnek hesapla dene</h3>{["analist","planlama"].map(name=><button className="sample" disabled={busy} key={name} onClick={()=>enter({email:name+"@example.com",password:"Demo2026!"})}>{name}@example.com →</button>)}</>}
-    <small>Tüm hesaplar aynı çalışma alanını paylaşır.</small></div>
+    <small>Veri setlerin, modellerin ve tahminlerin hesabına özeldir. Örnek hesapları herkes kullanabilir.</small></div>
   </div></main>
 }
 
